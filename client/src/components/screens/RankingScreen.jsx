@@ -93,8 +93,11 @@ export default function RankingScreen() {
                     <div className="mb-3 short:mb-1.5">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.rankingTimerSeconds} />
                     </div>
+                    {assignment?.isBonus && <p className="font-display text-brand-dark mb-1 short:mb-0.5">Bonus Round</p>}
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
-                    <p className="text-charcoal/65 text-xs mt-2 short:mt-1">Others will try to guess your order</p>
+                    <p className="text-charcoal/65 text-xs mt-2 short:mt-1">
+                        {assignment?.isBonus ? 'Match the group\u2019s average order to score' : 'Others will try to guess your order'}
+                    </p>
                 </div>
 
                 {/* Scale labels */}

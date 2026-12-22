@@ -14,15 +14,16 @@ const TIMER_OPTIONS = [
 ];
 
 const MOOD_OPTIONS = [
-    { val: 'new_friends', label: 'New Friends', hint: 'Fun and easy, nothing too personal' },
+    { val: 'new_friends', label: 'New Friends', hint: 'More casual, more lighthearted' },
     { val: 'mix', label: 'Mix', hint: 'A bit of everything' },
-    { val: 'close_friends', label: 'Close Friends', hint: 'More personal, more teasing' },
+    { val: 'close_friends', label: 'Close Friends', hint: 'More insightful, more fun' },
 ];
 
-function estimateMinutes(playerCount, rounds, timerSeconds) {
+function estimateMinutes(playerCount, rounds, timerSeconds, mood) {
     const timerDuration = timerSeconds || 60; // assume ~60s pace if no timer
     const revealDiscussion = 135; // ~2 min reveal + 15s scores
-    const perRound = timerDuration + playerCount * (timerDuration + revealDiscussion);
+    const bonusRound = playerCount >= 6 && mood !== 'new_friends' ? timerDuration + revealDiscussion : 0;
+    const perRound = timerDuration + playerCount * (timerDuration + revealDiscussion) + bonusRound;
     return Math.round((perRound * rounds) / 60);
 }
 
@@ -112,6 +113,7 @@ export default function LobbyScreen() {
                                 <span className="font-semibold text-brand-dark">+1</span> if you&apos;re one spot off. When it&apos;s your ranking, you get{' '}
                                 <span className="font-semibold text-brand-dark">+1</span> every time someone puts a card in the right spot. Highest score wins.
                             </p>
+                            <p className="mt-3">With 6 or more players, Mix and Close Friends add a bonus round where everyone ranks the same five friends.</p>
                             <p className="mt-3">With 2 players, you share one score that shows how well you know each other.</p>
                         </div>
                     )}
@@ -295,8 +297,8 @@ export default function LobbyScreen() {
                     {/* Time estimate */}
                     {playerCount >= 2 && (
                         <p className="text-charcoal/65 text-xs text-center font-medium">
-                            ~{estimateMinutes(playerCount, isHost ? totalRounds : pending.totalRounds, isHost ? timerSeconds : pending.timerSeconds)} min
-                            {(isHost ? totalRounds : pending.totalRounds) > 1 ? ` · ~${estimateMinutes(playerCount, 1, isHost ? timerSeconds : pending.timerSeconds)} min/round` : ''}
+                            ~{estimateMinutes(playerCount, isHost ? totalRounds : pending.totalRounds, isHost ? timerSeconds : pending.timerSeconds, activeMood)} min
+                            {(isHost ? totalRounds : pending.totalRounds) > 1 ? ` · ~${estimateMinutes(playerCount, 1, isHost ? timerSeconds : pending.timerSeconds, activeMood)} min/round` : ''}
                         </p>
                     )}
 

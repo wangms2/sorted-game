@@ -113,5 +113,6 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Perfect guess celebration for the guesser and the person they guessed, no emoji
 - [ ] Share image on the game over screen: show a sample before building the button. Leave out `personal` questions
 - [x] No two players with the same name in a room
-- [x] Friend-ranking questions: 6+ players, Mix and Close Friends only, one per round
+- [x] Bonus round at the end of each round: everyone ranks the same five friends, scored against the group's average order. 6+ players, Mix and Close Friends only
+- [x] Group Mind award for the bonus rounds
 - [ ] Game stats on the admin page, nicknames deleted after 30 days

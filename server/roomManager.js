@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { shuffle } from './deckManager.js';
+import { hasBonusRound } from './bonusRound.js';
 
 const rooms = new Map();
 const socketToRoom = new Map();
@@ -376,6 +377,8 @@ export function filterRoomForPlayer(room, socketId) {
         timerEndAt: room.timerEndAt,
         serverNow: Date.now(), // lets each device correct for its own clock being off
         gameHistory: room.gameHistory || [],
+        // Whether a bonus round comes after this round's last spotlight
+        bonusNext: room.phase === 'reveal' && hasBonusRound(room),
         hotSeat: null,
         players: {},
     };
@@ -429,7 +432,17 @@ export function filterRoomForPlayer(room, socketId) {
         const isCoop = room.mode === 'coop';
         const hotSeatPlayer = room.players[room.hotSeat.playerId];
 
-        if (isCoop) {
+        if (room.hotSeat.isBonus) {
+            const { assignment, cards, ranking } = room.bonus;
+            filtered.hotSeat = {
+                ...room.hotSeat,
+                assignment,
+                cards,
+                // Only the spots revealed so far
+                revealedRanking: Object.fromEntries(room.hotSeat.revealedPositions.map((pos) => [pos, ranking[pos]])),
+                myGuess: room.players[socketId]?.currentGuess || null,
+            };
+        } else if (isCoop) {
             const isSecondReveal = room.hotSeat.coopPhase === 'reveal_second';
             // During guessing: each player guesses the OTHER player's ranking
             // During reveal: show whose ranking is being revealed

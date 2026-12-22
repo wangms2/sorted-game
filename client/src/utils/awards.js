@@ -2,12 +2,14 @@
 //
 // Three spots go to rare moments and the rest to regular awards. If either kind runs
 // out, the other fills the gap. Each pick favors players who have no award yet.
+// Bonus rounds have their own award, which always gets a spot.
 //
 // Each award: { label, winner, reason, color, ids }
 //
 // history: one entry per spotlight turn:
 //   { spotlightId, topic, fact, guessScores: { id: { points, exact, offByOne } },
 //     guesses: { id: [cardId] }, ranking: [{ id, text }] }
+//   and one per bonus round: { isBonus: true, spotlightId: null, guessScores }
 
 const MAX_AWARDS = 6;
 const RARE_SPOTS = 3;
@@ -118,7 +120,7 @@ function plotTwist(history, name) {
         if (misses.length < 2 || misses.some((m) => m < 2)) return [];
         return {
             label: 'Plot Twist', color: OLIVE, ids: [turn.spotlightId], strength: average(misses),
-            winner: name(turn.spotlightId), reason: `Nobody guessed ${card.isPlayer ? card.text : quote(card.text)} ${turn.fact}`,
+            winner: name(turn.spotlightId), reason: `Nobody guessed ${quote(card.text)} ${turn.fact}`,
         };
     })));
 }
@@ -131,6 +133,28 @@ function totalWhiff(history, name) {
             label: 'Total Whiff', color: PLUM, ids: [id, turn.spotlightId], strength: 0,
             winner: name(id), reason: `Wasn't even close ranking ${turn.list}`,
         }))));
+}
+
+// Most points across the bonus rounds. Ties go to more exact spots; anyone still tied shares it.
+function closestToGroup(history, players, name) {
+    const totals = {};
+    for (const turn of history.filter((t) => t.isBonus)) {
+        for (const [id, { points, exact }] of Object.entries(turn.guessScores)) {
+            if (!players[id]) continue;
+            totals[id] ??= { points: 0, exact: 0 };
+            totals[id].points += points;
+            totals[id].exact += exact;
+        }
+    }
+    if (!Object.keys(totals).length) return undefined;
+    const { ids } = topIds(Object.fromEntries(Object.entries(totals).map(([id, t]) => [id, t.points + t.exact / 1000])));
+    const { points } = totals[ids[0]];
+    if (!points) return undefined;
+    return {
+        label: 'Group Mind', color: PURPLE, ids,
+        winner: ids.length > 3 ? `${ids.length}-way tie` : ids.map(name).join(', ').replace(/, ([^,]*)$/, ' & $1'),
+        reason: `Closest to what the group thinks: ${points} bonus round ${points === 1 ? 'point' : 'points'}`,
+    };
 }
 
 // Most of something. Two tied players share it; a bigger tie means nobody stands out.
@@ -152,6 +176,9 @@ export function pickAwards(history, players, max = MAX_AWARDS) {
         guesses: Object.fromEntries(Object.entries(turn.guesses || {}).filter(([id]) => players[id])),
     })).filter((turn) => Object.keys(turn.guessScores).length);
     if (!turns.length) return [];
+
+    // Bonus rounds count for the leaderboard, so Comeback Kid includes them
+    const played = history.filter((turn) => turn.isBonus || players[turn.spotlightId]);
 
     const name = (id) => players[id].name;
     const ids = Object.keys(players);
@@ -183,7 +210,7 @@ export function pickAwards(history, players, max = MAX_AWARDS) {
         stumpedEveryone(turns, name),
         plotTwist(turns, name),
         openBook(turns, name),
-        comebackKid(turns, name, ids),
+        comebackKid(played, name, ids),
         oneSided(pairPoints, name, ids),
         totalWhiff(turns, name),
     ].filter(Boolean);
@@ -212,6 +239,8 @@ export function pickAwards(history, players, max = MAX_AWARDS) {
             picks.push(award);
         }
     };
+    const groupMind = closestToGroup(history, players, name);
+    if (groupMind) take([groupMind], 1);
     take(rare, RARE_SPOTS);
     take(regular, max);
     take(rare, max);

@@ -61,9 +61,19 @@ check('quoted cards are not quoted twice', find(all([quoted], trio), 'Plot Twist
 const whiff = turn('Ann', { Bo: 'cdeab', Cy: 'abcde' });
 check('Total Whiff is about the whole ranking', find(all([whiff], trio), 'Total Whiff') === "Bo: Wasn't even close ranking Ann's favorite foods", find(all([whiff], trio), 'Total Whiff'));
 
-const friends = turn('Ann', { Bo: 'edcba', Cy: 'debca' });
-friends.ranking.forEach((c) => { c.isPlayer = true; });
-check('player names are not quoted', find(all([friends], trio), 'Plot Twist')?.includes('guessed Card '));
+// Bonus rounds: their own award, and nothing added to the others
+const bonus = (points) => ({ isBonus: true, spotlightId: null, guessScores: Object.fromEntries(
+    Object.entries(points).map(([id, n]) => [id, { points: n, exact: Math.floor(n / 2), offByOne: n % 2 }])) });
+const plain = [turn('Ann', { Bo: 'abcde', Cy: 'bacde' })];
+awards = all([...plain, bonus({ Ann: 4, Bo: 7, Cy: 9 }), bonus({ Ann: 3, Bo: 6, Cy: 8 })], trio);
+check('Group Mind adds up bonus rounds', find(awards, 'Group Mind') === 'Cy: Closest to what the group thinks: 17 bonus round points', awards);
+check('other awards ignore bonus rounds', awards.filter((a) => a.label !== 'Group Mind').map((a) => a.reason).sort().join()
+    === all(plain, trio).map((a) => a.reason).sort().join(), awards);
+const tied = { isBonus: true, spotlightId: null, guessScores: { Ann: { points: 6, exact: 2 }, Bo: { points: 6, exact: 3 }, Cy: { points: 6, exact: 3 } } };
+check('Group Mind ties go to more exact spots, then are shared', /^Bo & Cy: /.test(find(all([...plain, tied], trio), 'Group Mind')));
+const crowd = people('Ann', 'Bo', 'Cy', 'Di', 'Ed');
+check('Group Mind still shows when many tie', /^4-way tie: /.test(find(all([...plain, bonus({ Ann: 6, Bo: 6, Cy: 6, Di: 6, Ed: 2 })], crowd), 'Group Mind')));
+check('no Group Mind without a bonus round', !find(all(plain, trio), 'Group Mind'));
 
 awards = all([turn('Ann', { Bo: 'abcde' }), turn('Bo', { Ann: 'bcdea' })], trio);
 check('two tied players share an award', !find(all([turn('Cy', { Ann: 'abcde', Bo: 'abcde' })], trio), 'Mind Reader').includes('Cy')
@@ -95,9 +105,11 @@ const GAMES = 3000;
 for (let g = 0; g < GAMES; g++) {
     const names = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'].slice(0, 3 + (g % 8));
     const history = names.map((s) => turn(s, Object.fromEntries(names.filter((n) => n !== s).map((n) => [n, shuffled()]))));
+    if (g % 2) history.push(bonus(Object.fromEntries(names.map((n, i) => [n, i === g % names.length ? 9 : 4]))));
     const picks = pickAwards(history, people(...names));
     const labels = picks.map((a) => a.label);
     if (picks.length < (names.length === 3 ? 2 : 3) || picks.length > 6 || new Set(labels).size !== labels.length) sane = false;
+    if ((g % 2 === 1) !== labels.includes('Group Mind')) sane = false;
     if (picks.some((a) => /undefined|NaN|Infinity|\{name\}/.test(a.winner + a.reason + a.color))) sane = false;
     spread += new Set(picks.flatMap((a) => a.ids)).size;
     labels.forEach((l) => { counts[l] = (counts[l] || 0) + 1; });

@@ -2,7 +2,6 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
-import CardText from '../ui/CardText.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
 import RankList from '../ui/RankList.jsx';
@@ -113,7 +112,7 @@ export default function GuessingScreen() {
 
                 {/* Sortable list */}
                 <div className="bg-surface rounded-2xl p-3 mb-3">
-                    <RankList items={items} renderText={(id) => <CardText card={cardMap[id]} forGuesser />} onReorder={handleReorder} />
+                    <RankList items={items} renderText={(id) => cardMap[id]?.guessText || cardMap[id]?.text || id} onReorder={handleReorder} />
                 </div>
 
                 <div className="flex justify-between text-xs text-charcoal/65 px-2 mb-2 font-medium">

@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-stats.js`, `node test-moods.js`, `node test-names.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
+- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
 - 227 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
@@ -79,7 +79,7 @@ Defined in `shared/socketEvents.js`. Key events:
 - **Mood** (host lobby setting, default Mix): New Friends skips `personal` decks, Close Friends deals them first, Mix uses all. See `dealRound` in `server/deckManager.js`.
 - `label` is a short deck name; `prompt` is a short, direct question (60 characters max, never "Rank these by...") that says what goes at the top. Players never see the label.
 - Guessers see `named` ("Where would {name} most want to live?", filled in by `NamedPrompt.jsx`) and each card's `guessText` ("their" instead of "your", made by `scripts/deck-gen/voice.mjs`). The player ranking sees `prompt` and `text`. Awards use `topic` and `fact`, the same question as a statement, made by `scripts/deck-gen/statement.mjs`, and `list` (`lists.mjs`), which names the whole ranking.
-- **Friend questions** (`server/friendQuestions.js`): with 6+ players, one person per round ranks five of the others. Mix and Close Friends only.
+- **Bonus round** (`server/bonusRound.js`, `server/friendQuestions.js`): with 6+ players in Mix or Close Friends, each round ends with everyone ranking the same five players. The answer is the group's average order, scored like a guess (+2/+1) with no spotlight points. It reuses the `ranking` and `reveal` phases (`room.bonus`, `hotSeat.isBonus`); the host reveals 5th to 1st. It only counts toward the Group Mind award.
 - Each player receives a unique deck per round; a room sees every deck its mood allows before any repeats, including across Play Again.
 - **Do not hand-edit `shared/deck.json`.** It is assembled from `scripts/deck-gen/deck-specs.mjs` (labels/prompts/tiers) and `scripts/deck-gen/decks-*.mjs` (cards) via `npm run deck:build`, which also validates the style guide in `scripts/deck-gen/AUTHORING.md`.
 

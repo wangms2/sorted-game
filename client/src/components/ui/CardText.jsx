@@ -1,7 +1,7 @@
 import useGameState from '../../hooks/useGameState.js';
 import { playerColor } from '../../utils/playerColors.js';
 
-// What a card says. On friend questions the card is a player, so their name is in their badge color.
+// What a card says. In a bonus round the card is a player, so their name is in their badge color.
 // forGuesser: use the "their" wording instead of "your".
 export default function CardText({ card, forGuesser = false }) {
     const { room } = useGameState();

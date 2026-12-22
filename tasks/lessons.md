@@ -49,3 +49,6 @@
 
 ## Self-contained tests each need their own port
 `test-names.js` first used a port that `test-stats.js` also starts a server on, so they only failed when run together. Before picking a port, check it with `grep -n "31[0-9][0-9]" server/test-*.js`.
+
+## A player can reach the spotlight without a ranking
+Someone who dropped before ranking and came back before their turn had `ranking: null`, and revealing it crashed the server for every room. Before a turn starts, check the player has cards, and fill in their draft or dealt order.

@@ -1,7 +1,6 @@
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
-import CardText from '../ui/CardText.jsx';
 import GuessBadge from '../ui/GuessBadge.jsx';
 import { playerColor } from '../../utils/playerColors.js';
 
@@ -98,7 +97,7 @@ export default function HotSeatWaitingScreen() {
                                         </span>
                                         {/* Card text */}
                                         <span className="text-charcoal font-medium text-base flex-1 min-w-0">
-                                            <CardText card={card} />
+                                            {card?.text || cardId}
                                         </span>
                                         {/* Inline badges for ≤4 guessers */}
                                         {!useTwoRowLayout && (

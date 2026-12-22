@@ -5,7 +5,6 @@ import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
 import { dealRound, deckData } from './deckManager.js';
 import { startGame, playAgain } from './gameEngine.js';
-import { FRIEND_QUESTIONS } from './friendQuestions.js';
 
 const PORT = 3197;
 let passed = 0;
@@ -42,42 +41,6 @@ check('Close Friends deals personal decks until they run out',
 check('Close Friends then borrows without repeating', allUnique(close) && close.some((id) => !isPersonal.get(id)));
 const mix = deal('mix', 10, 10);
 check('Mix deals both kinds', mix.some((id) => isPersonal.get(id)) && mix.some((id) => !isPersonal.get(id)));
-
-console.log('friend questions');
-// Every friend question dealt over a number of rounds: { who, assignment, cards }
-function friendDeals(mood, numPlayers, rounds, change = () => {}) {
-    const ids = Array.from({ length: numPlayers }, (_, i) => `p${i}`);
-    const room = {
-        settings: { mood }, usedDeckIds: [], playerOrder: ids,
-        players: Object.fromEntries(ids.map((id) => [id, { name: `Name ${id}`, connected: true }])),
-    };
-    change(room);
-    const perRound = [];
-    for (let i = 0; i < rounds; i++) {
-        dealRound(room);
-        perRound.push(ids.filter((id) => room.players[id].assignment?.id.startsWith('friends_'))
-            .map((who) => ({ who, assignment: room.players[who].assignment, cards: room.players[who].cards })));
-    }
-    return { perRound, deals: perRound.flat(), room };
-}
-const never = (r) => r.deals.length === 0;
-check('never in New Friends', never(friendDeals('new_friends', 10, 20)));
-check('never with 5 players', never(friendDeals('mix', 5, 20)) && never(friendDeals('close_friends', 5, 20)));
-check('never when 6 joined but one is away', never(friendDeals('mix', 6, 20, (room) => { room.players.p2.connected = false; })));
-for (const [mood, size] of [['mix', 6], ['close_friends', 10]]) {
-    const { perRound, deals, room } = friendDeals(mood, size, 16);
-    check(`${mood}, ${size} players: exactly one person per round`, perRound.every((r) => r.length === 1));
-    check(`${mood}, ${size} players: five different players, never yourself`, deals.every((d) => {
-        const names = d.cards.map((c) => c.text);
-        return names.length === 5 && allUnique(names) && !names.includes(`Name ${d.who}`)
-            && names.every((n) => /^Name p\d$/.test(n)) && allUnique(d.cards.map((c) => c.id));
-    }));
-    check(`${mood}, ${size} players: everyone gets a turn before repeats`, allUnique(deals.slice(0, size).map((d) => d.who)));
-    check(`${mood}, ${size} players: all 16 questions before repeats`, new Set(deals.map((d) => d.assignment.id)).size === 16);
-    check(`${mood}, ${size} players: other players still get unique decks`, allUnique(room.usedDeckIds) && room.usedDeckIds.length === 16 * (size - 1));
-}
-check('every question has all its wordings', FRIEND_QUESTIONS.length === 16 && FRIEND_QUESTIONS.every((q) => q.prompt.endsWith('?')
-    && [q.named, q.topic, q.fact, q.list].every((t) => !t.includes('undefined') && t.split('{name}').length === 2)));
 
 console.log('play again');
 const noop = () => {};

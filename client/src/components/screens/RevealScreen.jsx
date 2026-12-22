@@ -32,13 +32,14 @@ export default function RevealScreen() {
     if (!room || !hotSeat) return null;
 
     const isCoop = room.mode === 'coop';
+    const isBonus = !!hotSeat.isBonus; // the group's order, revealed by the host
     const coopPhase = hotSeat.coopPhase;
     const isSecondReveal = coopPhase === 'reveal_second';
 
     // In coop, the spotlight (revealer) is the target player
     const targetPlayerId = hotSeat.targetPlayerId || hotSeat.playerId;
     const targetPlayer = room.players[targetPlayerId];
-    const targetName = targetPlayer?.name || 'Unknown';
+    const targetName = (isBonus ? room.players[room.hostId] : targetPlayer)?.name || 'Unknown';
     const assignment = hotSeat.assignment;
 
     // Determine who controls the reveal
@@ -46,12 +47,13 @@ export default function RevealScreen() {
     const isMyRanking = myId === targetPlayerId;
     const canReveal = isCoop
         ? myId === targetPlayerId  // in coop, the person being revealed controls it
-        : isHotSeat;
+        : isBonus ? isHost : isHotSeat;
 
     const revealedRanking = hotSeat.revealedRanking || {};
     const revealedPositions = new Set(hotSeat.revealedPositions || []);
     const revealIndex = hotSeat.revealIndex;
     const allRevealed = revealIndex >= 5;
+    const canTap = (index) => canReveal && !allRevealed && (!isBonus || index === 4 - revealIndex); // bonus: last place first
     const myGuess = hotSeat.myGuess || null;
     const guesserId = hotSeat.guesserId || null;
     const perfectIds = (allRevealed && hotSeat.perfectGuessers) || [];
@@ -180,6 +182,7 @@ export default function RevealScreen() {
             if (currentRound >= totalRounds) return 'See Final Results';
             return `Next Round (${currentRound + 1}/${totalRounds})`;
         }
+        if (!moreHotSeats && room.bonusNext) return 'Bonus Round';
         if (isLastSpotlightLastRound) return 'See Final Results';
         if (nextHotSeatName) return `Next Spotlight: ${nextHotSeatName}`;
         if (moreHotSeats) return 'Next Spotlight';
@@ -218,7 +221,8 @@ export default function RevealScreen() {
                 <span className="font-semibold text-brand-dark">+2</span> right spot,{' '}
                 <span className="font-semibold text-brand-dark">+1</span> one spot off
             </p>
-            {!isCoop && (
+            {isBonus && <p>The group&apos;s order is the average of everyone&apos;s rankings</p>}
+            {!isCoop && !isBonus && (
                 <p>Spotlight player: <span className="font-semibold text-brand-dark">+1</span> for each guess in the right spot</p>
             )}
         </div>
@@ -232,8 +236,9 @@ export default function RevealScreen() {
                     {isCoop && (
                         <p className="text-charcoal/65 text-xs mb-1 font-medium">Reveal {isSecondReveal ? '2' : '1'} of 2</p>
                     )}
+                    {isBonus && <p className="font-display text-brand-dark mb-1 short:mb-0.5">The group&apos;s order</p>}
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">
-                        {isMyRanking ? assignment?.prompt : <NamedPrompt assignment={assignment} playerId={targetPlayerId} />}
+                        {isMyRanking || isBonus ? assignment?.prompt : <NamedPrompt assignment={assignment} playerId={targetPlayerId} />}
                     </h2>
                 </div>
 
@@ -281,11 +286,11 @@ export default function RevealScreen() {
                             <div
                                 key={slot.position}
                                 style={{ '--glow-delay': `${500 + slot.index * 130}ms` }}
-                                onClick={() => canReveal && !slot.revealed && !allRevealed && revealNext(slot.index)}
+                                onClick={() => !slot.revealed && canTap(slot.index) && revealNext(slot.index)}
                                 className={`rounded-2xl transition-all duration-300
                                     ${slot.revealed
                                         ? `bg-card ${bgAccent} border-3 ${borderColor} ${slot.pointsEarned ? 'shadow-[0_4px_0_currentColor] text-brand-dark' : 'shadow-chunky'} ${perfectIds.length ? 'animate-perfect' : 'animate-card-flip'}`
-                                        : `bg-surface border-3 border-surface ${canReveal && !allRevealed ? 'cursor-pointer hover:border-brand/30 hover:bg-surface/80 active:scale-[0.98]' : ''}`}`}
+                                        : `bg-surface border-3 ${isBonus && canTap(slot.index) ? 'border-brand' : 'border-surface'} ${canTap(slot.index) ? 'cursor-pointer hover:border-brand/30 hover:bg-surface/80 active:scale-[0.98]' : ''}`}`}
                             >
                                 <div className={`flex items-center gap-3 px-4 py-3 short:py-2 ${useTwoRowBadges ? 'short:py-1.5' : ''}`}>
                                     {slot.revealed && slot.myGuessedPos !== null ? (
@@ -346,7 +351,7 @@ export default function RevealScreen() {
                     <div className="text-center mb-4">
                         <p className="text-charcoal/65 font-medium">
                             {canReveal
-                                ? 'Tap a card to reveal it'
+                                ? (isBonus ? `Tap number ${5 - revealIndex} to reveal it` : 'Tap a card to reveal it')
                                 : `Waiting for ${targetName} to reveal...`}
                         </p>
                     </div>
