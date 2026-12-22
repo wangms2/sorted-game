@@ -50,6 +50,18 @@ npm start
 
 The server serves the built client and runs on `PORT` (default 3001).
 
+## Admin Page
+
+`/admin` shows unique daily players and games started. A player is a browser that was in a game when it started, or joined one partway through. Each browser gets a random anonymous ID; names are not stored.
+
+Set these environment variables on the server:
+
+| Variable | Purpose |
+|---|---|
+| `ADMIN_PASSWORD` | Password for `/admin`. The page is disabled without it. Use a long random value. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST credentials. Without them, counts are kept in memory and reset on every restart. |
+| `STATS_TIMEZONE` | Optional. Where a "day" starts and ends, e.g. `America/New_York`. Default `UTC`. |
+
 ## Project Structure
 
 ```
@@ -63,7 +75,9 @@ The server serves the built client and runs on `PORT` (default 3001).
 │   ├── index.js      # Express + Socket.io entry point
 │   ├── roomManager.js # Room lifecycle, reconnection
 │   ├── gameEngine.js  # Game logic, scoring, timers
-│   └── deckManager.js # Card dealing
+│   ├── deckManager.js # Card dealing
+│   ├── stats.js       # Daily player counts (Upstash Redis or memory)
+│   └── adminRoutes.js # Password-protected /api/admin
 ├── shared/
 │   ├── deck.json      # 3,750 cards (150 decks x 25 cards), generated
 │   └── socketEvents.js

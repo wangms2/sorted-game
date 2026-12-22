@@ -30,6 +30,8 @@ import {
     cancelAutoReveal,
     clearRoomTimer,
 } from './gameEngine.js';
+import adminRoutes from './adminRoutes.js';
+import { recordGameStart, recordMidGameJoin } from './stats.js';
 
 const app = express();
 app.use(cors());
@@ -47,6 +49,8 @@ const io = new Server(httpServer, {
 app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
 });
+
+app.use('/api/admin', adminRoutes);
 
 // Serve built client in production
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -79,22 +83,27 @@ function emitGuessPreview(io, room, bypassThrottle) {
     hotSeatSocket.emit(EVENTS.GUESS_PREVIEW, { drafts });
 }
 
+// Anonymous per-browser ID, used only to count unique daily players
+function parseDeviceId(value) {
+    return typeof value === 'string' && /^[\w-]{8,64}$/.test(value) ? value : null;
+}
+
 io.on('connection', (socket) => {
     console.log(`Connected: ${socket.id}`);
 
     socket.on(EVENTS.CREATE_ROOM, (data) => {
-        const { playerName } = data || {};
+        const { playerName, deviceId } = data || {};
         if (!playerName || typeof playerName !== 'string' || playerName.trim().length === 0 || playerName.trim().length > 20) {
             socket.emit(EVENTS.ERROR, { message: 'Name must be 1-20 characters' });
             return;
         }
-        const room = createRoom(playerName.trim(), socket.id);
+        const room = createRoom(playerName.trim(), socket.id, parseDeviceId(deviceId));
         socket.join(room.code);
         emitRoomUpdate(io, room);
     });
 
     socket.on(EVENTS.JOIN_ROOM, (data) => {
-        const { roomCode, playerName } = data || {};
+        const { roomCode, playerName, deviceId } = data || {};
         if (!playerName || typeof playerName !== 'string' || playerName.trim().length === 0 || playerName.trim().length > 20) {
             socket.emit(EVENTS.ERROR, { message: 'Name must be 1-20 characters' });
             return;
@@ -103,7 +112,7 @@ io.on('connection', (socket) => {
             socket.emit(EVENTS.ERROR, { message: 'Room code is required' });
             return;
         }
-        const result = joinRoom(roomCode.trim().toUpperCase(), playerName.trim(), socket.id);
+        const result = joinRoom(roomCode.trim().toUpperCase(), playerName.trim(), socket.id, parseDeviceId(deviceId));
         if (result.error) {
             socket.emit(EVENTS.ERROR, { message: result.error });
             return;
@@ -153,6 +162,7 @@ io.on('connection', (socket) => {
 
         const result = startGame(room, finalRounds, io, emitRoomUpdate);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
+        recordGameStart(room);
         emitRoomUpdate(io, room);
     });
 
@@ -305,6 +315,8 @@ io.on('connection', (socket) => {
         const result = rejoinAsPlayer(room, socket.id, targetPlayerId);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
 
+        recordMidGameJoin(room.players[socket.id]);
+
         // Cancel auto-reveal if rejoin player is the hot seat
         if (room.phase === 'reveal' && room.hotSeat &&
             room.hotSeat.playerId === socket.id) {
@@ -324,6 +336,7 @@ io.on('connection', (socket) => {
 
         const result = joinAsGuesser(room, socket.id);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
+        recordMidGameJoin(room.players[socket.id]);
 
         let transitioned = false;
         if (room.phase === 'ranking') transitioned = checkAllRanked(room, io, emitRoomUpdate);

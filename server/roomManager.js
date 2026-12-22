@@ -32,11 +32,12 @@ function generateRoomCode() {
     return code;
 }
 
-function createPlayer(name, socketId) {
+function createPlayer(name, socketId, deviceId) {
     return {
         id: socketId,
         name,
         sessionToken: uuidv4(),
+        deviceId, // stats only; never sent to clients
         score: 0,
         assignment: null,
         cards: [],
@@ -48,9 +49,9 @@ function createPlayer(name, socketId) {
     };
 }
 
-export function createRoom(playerName, socketId) {
+export function createRoom(playerName, socketId, deviceId = null) {
     const code = generateRoomCode();
-    const player = createPlayer(playerName, socketId);
+    const player = createPlayer(playerName, socketId, deviceId);
     const room = {
         code,
         hostId: socketId,
@@ -78,13 +79,13 @@ export function createRoom(playerName, socketId) {
     return room;
 }
 
-export function joinRoom(code, playerName, socketId) {
+export function joinRoom(code, playerName, socketId, deviceId = null) {
     const upperCode = code.toUpperCase();
     const room = rooms.get(upperCode);
     if (!room) return { error: 'Room not found' };
     if (Object.keys(room.players).length >= 15) return { error: 'Room is full' };
 
-    const player = createPlayer(playerName, socketId);
+    const player = createPlayer(playerName, socketId, deviceId);
 
     // Mid-game join: mark as pending choice so they don't block current phase
     if (room.phase !== 'lobby') {
@@ -121,6 +122,7 @@ export function rejoinAsPlayer(room, socketId, targetPlayerId) {
     target.id = socketId;
     target.name = joinerName;
     target.sessionToken = joiner.sessionToken;
+    target.deviceId = joiner.deviceId;
     target.connected = true;
     room.players[socketId] = target;
 
