@@ -35,6 +35,13 @@ export default function LobbyScreen() {
     const [timerSeconds, setTimerSeconds] = useState(pending.timerSeconds);
     const [mood, setMood] = useState(pending.mood || 'mix');
     const [rulesOpen, setRulesOpen] = useState(false);
+    const [copyState, setCopyState] = useState('idle'); // 'idle' | 'copied' | 'failed'
+
+    useEffect(() => {
+        if (copyState !== 'copied') return;
+        const id = setTimeout(() => setCopyState('idle'), 2000);
+        return () => clearTimeout(id);
+    }, [copyState]);
 
     // Host: broadcast settings changes to server
     useEffect(() => {
@@ -51,6 +58,15 @@ export default function LobbyScreen() {
 
     const shareURL = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
 
+    const copyInvite = async () => {
+        try {
+            await navigator.clipboard.writeText(shareURL);
+            setCopyState('copied');
+        } catch {
+            setCopyState('failed');
+        }
+    };
+
     return (
         <PageLayout>
             <Card className="w-full max-w-md animate-fade-in">
@@ -60,12 +76,21 @@ export default function LobbyScreen() {
                         {room.code}
                     </span>
                 </div>
-                <button
-                    onClick={() => navigator.clipboard.writeText(shareURL)}
-                    className="text-xs text-brand-dark hover:text-brand-dark/80 transition cursor-pointer mb-6 font-medium"
-                >
-                    Copy invite link
-                </button>
+                <div className="mb-6">
+                    <button
+                        onClick={copyInvite}
+                        aria-live="polite"
+                        className="text-xs text-brand-dark hover:text-brand-dark/80 transition cursor-pointer font-medium"
+                    >
+                        {copyState === 'copied' ? '✓ Link copied!' : 'Copy invite link'}
+                    </button>
+                    {copyState === 'failed' && (
+                        <p role="alert" className="text-xs text-charcoal/65 mt-1">
+                            Couldn&apos;t copy. Share this link instead:{' '}
+                            <span className="select-all break-all text-charcoal font-medium">{shareURL}</span>
+                        </p>
+                    )}
+                </div>
 
                 {/* Collapsible How to Play */}
                 <div className="mb-6">
@@ -77,27 +102,18 @@ export default function LobbyScreen() {
                         <span className={`transition-transform ${rulesOpen ? 'rotate-180' : ''}`}>&#x25BC;</span>
                     </button>
                     {rulesOpen && (
-                        <div className="mt-2 bg-surface rounded-xl p-4 space-y-4">
-                            <div>
-                                <h4 className="text-charcoal/70 text-xs uppercase tracking-wide font-semibold mb-1">3+ Players &mdash; Competitive</h4>
-                                <ol className="space-y-1 text-charcoal/65 text-sm list-decimal list-inside">
-                                    <li>Each player gets a category and 5 cards to rank privately.</li>
-                                    <li>One player enters the <span className="font-semibold text-brand-dark">Spotlight</span>. Everyone else guesses how they ranked.</li>
-                                    <li>The Spotlight player reveals their order one by one and explains their choices.</li>
-                                    <li>Guessers: <span className="font-semibold">+2</span> exact, <span className="font-semibold">+1</span> off by one. Spotlight: <span className="font-semibold">+1</span> per exact match by any guesser.</li>
-                                    <li>Everyone takes a turn in the Spotlight. After all rounds, the highest score wins!</li>
-                                </ol>
-                            </div>
-                            <div>
-                                <h4 className="text-charcoal/70 text-xs uppercase tracking-wide font-semibold mb-1">2 Players &mdash; Duo Mode</h4>
-                                <ol className="space-y-1 text-charcoal/65 text-sm list-decimal list-inside">
-                                    <li>You each get a category and 5 cards to rank privately.</li>
-                                    <li>You both guess each other&apos;s ranking at the same time.</li>
-                                    <li>Take turns revealing your order and explaining your choices.</li>
-                                    <li><span className="font-semibold">+2</span> per exact match, <span className="font-semibold">+1</span> per off-by-one.</li>
-                                    <li>After all rounds, see how strong your connection is!</li>
-                                </ol>
-                            </div>
+                        <div className="mt-2 bg-surface rounded-xl p-4 text-charcoal/75 text-sm">
+                            <ol className="space-y-1.5 list-decimal pl-5">
+                                <li>Everyone gets a question and 5 cards. Secretly rank yours from most to least.</li>
+                                <li>Guess how each other ranked their cards.</li>
+                                <li>Take turns revealing your ranking and explaining your picks.</li>
+                            </ol>
+                            <p className="mt-3">
+                                <span className="font-semibold text-brand-dark">+2</span> for a card in the right spot,{' '}
+                                <span className="font-semibold text-brand-dark">+1</span> if you&apos;re one spot off. When it&apos;s your ranking, you get{' '}
+                                <span className="font-semibold text-brand-dark">+1</span> every time someone puts a card in the right spot. Highest score wins.
+                            </p>
+                            <p className="mt-3">With 2 players, you share one score that shows how well you know each other.</p>
                         </div>
                     )}
                 </div>
@@ -293,11 +309,6 @@ export default function LobbyScreen() {
                     ) : (
                         <p className="text-charcoal/65 text-center font-medium py-2">
                             Waiting for host to start the game...
-                        </p>
-                    )}
-                    {playerCount === 2 && (
-                        <p className="text-charcoal/65 text-xs text-center mt-1 font-medium">
-                            🤝 Duo Mode
                         </p>
                     )}
                 </div>

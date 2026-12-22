@@ -77,12 +77,13 @@ Defined in `shared/socketEvents.js`. Key events:
 - **Decks**: `id`, `label`, `prompt`, `tier` (`deep`/`mid`/`light`), `personal`, `cards` (25 per deck)
 - **Mood** (host lobby setting, default Mix): New Friends skips `personal` decks, Close Friends deals them first, Mix uses all. See `dealRound` in `server/deckManager.js`.
 - `label` is a short deck name; `prompt` is a short, direct question (60 characters max, never "Rank these by...") that says what goes at the top. The label is not shown above the prompt; it only appears in the end-of-game insights.
+- Guessers see `named` ("Where would {name} most want to live?", filled in by `NamedPrompt.jsx`) and each card's `guessText` ("their" instead of "your", made by `scripts/deck-gen/voice.mjs`). The player ranking sees `prompt` and `text`.
 - Each player receives a unique deck per round; a room sees every deck its mood allows before any repeats, including across Play Again.
 - **Do not hand-edit `shared/deck.json`.** It is assembled from `scripts/deck-gen/deck-specs.mjs` (labels/prompts/tiers) and `scripts/deck-gen/decks-*.mjs` (cards) via `npm run deck:build`, which also validates the style guide in `scripts/deck-gen/AUTHORING.md`.
 
 ### Scoring
 - **Guesser**: +2 exact match, +1 off‑by‑one (max 10 points per round)
-- **Hot seat**: +1 per card that any guesser placed exactly right (max 5 points per round)
+- **Hot seat**: +1 for each exact match by each guesser (max 5 × number of guessers per round)
 
 ## Important Notes from Project Guidelines
 

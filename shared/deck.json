@@ -4,6 +4,7 @@
       "id": "love_languages",
       "label": "Love Languages",
       "prompt": "What makes you feel most loved?",
+      "named": "What makes {name} feel most loved?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -17,7 +18,8 @@
         },
         {
           "id": "love_languages_03",
-          "text": "Cooking your favorite meal"
+          "text": "Cooking your favorite meal",
+          "guessText": "Cooking their favorite meal"
         },
         {
           "id": "love_languages_04",
@@ -49,7 +51,8 @@
         },
         {
           "id": "love_languages_11",
-          "text": "Doing your chores"
+          "text": "Doing your chores",
+          "guessText": "Doing their chores"
         },
         {
           "id": "love_languages_12",
@@ -57,7 +60,8 @@
         },
         {
           "id": "love_languages_13",
-          "text": "Sending you dumb videos all day"
+          "text": "Sending you dumb videos all day",
+          "guessText": "Sending them dumb videos all day"
         },
         {
           "id": "love_languages_14",
@@ -65,7 +69,8 @@
         },
         {
           "id": "love_languages_15",
-          "text": "Fixing something for you"
+          "text": "Fixing something for you",
+          "guessText": "Fixing something for them"
         },
         {
           "id": "love_languages_16",
@@ -77,11 +82,13 @@
         },
         {
           "id": "love_languages_18",
-          "text": "Making you laugh"
+          "text": "Making you laugh",
+          "guessText": "Making them laugh"
         },
         {
           "id": "love_languages_19",
-          "text": "Defending you to others"
+          "text": "Defending you to others",
+          "guessText": "Defending them to others"
         },
         {
           "id": "love_languages_20",
@@ -89,11 +96,13 @@
         },
         {
           "id": "love_languages_21",
-          "text": "Learning what you love"
+          "text": "Learning what you love",
+          "guessText": "Learning what they love"
         },
         {
           "id": "love_languages_22",
-          "text": "Saving you the last bite"
+          "text": "Saving you the last bite",
+          "guessText": "Saving them the last bite"
         },
         {
           "id": "love_languages_23",
@@ -101,7 +110,8 @@
         },
         {
           "id": "love_languages_24",
-          "text": "Saying you were right"
+          "text": "Saying you were right",
+          "guessText": "Saying they were right"
         },
         {
           "id": "love_languages_25",
@@ -113,6 +123,7 @@
       "id": "apologies",
       "label": "Apologies",
       "prompt": "Which apology would win you over most?",
+      "named": "Which apology would win {name} over most?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -170,11 +181,13 @@
         },
         {
           "id": "apologies_14",
-          "text": "Giving you space first"
+          "text": "Giving you space first",
+          "guessText": "Giving them space first"
         },
         {
           "id": "apologies_15",
-          "text": "Sitting with your anger"
+          "text": "Sitting with your anger",
+          "guessText": "Sitting with their anger"
         },
         {
           "id": "apologies_16",
@@ -182,7 +195,8 @@
         },
         {
           "id": "apologies_17",
-          "text": "Admitting you warned them"
+          "text": "Admitting you warned them",
+          "guessText": "Admitting they were warned about it"
         },
         {
           "id": "apologies_18",
@@ -194,11 +208,13 @@
         },
         {
           "id": "apologies_20",
-          "text": "Letting you vent first"
+          "text": "Letting you vent first",
+          "guessText": "Letting them vent first"
         },
         {
           "id": "apologies_21",
-          "text": "Letting you win the next argument"
+          "text": "Letting you win the next argument",
+          "guessText": "Letting them win the next argument"
         },
         {
           "id": "apologies_22",
@@ -206,15 +222,18 @@
         },
         {
           "id": "apologies_23",
-          "text": "Doing a chore you hate"
+          "text": "Doing a chore you hate",
+          "guessText": "Doing a chore they hate"
         },
         {
           "id": "apologies_24",
-          "text": "Bringing your favorite food"
+          "text": "Bringing your favorite food",
+          "guessText": "Bringing their favorite food"
         },
         {
           "id": "apologies_25",
-          "text": "Asking what you need"
+          "text": "Asking what you need",
+          "guessText": "Asking what they need"
         }
       ]
     },
@@ -222,6 +241,7 @@
       "id": "support",
       "label": "Support",
       "prompt": "What helps you most when life gets hard?",
+      "named": "What helps {name} most when life gets hard?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -239,11 +259,13 @@
         },
         {
           "id": "support_04",
-          "text": "Making you laugh"
+          "text": "Making you laugh",
+          "guessText": "Making them laugh"
         },
         {
           "id": "support_05",
-          "text": "Cooking you dinner"
+          "text": "Cooking you dinner",
+          "guessText": "Cooking them dinner"
         },
         {
           "id": "support_06",
@@ -251,7 +273,8 @@
         },
         {
           "id": "support_07",
-          "text": "Distracting you with a movie"
+          "text": "Distracting you with a movie",
+          "guessText": "Distracting them with a movie"
         },
         {
           "id": "support_08",
@@ -267,7 +290,8 @@
         },
         {
           "id": "support_11",
-          "text": "Helping with your to-do list"
+          "text": "Helping with your to-do list",
+          "guessText": "Helping with their to-do list"
         },
         {
           "id": "support_12",
@@ -275,11 +299,13 @@
         },
         {
           "id": "support_13",
-          "text": "Letting you cry it out"
+          "text": "Letting you cry it out",
+          "guessText": "Letting them cry it out"
         },
         {
           "id": "support_14",
-          "text": "Reminding you of your strengths"
+          "text": "Reminding you of your strengths",
+          "guessText": "Reminding them of their strengths"
         },
         {
           "id": "support_15",
@@ -287,11 +313,13 @@
         },
         {
           "id": "support_16",
-          "text": "Taking you for a walk"
+          "text": "Taking you for a walk",
+          "guessText": "Taking them for a walk"
         },
         {
           "id": "support_17",
-          "text": "Quietly doing your dishes"
+          "text": "Quietly doing your dishes",
+          "guessText": "Quietly doing their dishes"
         },
         {
           "id": "support_18",
@@ -299,15 +327,18 @@
         },
         {
           "id": "support_19",
-          "text": "Taking you out dancing"
+          "text": "Taking you out dancing",
+          "guessText": "Taking them out dancing"
         },
         {
           "id": "support_20",
-          "text": "Getting angry on your behalf"
+          "text": "Getting angry on your behalf",
+          "guessText": "Getting angry on their behalf"
         },
         {
           "id": "support_21",
-          "text": "Driving you somewhere quiet"
+          "text": "Driving you somewhere quiet",
+          "guessText": "Driving them somewhere quiet"
         },
         {
           "id": "support_22",
@@ -315,7 +346,8 @@
         },
         {
           "id": "support_23",
-          "text": "Checking on you weeks later"
+          "text": "Checking on you weeks later",
+          "guessText": "Checking on them weeks later"
         },
         {
           "id": "support_24",
@@ -323,7 +355,8 @@
         },
         {
           "id": "support_25",
-          "text": "Telling you it will be okay"
+          "text": "Telling you it will be okay",
+          "guessText": "Telling them it will be okay"
         }
       ]
     },
@@ -331,6 +364,7 @@
       "id": "values",
       "label": "Values",
       "prompt": "Which value matters most to you?",
+      "named": "Which value matters most to {name}?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -440,6 +474,7 @@
       "id": "pride",
       "label": "Pride",
       "prompt": "What would you be proudest to have done?",
+      "named": "What would {name} be proudest to have done?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -493,7 +528,8 @@
         },
         {
           "id": "pride_13",
-          "text": "Built something with your hands"
+          "text": "Built something with your hands",
+          "guessText": "Built something with their hands"
         },
         {
           "id": "pride_14",
@@ -549,6 +585,7 @@
       "id": "fears",
       "label": "Fears",
       "prompt": "What scares you most?",
+      "named": "What scares {name} most?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -658,6 +695,7 @@
       "id": "regrets",
       "label": "Regrets",
       "prompt": "What would you most regret never doing?",
+      "named": "What would {name} most regret never doing?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -675,7 +713,8 @@
         },
         {
           "id": "regrets_04",
-          "text": "Starting your own business"
+          "text": "Starting your own business",
+          "guessText": "Starting their own business"
         },
         {
           "id": "regrets_05",
@@ -703,11 +742,13 @@
         },
         {
           "id": "regrets_11",
-          "text": "Standing up to your boss"
+          "text": "Standing up to your boss",
+          "guessText": "Standing up to their boss"
         },
         {
           "id": "regrets_12",
-          "text": "Telling someone how you felt"
+          "text": "Telling someone how you felt",
+          "guessText": "Telling someone how they felt"
         },
         {
           "id": "regrets_13",
@@ -723,7 +764,8 @@
         },
         {
           "id": "regrets_16",
-          "text": "Buying your dream home"
+          "text": "Buying your dream home",
+          "guessText": "Buying their dream home"
         },
         {
           "id": "regrets_17",
@@ -755,7 +797,8 @@
         },
         {
           "id": "regrets_24",
-          "text": "Seeing your favorite band live"
+          "text": "Seeing your favorite band live",
+          "guessText": "Seeing their favorite band live"
         },
         {
           "id": "regrets_25",
@@ -767,6 +810,7 @@
       "id": "what_gets_you",
       "label": "What Gets You",
       "prompt": "What's most likely to make you tear up?",
+      "named": "What's most likely to make {name} tear up?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -868,7 +912,8 @@
         },
         {
           "id": "what_gets_you_25",
-          "text": "A song from your childhood"
+          "text": "A song from your childhood",
+          "guessText": "A song from their childhood"
         }
       ]
     },
@@ -876,6 +921,7 @@
       "id": "trust",
       "label": "Trust",
       "prompt": "What would make you lose trust in someone fastest?",
+      "named": "What would make {name} lose trust in someone fastest?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -889,15 +935,18 @@
         },
         {
           "id": "trust_03",
-          "text": "Venting about you to a mutual friend"
+          "text": "Venting about you to a mutual friend",
+          "guessText": "Venting about them to a mutual friend"
         },
         {
           "id": "trust_04",
-          "text": "Making your secret a funny story"
+          "text": "Making your secret a funny story",
+          "guessText": "Making their secret a funny story"
         },
         {
           "id": "trust_05",
-          "text": "Reading your texts over your shoulder"
+          "text": "Reading your texts over your shoulder",
+          "guessText": "Reading texts over their shoulder"
         },
         {
           "id": "trust_06",
@@ -909,7 +958,8 @@
         },
         {
           "id": "trust_08",
-          "text": "Laughing it off when you're serious"
+          "text": "Laughing it off when you're serious",
+          "guessText": "Laughing it off when they're serious"
         },
         {
           "id": "trust_09",
@@ -921,19 +971,23 @@
         },
         {
           "id": "trust_11",
-          "text": "Posting a photo you hate"
+          "text": "Posting a photo you hate",
+          "guessText": "Posting a photo they hate"
         },
         {
           "id": "trust_12",
-          "text": "Being nice only when they need you"
+          "text": "Being nice only when they need you",
+          "guessText": "Being nice only when it's useful"
         },
         {
           "id": "trust_13",
-          "text": "Not paying you back"
+          "text": "Not paying you back",
+          "guessText": "Not paying them back"
         },
         {
           "id": "trust_14",
-          "text": "Sharing your news before you can"
+          "text": "Sharing your news before you can",
+          "guessText": "Sharing their news before they can"
         },
         {
           "id": "trust_15",
@@ -945,7 +999,8 @@
         },
         {
           "id": "trust_17",
-          "text": "Taking credit for your idea"
+          "text": "Taking credit for your idea",
+          "guessText": "Taking credit for their idea"
         },
         {
           "id": "trust_18",
@@ -957,7 +1012,8 @@
         },
         {
           "id": "trust_20",
-          "text": "Staying neutral when you need backup"
+          "text": "Staying neutral when you need backup",
+          "guessText": "Staying neutral when they need backup"
         },
         {
           "id": "trust_21",
@@ -965,7 +1021,8 @@
         },
         {
           "id": "trust_22",
-          "text": "Checking their phone while you talk"
+          "text": "Checking their phone while you talk",
+          "guessText": "Checking a phone while they talk"
         },
         {
           "id": "trust_23",
@@ -977,7 +1034,8 @@
         },
         {
           "id": "trust_25",
-          "text": "Inviting everyone but you"
+          "text": "Inviting everyone but you",
+          "guessText": "Inviting everyone but them"
         }
       ]
     },
@@ -985,16 +1043,19 @@
       "id": "forgiveness",
       "label": "Forgiveness",
       "prompt": "What's hardest for you to forgive?",
+      "named": "What's hardest for {name} to forgive?",
       "tier": "deep",
       "personal": true,
       "cards": [
         {
           "id": "forgiveness_01",
-          "text": "Missing your birthday"
+          "text": "Missing your birthday",
+          "guessText": "Missing their birthday"
         },
         {
           "id": "forgiveness_02",
-          "text": "Ghosting you for months"
+          "text": "Ghosting you for months",
+          "guessText": "Ghosting them for months"
         },
         {
           "id": "forgiveness_03",
@@ -1002,11 +1063,13 @@
         },
         {
           "id": "forgiveness_04",
-          "text": "Breaking your favorite thing"
+          "text": "Breaking your favorite thing",
+          "guessText": "Breaking their favorite thing"
         },
         {
           "id": "forgiveness_05",
-          "text": "Losing something you lent them"
+          "text": "Losing something you lent them",
+          "guessText": "Losing something they lent out"
         },
         {
           "id": "forgiveness_06",
@@ -1014,19 +1077,23 @@
         },
         {
           "id": "forgiveness_07",
-          "text": "Embarrassing you in public"
+          "text": "Embarrassing you in public",
+          "guessText": "Embarrassing them in public"
         },
         {
           "id": "forgiveness_08",
-          "text": "Letting your secret slip"
+          "text": "Letting your secret slip",
+          "guessText": "Letting their secret slip"
         },
         {
           "id": "forgiveness_09",
-          "text": "Laughing at your big dream"
+          "text": "Laughing at your big dream",
+          "guessText": "Laughing at their big dream"
         },
         {
           "id": "forgiveness_10",
-          "text": "Bailing on your big day"
+          "text": "Bailing on your big day",
+          "guessText": "Bailing on their big day"
         },
         {
           "id": "forgiveness_11",
@@ -1034,27 +1101,33 @@
         },
         {
           "id": "forgiveness_12",
-          "text": "Blaming you for their mistake"
+          "text": "Blaming you for their mistake",
+          "guessText": "Blaming them for someone else's mistake"
         },
         {
           "id": "forgiveness_13",
-          "text": "Lying to spare your feelings"
+          "text": "Lying to spare your feelings",
+          "guessText": "Lying to spare their feelings"
         },
         {
           "id": "forgiveness_14",
-          "text": "Making you late for something big"
+          "text": "Making you late for something big",
+          "guessText": "Making them late for something big"
         },
         {
           "id": "forgiveness_15",
-          "text": "Insulting your family"
+          "text": "Insulting your family",
+          "guessText": "Insulting their family"
         },
         {
           "id": "forgiveness_16",
-          "text": "Copying your big idea"
+          "text": "Copying your big idea",
+          "guessText": "Copying their big idea"
         },
         {
           "id": "forgiveness_17",
-          "text": "Leaving without you"
+          "text": "Leaving without you",
+          "guessText": "Leaving without them"
         },
         {
           "id": "forgiveness_18",
@@ -1062,7 +1135,8 @@
         },
         {
           "id": "forgiveness_19",
-          "text": "A mean text sent to you by mistake"
+          "text": "A mean text sent to you by mistake",
+          "guessText": "A mean text sent to them by mistake"
         },
         {
           "id": "forgiveness_20",
@@ -1070,23 +1144,28 @@
         },
         {
           "id": "forgiveness_21",
-          "text": "Dating your ex"
+          "text": "Dating your ex",
+          "guessText": "Dating their ex"
         },
         {
           "id": "forgiveness_22",
-          "text": "Telling you far too late"
+          "text": "Telling you far too late",
+          "guessText": "Telling them far too late"
         },
         {
           "id": "forgiveness_23",
-          "text": "Not checking on you when you're sick"
+          "text": "Not checking on you when you're sick",
+          "guessText": "Not checking on them when they're sick"
         },
         {
           "id": "forgiveness_24",
-          "text": "Giving away your stuff"
+          "text": "Giving away your stuff",
+          "guessText": "Giving away their stuff"
         },
         {
           "id": "forgiveness_25",
-          "text": "Comparing you to someone else"
+          "text": "Comparing you to someone else",
+          "guessText": "Comparing them to someone else"
         }
       ]
     },
@@ -1094,6 +1173,7 @@
       "id": "legacy",
       "label": "Legacy",
       "prompt": "How would you most like to be remembered?",
+      "named": "How would {name} most like to be remembered?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -1203,6 +1283,7 @@
       "id": "hard_talks",
       "label": "Hard Conversations",
       "prompt": "Which conversation would you dread most?",
+      "named": "Which conversation would {name} dread most?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1212,7 +1293,8 @@
         },
         {
           "id": "hard_talks_02",
-          "text": "Telling a friend they hurt you"
+          "text": "Telling a friend they hurt you",
+          "guessText": "Telling a friend that something hurt"
         },
         {
           "id": "hard_talks_03",
@@ -1260,11 +1342,13 @@
         },
         {
           "id": "hard_talks_14",
-          "text": "Admitting you were wrong"
+          "text": "Admitting you were wrong",
+          "guessText": "Admitting they were wrong"
         },
         {
           "id": "hard_talks_15",
-          "text": "Telling a host you're leaving"
+          "text": "Telling a host you're leaving",
+          "guessText": "Telling a host it's time to leave"
         },
         {
           "id": "hard_talks_16",
@@ -1272,7 +1356,8 @@
         },
         {
           "id": "hard_talks_17",
-          "text": "Asking for your money back"
+          "text": "Asking for your money back",
+          "guessText": "Asking for their money back"
         },
         {
           "id": "hard_talks_18",
@@ -1292,7 +1377,8 @@
         },
         {
           "id": "hard_talks_22",
-          "text": "Telling a barber you hate the cut"
+          "text": "Telling a barber you hate the cut",
+          "guessText": "Telling a barber they hate the cut"
         },
         {
           "id": "hard_talks_23",
@@ -1300,11 +1386,13 @@
         },
         {
           "id": "hard_talks_24",
-          "text": "Admitting you hate a gift"
+          "text": "Admitting you hate a gift",
+          "guessText": "Admitting they hate a gift"
         },
         {
           "id": "hard_talks_25",
-          "text": "Telling someone you love them"
+          "text": "Telling someone you love them",
+          "guessText": "Saying \"I love you\" to someone"
         }
       ]
     },
@@ -1312,6 +1400,7 @@
       "id": "in_a_friend",
       "label": "In a Friend",
       "prompt": "What do you need most in a close friend?",
+      "named": "What does {name} need most in a close friend?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1341,7 +1430,8 @@
         },
         {
           "id": "in_a_friend_07",
-          "text": "Zero patience for your excuses"
+          "text": "Zero patience for your excuses",
+          "guessText": "Zero patience for their excuses"
         },
         {
           "id": "in_a_friend_08",
@@ -1369,7 +1459,8 @@
         },
         {
           "id": "in_a_friend_14",
-          "text": "Making time for you"
+          "text": "Making time for you",
+          "guessText": "Making time for them"
         },
         {
           "id": "in_a_friend_15",
@@ -1393,11 +1484,13 @@
         },
         {
           "id": "in_a_friend_20",
-          "text": "Laughing at your worst jokes"
+          "text": "Laughing at your worst jokes",
+          "guessText": "Laughing at their worst jokes"
         },
         {
           "id": "in_a_friend_21",
-          "text": "Championing your wins"
+          "text": "Championing your wins",
+          "guessText": "Championing their wins"
         },
         {
           "id": "in_a_friend_22",
@@ -1409,7 +1502,8 @@
         },
         {
           "id": "in_a_friend_24",
-          "text": "Never judging you"
+          "text": "Never judging you",
+          "guessText": "Never judging them"
         },
         {
           "id": "in_a_friend_25",
@@ -1421,6 +1515,7 @@
       "id": "in_a_partner",
       "label": "In a Partner",
       "prompt": "What would matter most to you in a partner?",
+      "named": "What would matter most to {name} in a partner?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1458,7 +1553,8 @@
         },
         {
           "id": "in_a_partner_09",
-          "text": "Laughing at your jokes"
+          "text": "Laughing at your jokes",
+          "guessText": "Laughing at their jokes"
         },
         {
           "id": "in_a_partner_10",
@@ -1474,7 +1570,8 @@
         },
         {
           "id": "in_a_partner_13",
-          "text": "Fitting in with your friends"
+          "text": "Fitting in with your friends",
+          "guessText": "Fitting in with their friends"
         },
         {
           "id": "in_a_partner_14",
@@ -1522,7 +1619,8 @@
         },
         {
           "id": "in_a_partner_25",
-          "text": "Being great with your family"
+          "text": "Being great with your family",
+          "guessText": "Being great with their family"
         }
       ]
     },
@@ -1530,6 +1628,7 @@
       "id": "dealbreakers",
       "label": "Dealbreakers",
       "prompt": "What would make you end a relationship fastest?",
+      "named": "What would make {name} end a relationship fastest?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1543,11 +1642,13 @@
         },
         {
           "id": "dealbreakers_03",
-          "text": "Correcting your stories"
+          "text": "Correcting your stories",
+          "guessText": "Correcting their stories"
         },
         {
           "id": "dealbreakers_04",
-          "text": "Hating your favorite show"
+          "text": "Hating your favorite show",
+          "guessText": "Hating their favorite show"
         },
         {
           "id": "dealbreakers_05",
@@ -1571,11 +1672,13 @@
         },
         {
           "id": "dealbreakers_10",
-          "text": "Not getting your jokes"
+          "text": "Not getting your jokes",
+          "guessText": "Not getting their jokes"
         },
         {
           "id": "dealbreakers_11",
-          "text": "Hating your pet"
+          "text": "Hating your pet",
+          "guessText": "Hating their pet"
         },
         {
           "id": "dealbreakers_12",
@@ -1587,7 +1690,8 @@
         },
         {
           "id": "dealbreakers_14",
-          "text": "Not getting along with your friends"
+          "text": "Not getting along with your friends",
+          "guessText": "Not getting along with their friends"
         },
         {
           "id": "dealbreakers_15",
@@ -1639,6 +1743,7 @@
       "id": "green_flags",
       "label": "Green Flags",
       "prompt": "What makes you trust someone fastest?",
+      "named": "What makes {name} trust someone fastest?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -1728,7 +1833,8 @@
         },
         {
           "id": "green_flags_22",
-          "text": "Remembering your name"
+          "text": "Remembering your name",
+          "guessText": "Remembering their name"
         },
         {
           "id": "green_flags_23",
@@ -1748,6 +1854,7 @@
       "id": "compliments",
       "label": "Compliments",
       "prompt": "Which compliment would mean the most to you?",
+      "named": "Which compliment would mean the most to {name}?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1857,32 +1964,39 @@
       "id": "insecurities",
       "label": "Insecurities",
       "prompt": "What are you most insecure about?",
+      "named": "What is {name} most insecure about?",
       "tier": "deep",
       "personal": true,
       "cards": [
         {
           "id": "insecurities_01",
-          "text": "How you look in photos"
+          "text": "How you look in photos",
+          "guessText": "How they look in photos"
         },
         {
           "id": "insecurities_02",
-          "text": "Your dance moves"
+          "text": "Your dance moves",
+          "guessText": "Their dance moves"
         },
         {
           "id": "insecurities_03",
-          "text": "How you sound on video"
+          "text": "How you sound on video",
+          "guessText": "How they sound on video"
         },
         {
           "id": "insecurities_04",
-          "text": "Your career path"
+          "text": "Your career path",
+          "guessText": "Their career path"
         },
         {
           "id": "insecurities_05",
-          "text": "How messy your place is"
+          "text": "How messy your place is",
+          "guessText": "How messy their place is"
         },
         {
           "id": "insecurities_06",
-          "text": "Your spelling"
+          "text": "Your spelling",
+          "guessText": "Their spelling"
         },
         {
           "id": "insecurities_07",
@@ -1898,11 +2012,13 @@
         },
         {
           "id": "insecurities_10",
-          "text": "Your cooking"
+          "text": "Your cooking",
+          "guessText": "Their cooking"
         },
         {
           "id": "insecurities_11",
-          "text": "Your laugh"
+          "text": "Your laugh",
+          "guessText": "Their laugh"
         },
         {
           "id": "insecurities_12",
@@ -1910,15 +2026,18 @@
         },
         {
           "id": "insecurities_13",
-          "text": "Your singing voice"
+          "text": "Your singing voice",
+          "guessText": "Their singing voice"
         },
         {
           "id": "insecurities_14",
-          "text": "Your hair"
+          "text": "Your hair",
+          "guessText": "Their hair"
         },
         {
           "id": "insecurities_15",
-          "text": "Your small talk"
+          "text": "Your small talk",
+          "guessText": "Their small talk"
         },
         {
           "id": "insecurities_16",
@@ -1926,7 +2045,8 @@
         },
         {
           "id": "insecurities_17",
-          "text": "Your taste in music"
+          "text": "Your taste in music",
+          "guessText": "Their taste in music"
         },
         {
           "id": "insecurities_18",
@@ -1934,7 +2054,8 @@
         },
         {
           "id": "insecurities_19",
-          "text": "Your handwriting"
+          "text": "Your handwriting",
+          "guessText": "Their handwriting"
         },
         {
           "id": "insecurities_20",
@@ -1950,7 +2071,8 @@
         },
         {
           "id": "insecurities_23",
-          "text": "Your voice"
+          "text": "Your voice",
+          "guessText": "Their voice"
         },
         {
           "id": "insecurities_24",
@@ -1966,6 +2088,7 @@
       "id": "success",
       "label": "Success",
       "prompt": "What would make you feel most successful?",
+      "named": "What would make {name} feel most successful?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -1983,7 +2106,8 @@
         },
         {
           "id": "success_04",
-          "text": "Being your own boss"
+          "text": "Being your own boss",
+          "guessText": "Being their own boss"
         },
         {
           "id": "success_05",
@@ -1991,7 +2115,8 @@
         },
         {
           "id": "success_06",
-          "text": "Being known in your field"
+          "text": "Being known in your field",
+          "guessText": "Being known in their field"
         },
         {
           "id": "success_07",
@@ -2007,7 +2132,8 @@
         },
         {
           "id": "success_10",
-          "text": "A job you love"
+          "text": "A job you love",
+          "guessText": "A job they love"
         },
         {
           "id": "success_11",
@@ -2031,15 +2157,18 @@
         },
         {
           "id": "success_16",
-          "text": "Making things you're proud of"
+          "text": "Making things you're proud of",
+          "guessText": "Making things they're proud of"
         },
         {
           "id": "success_17",
-          "text": "A wall of books you've read"
+          "text": "A wall of books you've read",
+          "guessText": "A wall of books they've read"
         },
         {
           "id": "success_18",
-          "text": "A Wikipedia page about you"
+          "text": "A Wikipedia page about you",
+          "guessText": "A Wikipedia page about them"
         },
         {
           "id": "success_19",
@@ -2055,7 +2184,8 @@
         },
         {
           "id": "success_22",
-          "text": "Living where you want"
+          "text": "Living where you want",
+          "guessText": "Living where they want"
         },
         {
           "id": "success_23",
@@ -2063,11 +2193,13 @@
         },
         {
           "id": "success_24",
-          "text": "Your own parking spot"
+          "text": "Your own parking spot",
+          "guessText": "Their own parking spot"
         },
         {
           "id": "success_25",
-          "text": "Out-earning your parents"
+          "text": "Out-earning your parents",
+          "guessText": "Out-earning their parents"
         }
       ]
     },
@@ -2075,6 +2207,7 @@
       "id": "family",
       "label": "Family",
       "prompt": "What matters most to you about family?",
+      "named": "What matters most to {name} about family?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -2104,7 +2237,8 @@
         },
         {
           "id": "family_07",
-          "text": "Knowing your cousins"
+          "text": "Knowing your cousins",
+          "guessText": "Knowing their cousins"
         },
         {
           "id": "family_08",
@@ -2124,7 +2258,8 @@
         },
         {
           "id": "family_12",
-          "text": "Being able to be yourself"
+          "text": "Being able to be yourself",
+          "guessText": "Being able to be themselves"
         },
         {
           "id": "family_13",
@@ -2152,7 +2287,8 @@
         },
         {
           "id": "family_19",
-          "text": "Knowing your family history"
+          "text": "Knowing your family history",
+          "guessText": "Knowing their family history"
         },
         {
           "id": "family_20",
@@ -2184,6 +2320,7 @@
       "id": "loneliness",
       "label": "Loneliness",
       "prompt": "What makes you feel loneliest?",
+      "named": "What makes {name} feel loneliest?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -2237,7 +2374,8 @@
         },
         {
           "id": "loneliness_13",
-          "text": "Photos you weren't in"
+          "text": "Photos you weren't in",
+          "guessText": "Photos they weren't in"
         },
         {
           "id": "loneliness_14",
@@ -2293,6 +2431,7 @@
       "id": "feeling_safe",
       "label": "Feeling Safe",
       "prompt": "What makes you feel most at ease?",
+      "named": "What makes {name} feel most at ease?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -2330,7 +2469,8 @@
         },
         {
           "id": "feeling_safe_09",
-          "text": "Your childhood bedroom"
+          "text": "Your childhood bedroom",
+          "guessText": "Their childhood bedroom"
         },
         {
           "id": "feeling_safe_10",
@@ -2346,7 +2486,8 @@
         },
         {
           "id": "feeling_safe_13",
-          "text": "Knowing your neighbors"
+          "text": "Knowing your neighbors",
+          "guessText": "Knowing their neighbors"
         },
         {
           "id": "feeling_safe_14",
@@ -2370,7 +2511,8 @@
         },
         {
           "id": "feeling_safe_19",
-          "text": "Being alone in your space"
+          "text": "Being alone in your space",
+          "guessText": "Being alone in their space"
         },
         {
           "id": "feeling_safe_20",
@@ -2390,7 +2532,8 @@
         },
         {
           "id": "feeling_safe_24",
-          "text": "Extra snacks in your bag"
+          "text": "Extra snacks in your bag",
+          "guessText": "Extra snacks in their bag"
         },
         {
           "id": "feeling_safe_25",
@@ -2402,6 +2545,7 @@
       "id": "hard_to_admit",
       "label": "Hard to Admit",
       "prompt": "What's hardest for you to say out loud?",
+      "named": "What's hardest for {name} to say out loud?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -2511,6 +2655,7 @@
       "id": "recharging",
       "label": "Recharging",
       "prompt": "What recharges you most?",
+      "named": "What recharges {name} most?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -2548,11 +2693,13 @@
         },
         {
           "id": "recharging_09",
-          "text": "Cleaning your space"
+          "text": "Cleaning your space",
+          "guessText": "Cleaning their space"
         },
         {
           "id": "recharging_10",
-          "text": "Scrolling your phone"
+          "text": "Scrolling your phone",
+          "guessText": "Scrolling their phone"
         },
         {
           "id": "recharging_11",
@@ -2620,6 +2767,7 @@
       "id": "what_drives_you",
       "label": "What Drives You",
       "prompt": "What motivates you most?",
+      "named": "What motivates {name} most?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -2633,7 +2781,8 @@
         },
         {
           "id": "what_drives_you_03",
-          "text": "Making your parents proud"
+          "text": "Making your parents proud",
+          "guessText": "Making their parents proud"
         },
         {
           "id": "what_drives_you_04",
@@ -2729,108 +2878,134 @@
       "id": "change_yourself",
       "label": "Change",
       "prompt": "What would you most want to change about yourself?",
+      "named": "What would {name} most want to change personally?",
       "tier": "deep",
       "personal": true,
       "cards": [
         {
           "id": "change_yourself_01",
-          "text": "Your temper"
+          "text": "Your temper",
+          "guessText": "Their temper"
         },
         {
           "id": "change_yourself_02",
-          "text": "Your patience"
+          "text": "Your patience",
+          "guessText": "Their patience"
         },
         {
           "id": "change_yourself_03",
-          "text": "Your sense of direction"
+          "text": "Your sense of direction",
+          "guessText": "Their sense of direction"
         },
         {
           "id": "change_yourself_04",
-          "text": "Your discipline"
+          "text": "Your discipline",
+          "guessText": "Their discipline"
         },
         {
           "id": "change_yourself_05",
-          "text": "Your confidence"
+          "text": "Your confidence",
+          "guessText": "Their confidence"
         },
         {
           "id": "change_yourself_06",
-          "text": "Your bank account"
+          "text": "Your bank account",
+          "guessText": "Their bank account"
         },
         {
           "id": "change_yourself_07",
-          "text": "Your timing"
+          "text": "Your timing",
+          "guessText": "Their timing"
         },
         {
           "id": "change_yourself_08",
-          "text": "Your hair"
+          "text": "Your hair",
+          "guessText": "Their hair"
         },
         {
           "id": "change_yourself_09",
-          "text": "Your height"
+          "text": "Your height",
+          "guessText": "Their height"
         },
         {
           "id": "change_yourself_10",
-          "text": "Your sleep"
+          "text": "Your sleep",
+          "guessText": "Their sleep"
         },
         {
           "id": "change_yourself_11",
-          "text": "Your phone habits"
+          "text": "Your phone habits",
+          "guessText": "Their phone habits"
         },
         {
           "id": "change_yourself_12",
-          "text": "How you handle stress"
+          "text": "How you handle stress",
+          "guessText": "How they handle stress"
         },
         {
           "id": "change_yourself_13",
-          "text": "Your social skills"
+          "text": "Your social skills",
+          "guessText": "Their social skills"
         },
         {
           "id": "change_yourself_14",
-          "text": "Your energy level"
+          "text": "Your energy level",
+          "guessText": "Their energy level"
         },
         {
           "id": "change_yourself_15",
-          "text": "How much you overthink"
+          "text": "How much you overthink",
+          "guessText": "How much they overthink"
         },
         {
           "id": "change_yourself_16",
-          "text": "Your cooking skills"
+          "text": "Your cooking skills",
+          "guessText": "Their cooking skills"
         },
         {
           "id": "change_yourself_17",
-          "text": "Your laugh"
+          "text": "Your laugh",
+          "guessText": "Their laugh"
         },
         {
           "id": "change_yourself_18",
-          "text": "How you handle conflict"
+          "text": "How you handle conflict",
+          "guessText": "How they handle conflict"
         },
         {
           "id": "change_yourself_19",
-          "text": "Your mornings"
+          "text": "Your mornings",
+          "guessText": "Their mornings"
         },
         {
           "id": "change_yourself_20",
-          "text": "How much you procrastinate"
+          "text": "How much you procrastinate",
+          "guessText": "How much they procrastinate"
         },
         {
           "id": "change_yourself_21",
-          "text": "Your memory for names"
+          "text": "Your memory for names",
+          "guessText": "Their memory for names"
         },
         {
           "id": "change_yourself_22",
-          "text": "Your handwriting"
+          "text": "Your handwriting",
+          "guessText": "Their handwriting"
         },
         {
           "id": "change_yourself_23",
-          "text": "Your ability to say no"
+          "text": "Your ability to say no",
+          "guessText": "Their ability to say no"
         },
         {
           "id": "change_yourself_24",
-          "text": "Your poker face"
+          "text": "Your poker face",
+          "guessText": "Their poker face"
         },
         {
           "id": "change_yourself_25",
-          "text": "Your posture"
+          "text": "Your posture",
+          "guessText": "Their posture"
         }
       ]
     },
@@ -2838,6 +3013,7 @@
       "id": "advice",
       "label": "Advice",
       "prompt": "Which advice do you need to hear most?",
+      "named": "Which advice does {name} need to hear most?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -2947,24 +3123,29 @@
       "id": "growing_up",
       "label": "Growing Up",
       "prompt": "What shaped you most growing up?",
+      "named": "What shaped {name} most growing up?",
       "tier": "deep",
       "personal": true,
       "cards": [
         {
           "id": "growing_up_01",
-          "text": "Your parents"
+          "text": "Your parents",
+          "guessText": "Their parents"
         },
         {
           "id": "growing_up_02",
-          "text": "Where you grew up"
+          "text": "Where you grew up",
+          "guessText": "Where they grew up"
         },
         {
           "id": "growing_up_03",
-          "text": "Your siblings"
+          "text": "Your siblings",
+          "guessText": "Their siblings"
         },
         {
           "id": "growing_up_04",
-          "text": "Your best friend then"
+          "text": "Your best friend then",
+          "guessText": "Their best friend then"
         },
         {
           "id": "growing_up_05",
@@ -2972,11 +3153,13 @@
         },
         {
           "id": "growing_up_06",
-          "text": "Your birth order"
+          "text": "Your birth order",
+          "guessText": "Their birth order"
         },
         {
           "id": "growing_up_07",
-          "text": "Your teachers"
+          "text": "Your teachers",
+          "guessText": "Their teachers"
         },
         {
           "id": "growing_up_08",
@@ -2984,11 +3167,13 @@
         },
         {
           "id": "growing_up_09",
-          "text": "Sports you played"
+          "text": "Sports you played",
+          "guessText": "Sports they played"
         },
         {
           "id": "growing_up_10",
-          "text": "Books you read"
+          "text": "Books you read",
+          "guessText": "Books they read"
         },
         {
           "id": "growing_up_11",
@@ -3004,7 +3189,8 @@
         },
         {
           "id": "growing_up_14",
-          "text": "Your first job"
+          "text": "Your first job",
+          "guessText": "Their first job"
         },
         {
           "id": "growing_up_15",
@@ -3012,19 +3198,23 @@
         },
         {
           "id": "growing_up_16",
-          "text": "Your grandparents"
+          "text": "Your grandparents",
+          "guessText": "Their grandparents"
         },
         {
           "id": "growing_up_17",
-          "text": "One summer you'll never forget"
+          "text": "One summer you'll never forget",
+          "guessText": "One summer they'll never forget"
         },
         {
           "id": "growing_up_18",
-          "text": "Music you loved"
+          "text": "Music you loved",
+          "guessText": "Music they loved"
         },
         {
           "id": "growing_up_19",
-          "text": "Chores you had"
+          "text": "Chores you had",
+          "guessText": "Chores they had"
         },
         {
           "id": "growing_up_20",
@@ -3048,7 +3238,8 @@
         },
         {
           "id": "growing_up_25",
-          "text": "TV you watched"
+          "text": "TV you watched",
+          "guessText": "TV they watched"
         }
       ]
     },
@@ -3056,6 +3247,7 @@
       "id": "saying_no",
       "label": "Saying No",
       "prompt": "What's hardest for you to say no to?",
+      "named": "What's hardest for {name} to say no to?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -3089,11 +3281,13 @@
         },
         {
           "id": "saying_no_08",
-          "text": "Your phone"
+          "text": "Your phone",
+          "guessText": "Their phone"
         },
         {
           "id": "saying_no_09",
-          "text": "Adding to your cart"
+          "text": "Adding to your cart",
+          "guessText": "Adding to their cart"
         },
         {
           "id": "saying_no_10",
@@ -3165,6 +3359,7 @@
       "id": "asking_for_help",
       "label": "Asking for Help",
       "prompt": "What's hardest for you to ask for help with?",
+      "named": "What's hardest for {name} to ask for help with?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3258,7 +3453,8 @@
         },
         {
           "id": "asking_for_help_23",
-          "text": "Editing your writing"
+          "text": "Editing your writing",
+          "guessText": "Editing their writing"
         },
         {
           "id": "asking_for_help_24",
@@ -3266,7 +3462,8 @@
         },
         {
           "id": "asking_for_help_25",
-          "text": "Getting your photo taken"
+          "text": "Getting your photo taken",
+          "guessText": "Getting their photo taken"
         }
       ]
     },
@@ -3274,6 +3471,7 @@
       "id": "conflict",
       "label": "Conflict",
       "prompt": "What are you most likely to do in an argument?",
+      "named": "What is {name} most likely to do in an argument?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3339,7 +3537,8 @@
         },
         {
           "id": "conflict_16",
-          "text": "Say exactly how you feel"
+          "text": "Say exactly how you feel",
+          "guessText": "Say exactly how they feel"
         },
         {
           "id": "conflict_17",
@@ -3359,7 +3558,8 @@
         },
         {
           "id": "conflict_21",
-          "text": "Rehearse your points"
+          "text": "Rehearse your points",
+          "guessText": "Rehearse their points"
         },
         {
           "id": "conflict_22",
@@ -3383,6 +3583,7 @@
       "id": "gifts",
       "label": "Gifts",
       "prompt": "Which gift would mean the most to you?",
+      "named": "Which gift would mean the most to {name}?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -3460,7 +3661,8 @@
         },
         {
           "id": "gifts_19",
-          "text": "A song written about you"
+          "text": "A song written about you",
+          "guessText": "A song written about them"
         },
         {
           "id": "gifts_20",
@@ -3480,7 +3682,8 @@
         },
         {
           "id": "gifts_24",
-          "text": "Something you mentioned once"
+          "text": "Something you mentioned once",
+          "guessText": "Something they mentioned once"
         },
         {
           "id": "gifts_25",
@@ -3492,12 +3695,14 @@
       "id": "being_wrong",
       "label": "Being Wrong",
       "prompt": "When is it hardest for you to admit you're wrong?",
+      "named": "When is it hardest for {name} to admit being wrong?",
       "tier": "deep",
       "personal": true,
       "cards": [
         {
           "id": "being_wrong_01",
-          "text": "In a fight with someone you love"
+          "text": "In a fight with someone you love",
+          "guessText": "In a fight with someone they love"
         },
         {
           "id": "being_wrong_02",
@@ -3533,7 +3738,8 @@
         },
         {
           "id": "being_wrong_10",
-          "text": "About someone you judged"
+          "text": "About someone you judged",
+          "guessText": "About someone they judged"
         },
         {
           "id": "being_wrong_11",
@@ -3545,7 +3751,8 @@
         },
         {
           "id": "being_wrong_13",
-          "text": "About a plan you picked"
+          "text": "About a plan you picked",
+          "guessText": "About a plan they picked"
         },
         {
           "id": "being_wrong_14",
@@ -3581,7 +3788,8 @@
         },
         {
           "id": "being_wrong_22",
-          "text": "About a rule you made"
+          "text": "About a rule you made",
+          "guessText": "About a rule they made"
         },
         {
           "id": "being_wrong_23",
@@ -3601,108 +3809,134 @@
       "id": "what_you_hide",
       "label": "What You Hide",
       "prompt": "What do you keep to yourself the most?",
+      "named": "What does {name} keep private the most?",
       "tier": "deep",
       "personal": true,
       "cards": [
         {
           "id": "what_you_hide_01",
-          "text": "Your salary"
+          "text": "Your salary",
+          "guessText": "Their salary"
         },
         {
           "id": "what_you_hide_02",
-          "text": "How long you napped"
+          "text": "How long you napped",
+          "guessText": "How long they napped"
         },
         {
           "id": "what_you_hide_03",
-          "text": "Your private opinions"
+          "text": "Your private opinions",
+          "guessText": "Their private opinions"
         },
         {
           "id": "what_you_hide_04",
-          "text": "When you're mad at someone"
+          "text": "When you're mad at someone",
+          "guessText": "When they're mad at someone"
         },
         {
           "id": "what_you_hide_05",
-          "text": "Your family drama"
+          "text": "Your family drama",
+          "guessText": "Their family drama"
         },
         {
           "id": "what_you_hide_06",
-          "text": "Your daydreams"
+          "text": "Your daydreams",
+          "guessText": "Their daydreams"
         },
         {
           "id": "what_you_hide_07",
-          "text": "Your guilty pleasures"
+          "text": "Your guilty pleasures",
+          "guessText": "Their guilty pleasures"
         },
         {
           "id": "what_you_hide_08",
-          "text": "Your insecurities"
+          "text": "Your insecurities",
+          "guessText": "Their insecurities"
         },
         {
           "id": "what_you_hide_09",
-          "text": "Your past mistakes"
+          "text": "Your past mistakes",
+          "guessText": "Their past mistakes"
         },
         {
           "id": "what_you_hide_10",
-          "text": "Your real hobbies"
+          "text": "Your real hobbies",
+          "guessText": "Their real hobbies"
         },
         {
           "id": "what_you_hide_11",
-          "text": "Your bad grades"
+          "text": "Your bad grades",
+          "guessText": "Their bad grades"
         },
         {
           "id": "what_you_hide_12",
-          "text": "Your money worries"
+          "text": "Your money worries",
+          "guessText": "Their money worries"
         },
         {
           "id": "what_you_hide_13",
-          "text": "Your crushes"
+          "text": "Your crushes",
+          "guessText": "Their crushes"
         },
         {
           "id": "what_you_hide_14",
-          "text": "What you really think"
+          "text": "What you really think",
+          "guessText": "What they really think"
         },
         {
           "id": "what_you_hide_15",
-          "text": "Gifts you didn't like"
+          "text": "Gifts you didn't like",
+          "guessText": "Gifts they didn't like"
         },
         {
           "id": "what_you_hide_16",
-          "text": "Your weird habits"
+          "text": "Your weird habits",
+          "guessText": "Their weird habits"
         },
         {
           "id": "what_you_hide_17",
-          "text": "Your browser history"
+          "text": "Your browser history",
+          "guessText": "Their browser history"
         },
         {
           "id": "what_you_hide_18",
-          "text": "Your screen time"
+          "text": "Your screen time",
+          "guessText": "Their screen time"
         },
         {
           "id": "what_you_hide_19",
-          "text": "How lonely you feel"
+          "text": "How lonely you feel",
+          "guessText": "How lonely they feel"
         },
         {
           "id": "what_you_hide_20",
-          "text": "What hurt you"
+          "text": "What hurt you",
+          "guessText": "What hurt them"
         },
         {
           "id": "what_you_hide_21",
-          "text": "Your big dreams"
+          "text": "Your big dreams",
+          "guessText": "Their big dreams"
         },
         {
           "id": "what_you_hide_22",
-          "text": "How much you spent"
+          "text": "How much you spent",
+          "guessText": "How much they spent"
         },
         {
           "id": "what_you_hide_23",
-          "text": "Your fears"
+          "text": "Your fears",
+          "guessText": "Their fears"
         },
         {
           "id": "what_you_hide_24",
-          "text": "Your envy"
+          "text": "Your envy",
+          "guessText": "Their envy"
         },
         {
           "id": "what_you_hide_25",
-          "text": "Your anger"
+          "text": "Your anger",
+          "guessText": "Their anger"
         }
       ]
     },
@@ -3710,12 +3944,14 @@
       "id": "a_good_life",
       "label": "A Good Life",
       "prompt": "What would make your life feel most complete?",
+      "named": "What would make life feel most complete for {name}?",
       "tier": "deep",
       "personal": false,
       "cards": [
         {
           "id": "a_good_life_01",
-          "text": "A garden of your own"
+          "text": "A garden of your own",
+          "guessText": "A garden of their own"
         },
         {
           "id": "a_good_life_02",
@@ -3743,7 +3979,8 @@
         },
         {
           "id": "a_good_life_08",
-          "text": "Knowing all your neighbors"
+          "text": "Knowing all your neighbors",
+          "guessText": "Knowing all their neighbors"
         },
         {
           "id": "a_good_life_09",
@@ -3779,7 +4016,8 @@
         },
         {
           "id": "a_good_life_17",
-          "text": "Working for yourself"
+          "text": "Working for yourself",
+          "guessText": "Working for themselves"
         },
         {
           "id": "a_good_life_18",
@@ -3807,7 +4045,8 @@
         },
         {
           "id": "a_good_life_24",
-          "text": "Finding your calling"
+          "text": "Finding your calling",
+          "guessText": "Finding their calling"
         },
         {
           "id": "a_good_life_25",
@@ -3819,6 +4058,7 @@
       "id": "courage",
       "label": "Courage",
       "prompt": "What would take the most courage for you?",
+      "named": "What would take the most courage for {name}?",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3832,7 +4072,8 @@
         },
         {
           "id": "courage_03",
-          "text": "Shaving your head"
+          "text": "Shaving your head",
+          "guessText": "Shaving their head"
         },
         {
           "id": "courage_04",
@@ -3876,7 +4117,8 @@
         },
         {
           "id": "courage_14",
-          "text": "Sharing your art"
+          "text": "Sharing your art",
+          "guessText": "Sharing their art"
         },
         {
           "id": "courage_15",
@@ -3928,12 +4170,14 @@
       "id": "home",
       "label": "Home",
       "prompt": "What makes a place feel most like home to you?",
+      "named": "What makes a place feel most like home to {name}?",
       "tier": "deep",
       "personal": false,
       "cards": [
         {
           "id": "home_01",
-          "text": "Your own bed"
+          "text": "Your own bed",
+          "guessText": "Their own bed"
         },
         {
           "id": "home_02",
@@ -3945,7 +4189,8 @@
         },
         {
           "id": "home_04",
-          "text": "Your favorite mug"
+          "text": "Your favorite mug",
+          "guessText": "Their favorite mug"
         },
         {
           "id": "home_05",
@@ -3961,15 +4206,18 @@
         },
         {
           "id": "home_08",
-          "text": "Your kitchen"
+          "text": "Your kitchen",
+          "guessText": "Their kitchen"
         },
         {
           "id": "home_09",
-          "text": "A pet greeting you"
+          "text": "A pet greeting you",
+          "guessText": "A pet greeting them"
         },
         {
           "id": "home_10",
-          "text": "Your books on a shelf"
+          "text": "Your books on a shelf",
+          "guessText": "Their books on a shelf"
         },
         {
           "id": "home_11",
@@ -3985,11 +4233,13 @@
         },
         {
           "id": "home_14",
-          "text": "A neighborhood you know"
+          "text": "A neighborhood you know",
+          "guessText": "A neighborhood they know"
         },
         {
           "id": "home_15",
-          "text": "Your routines"
+          "text": "Your routines",
+          "guessText": "Their routines"
         },
         {
           "id": "home_16",
@@ -4001,11 +4251,13 @@
         },
         {
           "id": "home_18",
-          "text": "A window you love"
+          "text": "A window you love",
+          "guessText": "A window they love"
         },
         {
           "id": "home_19",
-          "text": "Your favorite chair"
+          "text": "Your favorite chair",
+          "guessText": "Their favorite chair"
         },
         {
           "id": "home_20",
@@ -4021,7 +4273,8 @@
         },
         {
           "id": "home_23",
-          "text": "A view you know"
+          "text": "A view you know",
+          "guessText": "A view they know"
         },
         {
           "id": "home_24",
@@ -4037,6 +4290,7 @@
       "id": "getting_older",
       "label": "Getting Older",
       "prompt": "What do you look forward to most about getting older?",
+      "named": "What does {name} look forward to most about getting older?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -4126,7 +4380,8 @@
         },
         {
           "id": "getting_older_22",
-          "text": "Dressing however you like"
+          "text": "Dressing however you like",
+          "guessText": "Dressing however they like"
         },
         {
           "id": "getting_older_23",
@@ -4134,7 +4389,8 @@
         },
         {
           "id": "getting_older_24",
-          "text": "Saying what you think"
+          "text": "Saying what you think",
+          "guessText": "Saying what they think"
         },
         {
           "id": "getting_older_25",
@@ -4146,6 +4402,7 @@
       "id": "raising_kids",
       "label": "Raising Kids",
       "prompt": "What would you most want to teach a kid?",
+      "named": "What would {name} most want to teach a kid?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -4175,7 +4432,8 @@
         },
         {
           "id": "raising_kids_07",
-          "text": "Thinking for yourself"
+          "text": "Thinking for yourself",
+          "guessText": "Thinking for themselves"
         },
         {
           "id": "raising_kids_08",
@@ -4255,6 +4513,7 @@
       "id": "work_meaning",
       "label": "Meaningful Work",
       "prompt": "What would matter most to you in a job?",
+      "named": "What would matter most to {name} in a job?",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -4292,7 +4551,8 @@
         },
         {
           "id": "work_meaning_09",
-          "text": "A boss you trust"
+          "text": "A boss you trust",
+          "guessText": "A boss they trust"
         },
         {
           "id": "work_meaning_10",
@@ -4348,7 +4608,8 @@
         },
         {
           "id": "work_meaning_23",
-          "text": "Working for yourself"
+          "text": "Working for yourself",
+          "guessText": "Working for themselves"
         },
         {
           "id": "work_meaning_24",
@@ -4364,6 +4625,7 @@
       "id": "pet_peeves",
       "label": "Pet Peeves",
       "prompt": "What annoys you most?",
+      "named": "What annoys {name} most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -4473,6 +4735,7 @@
       "id": "awkward_moments",
       "label": "Awkward Moments",
       "prompt": "Which awkward moment would you dread most?",
+      "named": "Which awkward moment would {name} dread most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -4502,7 +4765,8 @@
         },
         {
           "id": "awkward_moments_07",
-          "text": "Talking to yourself out loud"
+          "text": "Talking to yourself out loud",
+          "guessText": "Talking to themselves out loud"
         },
         {
           "id": "awkward_moments_08",
@@ -4514,7 +4778,8 @@
         },
         {
           "id": "awkward_moments_10",
-          "text": "Realizing your camera was on"
+          "text": "Realizing your camera was on",
+          "guessText": "Realizing their camera was on"
         },
         {
           "id": "awkward_moments_11",
@@ -4526,11 +4791,13 @@
         },
         {
           "id": "awkward_moments_13",
-          "text": "Toilet paper on your shoe"
+          "text": "Toilet paper on your shoe",
+          "guessText": "Toilet paper on their shoe"
         },
         {
           "id": "awkward_moments_14",
-          "text": "Food in your teeth all day"
+          "text": "Food in your teeth all day",
+          "guessText": "Food in their teeth all day"
         },
         {
           "id": "awkward_moments_15",
@@ -4582,6 +4849,7 @@
       "id": "texting",
       "label": "Texting",
       "prompt": "Which texting habit bugs you most?",
+      "named": "Which texting habit bugs {name} most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -4691,6 +4959,7 @@
       "id": "group_chats",
       "label": "Group Chats",
       "prompt": "Which group chat habit bugs you most?",
+      "named": "Which group chat habit bugs {name} most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -4748,7 +5017,8 @@
         },
         {
           "id": "group_chats_14",
-          "text": "80 messages while you sleep"
+          "text": "80 messages while you sleep",
+          "guessText": "80 messages while they sleep"
         },
         {
           "id": "group_chats_15",
@@ -4800,6 +5070,7 @@
       "id": "roommates",
       "label": "Roommates",
       "prompt": "Which roommate habit would bug you most?",
+      "named": "Which roommate habit would bug {name} most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -4817,7 +5088,8 @@
         },
         {
           "id": "roommates_04",
-          "text": "Taking \"just one\" of your fries"
+          "text": "Taking \"just one\" of your fries",
+          "guessText": "Taking \"just one\" of their fries"
         },
         {
           "id": "roommates_05",
@@ -4845,7 +5117,8 @@
         },
         {
           "id": "roommates_11",
-          "text": "Talking during your show"
+          "text": "Talking during your show",
+          "guessText": "Talking during their show"
         },
         {
           "id": "roommates_12",
@@ -4909,6 +5182,7 @@
       "id": "bad_habits",
       "label": "Bad Habits",
       "prompt": "Which habit would be hardest for you to quit?",
+      "named": "Which habit would be hardest for {name} to quit?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -4942,7 +5216,8 @@
         },
         {
           "id": "bad_habits_08",
-          "text": "Talking to yourself"
+          "text": "Talking to yourself",
+          "guessText": "Talking to themselves"
         },
         {
           "id": "bad_habits_09",
@@ -4990,7 +5265,8 @@
         },
         {
           "id": "bad_habits_20",
-          "text": "Cracking your knuckles"
+          "text": "Cracking your knuckles",
+          "guessText": "Cracking their knuckles"
         },
         {
           "id": "bad_habits_21",
@@ -5018,6 +5294,7 @@
       "id": "procrastination",
       "label": "Procrastination",
       "prompt": "How do you procrastinate most?",
+      "named": "How does {name} procrastinate most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5031,7 +5308,8 @@
         },
         {
           "id": "procrastination_03",
-          "text": "Cleaning your desk"
+          "text": "Cleaning your desk",
+          "guessText": "Cleaning their desk"
         },
         {
           "id": "procrastination_04",
@@ -5127,6 +5405,7 @@
       "id": "mornings",
       "label": "Mornings",
       "prompt": "What do you need most in the morning?",
+      "named": "What does {name} need most in the morning?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5144,7 +5423,8 @@
         },
         {
           "id": "mornings_04",
-          "text": "Checking your phone"
+          "text": "Checking your phone",
+          "guessText": "Checking their phone"
         },
         {
           "id": "mornings_05",
@@ -5152,7 +5432,8 @@
         },
         {
           "id": "mornings_06",
-          "text": "Nobody talking to you"
+          "text": "Nobody talking to you",
+          "guessText": "Nobody talking to them"
         },
         {
           "id": "mornings_07",
@@ -5236,6 +5517,7 @@
       "id": "nights",
       "label": "Winding Down",
       "prompt": "What helps you wind down most?",
+      "named": "What helps {name} wind down most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5289,7 +5571,8 @@
         },
         {
           "id": "nights_13",
-          "text": "Calling someone you miss"
+          "text": "Calling someone you miss",
+          "guessText": "Calling someone they miss"
         },
         {
           "id": "nights_14",
@@ -5345,6 +5628,7 @@
       "id": "guilty_pleasures",
       "label": "Guilty Pleasures",
       "prompt": "What do you secretly enjoy most?",
+      "named": "What does {name} secretly enjoy most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5454,6 +5738,7 @@
       "id": "small_wins",
       "label": "Small Wins",
       "prompt": "Which small win would make you happiest?",
+      "named": "Which small win would make {name} happiest?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5495,7 +5780,8 @@
         },
         {
           "id": "small_wins_10",
-          "text": "A song you forgot you loved"
+          "text": "A song you forgot you loved",
+          "guessText": "A song they forgot they loved"
         },
         {
           "id": "small_wins_11",
@@ -5519,11 +5805,13 @@
         },
         {
           "id": "small_wins_16",
-          "text": "Catching something you dropped"
+          "text": "Catching something you dropped",
+          "guessText": "Catching something they dropped"
         },
         {
           "id": "small_wins_17",
-          "text": "Someone laughing at your joke"
+          "text": "Someone laughing at your joke",
+          "guessText": "Someone laughing at their joke"
         },
         {
           "id": "small_wins_18",
@@ -5535,7 +5823,8 @@
         },
         {
           "id": "small_wins_20",
-          "text": "A refund you forgot about"
+          "text": "A refund you forgot about",
+          "guessText": "A refund they forgot about"
         },
         {
           "id": "small_wins_21",
@@ -5563,6 +5852,7 @@
       "id": "date_ideas",
       "label": "Date Ideas",
       "prompt": "Which date would you enjoy most?",
+      "named": "Which date would {name} enjoy most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5672,6 +5962,7 @@
       "id": "at_a_party",
       "label": "At a Party",
       "prompt": "What are you most likely to do at a party?",
+      "named": "What is {name} most likely to do at a party?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5725,7 +6016,8 @@
         },
         {
           "id": "at_a_party_13",
-          "text": "Stare at your phone"
+          "text": "Stare at your phone",
+          "guessText": "Stare at their phone"
         },
         {
           "id": "at_a_party_14",
@@ -5745,7 +6037,8 @@
         },
         {
           "id": "at_a_party_18",
-          "text": "Lose your jacket"
+          "text": "Lose your jacket",
+          "guessText": "Lose their jacket"
         },
         {
           "id": "at_a_party_19",
@@ -5781,6 +6074,7 @@
       "id": "travel_style",
       "label": "Travel Style",
       "prompt": "Which travel style fits you best?",
+      "named": "Which travel style fits {name} best?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5890,6 +6184,7 @@
       "id": "airports",
       "label": "Airports",
       "prompt": "What are you most likely to do at an airport?",
+      "named": "What is {name} most likely to do at an airport?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5943,7 +6238,8 @@
         },
         {
           "id": "airports_13",
-          "text": "Line up before your group is called"
+          "text": "Line up before your group is called",
+          "guessText": "Line up before their group is called"
         },
         {
           "id": "airports_14",
@@ -5959,7 +6255,8 @@
         },
         {
           "id": "airports_17",
-          "text": "Lose your boarding pass"
+          "text": "Lose your boarding pass",
+          "guessText": "Lose their boarding pass"
         },
         {
           "id": "airports_18",
@@ -5987,7 +6284,8 @@
         },
         {
           "id": "airports_24",
-          "text": "Eat something you regret"
+          "text": "Eat something you regret",
+          "guessText": "Eat something they regret"
         },
         {
           "id": "airports_25",
@@ -5999,6 +6297,7 @@
       "id": "splurging",
       "label": "Splurging",
       "prompt": "What would you most happily splurge on?",
+      "named": "What would {name} most happily splurge on?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6108,6 +6407,7 @@
       "id": "weekends",
       "label": "Weekends",
       "prompt": "Which weekend plan would you enjoy most?",
+      "named": "Which weekend plan would {name} enjoy most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6217,6 +6517,7 @@
       "id": "how_you_work",
       "label": "How You Work",
       "prompt": "How do you work best?",
+      "named": "How does {name} work best?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6314,11 +6615,13 @@
         },
         {
           "id": "how_you_work_24",
-          "text": "Making it up as you go"
+          "text": "Making it up as you go",
+          "guessText": "Making it up as they go"
         },
         {
           "id": "how_you_work_25",
-          "text": "Talking to yourself"
+          "text": "Talking to yourself",
+          "guessText": "Talking to themselves"
         }
       ]
     },
@@ -6326,6 +6629,7 @@
       "id": "dream_jobs",
       "label": "Dream Jobs",
       "prompt": "Which job would you love most?",
+      "named": "Which job would {name} love most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6435,6 +6739,7 @@
       "id": "talents",
       "label": "Talents",
       "prompt": "What do you most wish you could do?",
+      "named": "What does {name} most wish to be able to do?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6444,7 +6749,8 @@
         },
         {
           "id": "talents_02",
-          "text": "Wiggle your ears"
+          "text": "Wiggle your ears",
+          "guessText": "Wiggle their ears"
         },
         {
           "id": "talents_03",
@@ -6468,11 +6774,13 @@
         },
         {
           "id": "talents_08",
-          "text": "Walk on your hands"
+          "text": "Walk on your hands",
+          "guessText": "Walk on their hands"
         },
         {
           "id": "talents_09",
-          "text": "Roll your tongue"
+          "text": "Roll your tongue",
+          "guessText": "Roll their tongue"
         },
         {
           "id": "talents_10",
@@ -6544,6 +6852,7 @@
       "id": "hobbies_at_70",
       "label": "Hobbies at 70",
       "prompt": "Which hobby would you enjoy most at 70?",
+      "named": "Which hobby would {name} enjoy most at 70?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6653,6 +6962,7 @@
       "id": "collecting",
       "label": "Collecting",
       "prompt": "What would you most enjoy collecting?",
+      "named": "What would {name} most enjoy collecting?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6762,6 +7072,7 @@
       "id": "conversation",
       "label": "Conversation",
       "prompt": "What could you talk about the longest?",
+      "named": "What could {name} talk about the longest?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6827,7 +7138,8 @@
         },
         {
           "id": "conversation_16",
-          "text": "Your dream last night"
+          "text": "Your dream last night",
+          "guessText": "Their dream last night"
         },
         {
           "id": "conversation_17",
@@ -6871,6 +7183,7 @@
       "id": "icebreakers",
       "label": "Icebreakers",
       "prompt": "Which question would you most like to be asked?",
+      "named": "Which question would {name} most like to be asked?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6980,6 +7293,7 @@
       "id": "humor",
       "label": "Humor",
       "prompt": "What makes you laugh hardest?",
+      "named": "What makes {name} laugh hardest?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7089,6 +7403,7 @@
       "id": "excuses",
       "label": "Excuses",
       "prompt": "Which excuse are you most likely to use?",
+      "named": "Which excuse is {name} most likely to use?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7198,12 +7513,14 @@
       "id": "white_lies",
       "label": "White Lies",
       "prompt": "What do you fib about most?",
+      "named": "What does {name} fib about most?",
       "tier": "mid",
       "personal": true,
       "cards": [
         {
           "id": "white_lies_01",
-          "text": "Your age"
+          "text": "Your age",
+          "guessText": "Their age"
         },
         {
           "id": "white_lies_02",
@@ -7211,7 +7528,8 @@
         },
         {
           "id": "white_lies_03",
-          "text": "Being on your way"
+          "text": "Being on your way",
+          "guessText": "Being on their way"
         },
         {
           "id": "white_lies_04",
@@ -7251,7 +7569,8 @@
         },
         {
           "id": "white_lies_13",
-          "text": "How much you slept"
+          "text": "How much you slept",
+          "guessText": "How much they slept"
         },
         {
           "id": "white_lies_14",
@@ -7283,11 +7602,13 @@
         },
         {
           "id": "white_lies_21",
-          "text": "Your workout routine"
+          "text": "Your workout routine",
+          "guessText": "Their workout routine"
         },
         {
           "id": "white_lies_22",
-          "text": "Your screen time"
+          "text": "Your screen time",
+          "guessText": "Their screen time"
         },
         {
           "id": "white_lies_23",
@@ -7307,6 +7628,7 @@
       "id": "unwritten_rules",
       "label": "Unwritten Rules",
       "prompt": "Which unwritten rule do you follow most strictly?",
+      "named": "Which unwritten rule does {name} follow most strictly?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7352,7 +7674,8 @@
         },
         {
           "id": "unwritten_rules_11",
-          "text": "Mute yourself on calls"
+          "text": "Mute yourself on calls",
+          "guessText": "Mute themselves on calls"
         },
         {
           "id": "unwritten_rules_12",
@@ -7360,7 +7683,8 @@
         },
         {
           "id": "unwritten_rules_13",
-          "text": "Wait your turn in line"
+          "text": "Wait your turn in line",
+          "guessText": "Wait their turn in line"
         },
         {
           "id": "unwritten_rules_14",
@@ -7404,11 +7728,13 @@
         },
         {
           "id": "unwritten_rules_24",
-          "text": "Never recline your plane seat"
+          "text": "Never recline your plane seat",
+          "guessText": "Never recline their plane seat"
         },
         {
           "id": "unwritten_rules_25",
-          "text": "Rinse your dishes"
+          "text": "Rinse your dishes",
+          "guessText": "Rinse their dishes"
         }
       ]
     },
@@ -7416,6 +7742,7 @@
       "id": "phone_habits",
       "label": "Phone Habits",
       "prompt": "Which phone habit is most like you?",
+      "named": "Which phone habit is most like {name}?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7513,7 +7840,8 @@
         },
         {
           "id": "phone_habits_24",
-          "text": "Track your screen time"
+          "text": "Track your screen time",
+          "guessText": "Track their screen time"
         },
         {
           "id": "phone_habits_25",
@@ -7525,6 +7853,7 @@
       "id": "rabbit_holes",
       "label": "Rabbit Holes",
       "prompt": "Which internet rabbit hole would trap you longest?",
+      "named": "Which internet rabbit hole would trap {name} longest?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7634,6 +7963,7 @@
       "id": "apps",
       "label": "Apps",
       "prompt": "Which app would you miss most?",
+      "named": "Which app would {name} miss most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7743,6 +8073,7 @@
       "id": "chores",
       "label": "Chores",
       "prompt": "Which chore do you hate most?",
+      "named": "Which chore does {name} hate most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7852,12 +8183,14 @@
       "id": "minor_inconveniences",
       "label": "Minor Inconveniences",
       "prompt": "Which small problem would annoy you most?",
+      "named": "Which small problem would annoy {name} most?",
       "tier": "mid",
       "personal": false,
       "cards": [
         {
           "id": "minor_inconveniences_01",
-          "text": "Spilling coffee on yourself"
+          "text": "Spilling coffee on yourself",
+          "guessText": "Spilling coffee on themselves"
         },
         {
           "id": "minor_inconveniences_02",
@@ -7865,11 +8198,13 @@
         },
         {
           "id": "minor_inconveniences_03",
-          "text": "A song stuck in your head"
+          "text": "A song stuck in your head",
+          "guessText": "A song stuck in their head"
         },
         {
           "id": "minor_inconveniences_04",
-          "text": "Losing your keys"
+          "text": "Losing your keys",
+          "guessText": "Losing their keys"
         },
         {
           "id": "minor_inconveniences_05",
@@ -7889,7 +8224,8 @@
         },
         {
           "id": "minor_inconveniences_09",
-          "text": "Biting your cheek"
+          "text": "Biting your cheek",
+          "guessText": "Biting their cheek"
         },
         {
           "id": "minor_inconveniences_10",
@@ -7901,7 +8237,8 @@
         },
         {
           "id": "minor_inconveniences_12",
-          "text": "Burning your toast"
+          "text": "Burning your toast",
+          "guessText": "Burning their toast"
         },
         {
           "id": "minor_inconveniences_13",
@@ -7913,15 +8250,18 @@
         },
         {
           "id": "minor_inconveniences_15",
-          "text": "Someone eating your leftovers"
+          "text": "Someone eating your leftovers",
+          "guessText": "Someone eating their leftovers"
         },
         {
           "id": "minor_inconveniences_16",
-          "text": "A typo after you hit send"
+          "text": "A typo after you hit send",
+          "guessText": "A typo after they hit send"
         },
         {
           "id": "minor_inconveniences_17",
-          "text": "Your favorite snack sold out"
+          "text": "Your favorite snack sold out",
+          "guessText": "Their favorite snack sold out"
         },
         {
           "id": "minor_inconveniences_18",
@@ -7933,7 +8273,8 @@
         },
         {
           "id": "minor_inconveniences_20",
-          "text": "Popcorn stuck in your teeth"
+          "text": "Popcorn stuck in your teeth",
+          "guessText": "Popcorn stuck in their teeth"
         },
         {
           "id": "minor_inconveniences_21",
@@ -7945,7 +8286,8 @@
         },
         {
           "id": "minor_inconveniences_23",
-          "text": "A spoiler for your show"
+          "text": "A spoiler for your show",
+          "guessText": "A spoiler for their show"
         },
         {
           "id": "minor_inconveniences_24",
@@ -7953,7 +8295,8 @@
         },
         {
           "id": "minor_inconveniences_25",
-          "text": "A pen leaking in your bag"
+          "text": "A pen leaking in your bag",
+          "guessText": "A pen leaking in their bag"
         }
       ]
     },
@@ -7961,6 +8304,7 @@
       "id": "driving",
       "label": "In the Car",
       "prompt": "What are you most likely to do in a car?",
+      "named": "What is {name} most likely to do in a car?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8026,7 +8370,8 @@
         },
         {
           "id": "driving_16",
-          "text": "Put your feet on the dash"
+          "text": "Put your feet on the dash",
+          "guessText": "Put their feet on the dash"
         },
         {
           "id": "driving_17",
@@ -8070,6 +8415,7 @@
       "id": "eating_out",
       "label": "Eating Out",
       "prompt": "What matters most to you at a restaurant?",
+      "named": "What matters most to {name} at a restaurant?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8179,6 +8525,7 @@
       "id": "giving_gifts",
       "label": "Giving Gifts",
       "prompt": "Which gift-giving habit is most like you?",
+      "named": "Which gift-giving habit is most like {name}?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8288,6 +8635,7 @@
       "id": "decisions",
       "label": "Decisions",
       "prompt": "How do you make decisions most often?",
+      "named": "How does {name} make decisions most often?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8297,7 +8645,8 @@
         },
         {
           "id": "decisions_02",
-          "text": "Going with your gut"
+          "text": "Going with your gut",
+          "guessText": "Going with their gut"
         },
         {
           "id": "decisions_03",
@@ -8309,7 +8658,8 @@
         },
         {
           "id": "decisions_05",
-          "text": "Second-guessing yourself"
+          "text": "Second-guessing yourself",
+          "guessText": "Second-guessing themselves"
         },
         {
           "id": "decisions_06",
@@ -8385,11 +8735,13 @@
         },
         {
           "id": "decisions_24",
-          "text": "Changing your mind twice"
+          "text": "Changing your mind twice",
+          "guessText": "Changing their mind twice"
         },
         {
           "id": "decisions_25",
-          "text": "Copying your last choice"
+          "text": "Copying your last choice",
+          "guessText": "Copying their last choice"
         }
       ]
     },
@@ -8397,6 +8749,7 @@
       "id": "taking_compliments",
       "label": "Taking Compliments",
       "prompt": "What would make you squirm the most?",
+      "named": "What would make {name} squirm the most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8462,7 +8815,8 @@
         },
         {
           "id": "taking_compliments_16",
-          "text": "Being praised for your work"
+          "text": "Being praised for your work",
+          "guessText": "Being praised for their work"
         },
         {
           "id": "taking_compliments_17",
@@ -8470,7 +8824,8 @@
         },
         {
           "id": "taking_compliments_18",
-          "text": "Being praised by your boss"
+          "text": "Being praised by your boss",
+          "guessText": "Being praised by their boss"
         },
         {
           "id": "taking_compliments_19",
@@ -8494,11 +8849,13 @@
         },
         {
           "id": "taking_compliments_24",
-          "text": "Being told you seem happy"
+          "text": "Being told you seem happy",
+          "guessText": "Being told they seem happy"
         },
         {
           "id": "taking_compliments_25",
-          "text": "Being told you have a nice voice"
+          "text": "Being told you have a nice voice",
+          "guessText": "Being told they have a nice voice"
         }
       ]
     },
@@ -8506,6 +8863,7 @@
       "id": "road_trips",
       "label": "Road Trips",
       "prompt": "What matters most to you on a road trip?",
+      "named": "What matters most to {name} on a road trip?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8615,6 +8973,7 @@
       "id": "foods",
       "label": "Foods",
       "prompt": "Which food do you love most?",
+      "named": "Which food does {name} love most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -8724,6 +9083,7 @@
       "id": "cuisines",
       "label": "Cuisines",
       "prompt": "Which cuisine do you love most?",
+      "named": "Which cuisine does {name} love most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -8833,6 +9193,7 @@
       "id": "childhood_snacks",
       "label": "Childhood Snacks",
       "prompt": "Which snack did you love most as a kid?",
+      "named": "Which snack did {name} love most as a kid?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -8942,6 +9303,7 @@
       "id": "desserts",
       "label": "Desserts",
       "prompt": "Which dessert do you love most?",
+      "named": "Which dessert does {name} love most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9051,6 +9413,7 @@
       "id": "breakfast",
       "label": "Breakfast",
       "prompt": "Which breakfast do you love most?",
+      "named": "Which breakfast does {name} love most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9160,6 +9523,7 @@
       "id": "pizza",
       "label": "Pizza Toppings",
       "prompt": "Which pizza topping do you like most?",
+      "named": "Which pizza topping does {name} like most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9269,6 +9633,7 @@
       "id": "condiments",
       "label": "Condiments",
       "prompt": "Which condiment do you love most?",
+      "named": "Which condiment does {name} love most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9378,6 +9743,7 @@
       "id": "coffee",
       "label": "Café Order",
       "prompt": "Which café order sounds best to you?",
+      "named": "Which café order sounds best to {name}?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9487,6 +9853,7 @@
       "id": "candy",
       "label": "Candy",
       "prompt": "Which candy do you like most?",
+      "named": "Which candy does {name} like most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9596,6 +9963,7 @@
       "id": "smells",
       "label": "Smells",
       "prompt": "Which smell do you love most?",
+      "named": "Which smell does {name} love most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9705,6 +10073,7 @@
       "id": "sounds",
       "label": "Sounds",
       "prompt": "Which sound do you enjoy most?",
+      "named": "Which sound does {name} enjoy most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9814,6 +10183,7 @@
       "id": "weather",
       "label": "Weather",
       "prompt": "Which weather do you like most?",
+      "named": "Which weather does {name} like most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9875,7 +10245,8 @@
         },
         {
           "id": "weather_15",
-          "text": "Wind that ruins your hair"
+          "text": "Wind that ruins your hair",
+          "guessText": "Wind that ruins their hair"
         },
         {
           "id": "weather_16",
@@ -9911,7 +10282,8 @@
         },
         {
           "id": "weather_24",
-          "text": "Rain while you're inside"
+          "text": "Rain while you're inside",
+          "guessText": "Rain while they're inside"
         },
         {
           "id": "weather_25",
@@ -9923,6 +10295,7 @@
       "id": "destinations",
       "label": "Destinations",
       "prompt": "Which place do you most want to visit?",
+      "named": "Which place does {name} most want to visit?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10032,6 +10405,7 @@
       "id": "cities",
       "label": "Places to Live",
       "prompt": "Where would you most want to live?",
+      "named": "Where would {name} most want to live?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10141,6 +10515,7 @@
       "id": "animals",
       "label": "Animals",
       "prompt": "Which animal would you most want to meet?",
+      "named": "Which animal would {name} most want to meet?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10250,6 +10625,7 @@
       "id": "pets",
       "label": "Pets",
       "prompt": "Which pet would you want most?",
+      "named": "Which pet would {name} want most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10359,6 +10735,7 @@
       "id": "superpowers",
       "label": "Superpowers",
       "prompt": "Which superpower would you want most?",
+      "named": "Which superpower would {name} want most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10444,7 +10821,8 @@
         },
         {
           "id": "superpowers_21",
-          "text": "Duplicating yourself"
+          "text": "Duplicating yourself",
+          "guessText": "Duplicating themselves"
         },
         {
           "id": "superpowers_22",
@@ -10468,6 +10846,7 @@
       "id": "fictional_worlds",
       "label": "Fictional Worlds",
       "prompt": "Which fictional world would you most want to live in?",
+      "named": "Which fictional world would {name} most want to live in?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10577,6 +10956,7 @@
       "id": "movie_night",
       "label": "Movie Night",
       "prompt": "What would you most want to watch tonight?",
+      "named": "What would {name} most want to watch tonight?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10686,6 +11066,7 @@
       "id": "music_genres",
       "label": "Music",
       "prompt": "Which music do you love most?",
+      "named": "Which music does {name} love most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10795,6 +11176,7 @@
       "id": "karaoke",
       "label": "Karaoke",
       "prompt": "Which song would you most want to sing at karaoke?",
+      "named": "Which song would {name} most want to sing at karaoke?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10904,6 +11286,7 @@
       "id": "game_night",
       "label": "Game Night",
       "prompt": "Which game would you most want to play tonight?",
+      "named": "Which game would {name} most want to play tonight?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11013,6 +11396,7 @@
       "id": "childhood_games",
       "label": "Childhood Games",
       "prompt": "Which kids' game would you most want to play again?",
+      "named": "Which kids' game would {name} most want to play again?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11122,6 +11506,7 @@
       "id": "nostalgia",
       "label": "Nostalgia",
       "prompt": "What do you miss most about being a kid?",
+      "named": "What does {name} miss most about being a kid?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11231,6 +11616,7 @@
       "id": "school_subjects",
       "label": "School Subjects",
       "prompt": "Which class would you most enjoy taking now?",
+      "named": "Which class would {name} most enjoy taking now?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11340,6 +11726,7 @@
       "id": "holiday_traditions",
       "label": "Holiday Traditions",
       "prompt": "Which holiday tradition do you love most?",
+      "named": "Which holiday tradition does {name} love most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11449,6 +11836,7 @@
       "id": "birthdays",
       "label": "Birthdays",
       "prompt": "Which birthday plan would you enjoy most?",
+      "named": "Which birthday plan would {name} enjoy most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11550,7 +11938,8 @@
         },
         {
           "id": "birthdays_25",
-          "text": "Pretending it's not your birthday"
+          "text": "Pretending it's not your birthday",
+          "guessText": "Pretending it's not their birthday"
         }
       ]
     },
@@ -11558,6 +11947,7 @@
       "id": "style",
       "label": "Style",
       "prompt": "Which look would you feel most confident in?",
+      "named": "Which look would {name} feel most confident in?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11667,6 +12057,7 @@
       "id": "sports",
       "label": "Sports",
       "prompt": "Which sport would you most enjoy watching?",
+      "named": "Which sport would {name} most enjoy watching?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11776,6 +12167,7 @@
       "id": "theme_parks",
       "label": "Theme Parks",
       "prompt": "What would you run to first at a theme park?",
+      "named": "What would {name} run to first at a theme park?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11885,6 +12277,7 @@
       "id": "dinner_guests",
       "label": "Dinner Guests",
       "prompt": "Who would you most want at your dinner table?",
+      "named": "Who would {name} most want as a dinner guest?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11894,7 +12287,8 @@
         },
         {
           "id": "dinner_guests_02",
-          "text": "Your favorite author"
+          "text": "Your favorite author",
+          "guessText": "Their favorite author"
         },
         {
           "id": "dinner_guests_03",
@@ -11922,7 +12316,8 @@
         },
         {
           "id": "dinner_guests_09",
-          "text": "Your childhood best friend"
+          "text": "Your childhood best friend",
+          "guessText": "Their childhood best friend"
         },
         {
           "id": "dinner_guests_10",
@@ -11966,7 +12361,8 @@
         },
         {
           "id": "dinner_guests_20",
-          "text": "Yourself at age ten"
+          "text": "Yourself at age ten",
+          "guessText": "Themselves at age ten"
         },
         {
           "id": "dinner_guests_21",
@@ -11982,11 +12378,13 @@
         },
         {
           "id": "dinner_guests_24",
-          "text": "Your future self"
+          "text": "Your future self",
+          "guessText": "Their future self"
         },
         {
           "id": "dinner_guests_25",
-          "text": "A pro athlete you love"
+          "text": "A pro athlete you love",
+          "guessText": "A pro athlete they love"
         }
       ]
     },
@@ -11994,6 +12392,7 @@
       "id": "time_travel",
       "label": "Time Travel",
       "prompt": "Where in time would you most want to go?",
+      "named": "Where in time would {name} most want to go?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12075,7 +12474,8 @@
         },
         {
           "id": "time_travel_20",
-          "text": "Your parents' high school"
+          "text": "Your parents' high school",
+          "guessText": "Their parents' high school"
         },
         {
           "id": "time_travel_21",
@@ -12091,7 +12491,8 @@
         },
         {
           "id": "time_travel_24",
-          "text": "Your own childhood"
+          "text": "Your own childhood",
+          "guessText": "Their own childhood"
         },
         {
           "id": "time_travel_25",
@@ -12103,6 +12504,7 @@
       "id": "windfall",
       "label": "Ten Thousand Dollars",
       "prompt": "What would you spend a surprise $10,000 on first?",
+      "named": "What would {name} spend a surprise $10,000 on first?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12192,7 +12594,8 @@
         },
         {
           "id": "windfall_22",
-          "text": "A statue of yourself"
+          "text": "A statue of yourself",
+          "guessText": "A statue of themselves"
         },
         {
           "id": "windfall_23",
@@ -12212,6 +12615,7 @@
       "id": "talent_show",
       "label": "Talent Show",
       "prompt": "What would you most happily perform on stage?",
+      "named": "What would {name} most happily perform on stage?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12321,6 +12725,7 @@
       "id": "dream_home",
       "label": "Dream Home",
       "prompt": "What would you want most in your dream home?",
+      "named": "What would {name} want most in a dream home?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12430,6 +12835,7 @@
       "id": "long_flight",
       "label": "Long Flight",
       "prompt": "What would you want most on a 12-hour flight?",
+      "named": "What would {name} want most on a 12-hour flight?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12467,7 +12873,8 @@
         },
         {
           "id": "long_flight_09",
-          "text": "A movie you've seen ten times"
+          "text": "A movie you've seen ten times",
+          "guessText": "A movie they've seen ten times"
         },
         {
           "id": "long_flight_10",
@@ -12527,7 +12934,8 @@
         },
         {
           "id": "long_flight_24",
-          "text": "A friend beside you"
+          "text": "A friend beside you",
+          "guessText": "A friend beside them"
         },
         {
           "id": "long_flight_25",
@@ -12539,6 +12947,7 @@
       "id": "survive_longest",
       "label": "How Long You'd Last",
       "prompt": "Which could you survive the longest?",
+      "named": "Which could {name} survive the longest?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12548,7 +12957,8 @@
         },
         {
           "id": "survive_longest_02",
-          "text": "Living without your phone"
+          "text": "Living without your phone",
+          "guessText": "Living without their phone"
         },
         {
           "id": "survive_longest_03",
@@ -12588,7 +12998,8 @@
         },
         {
           "id": "survive_longest_12",
-          "text": "Living with your whole extended family"
+          "text": "Living with your whole extended family",
+          "guessText": "Living with their whole extended family"
         },
         {
           "id": "survive_longest_13",
@@ -12648,6 +13059,7 @@
       "id": "minor_curses",
       "label": "Minor Curses",
       "prompt": "Which curse could you live with most easily?",
+      "named": "Which curse could {name} live with most easily?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12657,7 +13069,8 @@
         },
         {
           "id": "minor_curses_02",
-          "text": "Everyone mishears your name"
+          "text": "Everyone mishears your name",
+          "guessText": "Everyone mishears their name"
         },
         {
           "id": "minor_curses_03",
@@ -12669,11 +13082,13 @@
         },
         {
           "id": "minor_curses_05",
-          "text": "You narrate your own snacks"
+          "text": "You narrate your own snacks",
+          "guessText": "They narrate their own snacks"
         },
         {
           "id": "minor_curses_06",
-          "text": "Your shoes always squeak"
+          "text": "Your shoes always squeak",
+          "guessText": "Their shoes always squeak"
         },
         {
           "id": "minor_curses_07",
@@ -12681,19 +13096,23 @@
         },
         {
           "id": "minor_curses_08",
-          "text": "You hiccup when you lie"
+          "text": "You hiccup when you lie",
+          "guessText": "They hiccup when they lie"
         },
         {
           "id": "minor_curses_09",
-          "text": "Birds stare at you"
+          "text": "Birds stare at you",
+          "guessText": "Birds stare at them"
         },
         {
           "id": "minor_curses_10",
-          "text": "Your phone is always at 12%"
+          "text": "Your phone is always at 12%",
+          "guessText": "Their phone is always at 12%"
         },
         {
           "id": "minor_curses_11",
-          "text": "You sneeze in groups of nine"
+          "text": "You sneeze in groups of nine",
+          "guessText": "They sneeze in groups of nine"
         },
         {
           "id": "minor_curses_12",
@@ -12701,7 +13120,8 @@
         },
         {
           "id": "minor_curses_13",
-          "text": "You wave whenever you say hi"
+          "text": "You wave whenever you say hi",
+          "guessText": "They wave whenever they say hi"
         },
         {
           "id": "minor_curses_14",
@@ -12709,19 +13129,23 @@
         },
         {
           "id": "minor_curses_15",
-          "text": "Your hood is always full of leaves"
+          "text": "Your hood is always full of leaves",
+          "guessText": "Their hood is always full of leaves"
         },
         {
           "id": "minor_curses_16",
-          "text": "You always smell faintly of soup"
+          "text": "You always smell faintly of soup",
+          "guessText": "They always smell faintly of soup"
         },
         {
           "id": "minor_curses_17",
-          "text": "You laugh at every sad part"
+          "text": "You laugh at every sad part",
+          "guessText": "They laugh at every sad part"
         },
         {
           "id": "minor_curses_18",
-          "text": "Your GPS takes the scenic route"
+          "text": "Your GPS takes the scenic route",
+          "guessText": "Their GPS takes the scenic route"
         },
         {
           "id": "minor_curses_19",
@@ -12729,27 +13153,33 @@
         },
         {
           "id": "minor_curses_20",
-          "text": "You clap when you're excited"
+          "text": "You clap when you're excited",
+          "guessText": "They clap when they're excited"
         },
         {
           "id": "minor_curses_21",
-          "text": "All your texts send twice"
+          "text": "All your texts send twice",
+          "guessText": "All their texts send twice"
         },
         {
           "id": "minor_curses_22",
-          "text": "Your stomach growls in every silence"
+          "text": "Your stomach growls in every silence",
+          "guessText": "Their stomach growls in every silence"
         },
         {
           "id": "minor_curses_23",
-          "text": "You must greet every dog out loud"
+          "text": "You must greet every dog out loud",
+          "guessText": "They must greet every dog out loud"
         },
         {
           "id": "minor_curses_24",
-          "text": "Theme music plays when you enter"
+          "text": "Theme music plays when you enter",
+          "guessText": "Theme music plays when they enter"
         },
         {
           "id": "minor_curses_25",
-          "text": "You can only whisper after 9pm"
+          "text": "You can only whisper after 9pm",
+          "guessText": "They can only whisper after 9pm"
         }
       ]
     },
@@ -12757,6 +13187,7 @@
       "id": "useless_powers",
       "label": "Useless Superpowers",
       "prompt": "Which useless power would you want most?",
+      "named": "Which useless power would {name} want most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12766,7 +13197,8 @@
         },
         {
           "id": "useless_powers_02",
-          "text": "Making toast with your hands"
+          "text": "Making toast with your hands",
+          "guessText": "Making toast with their hands"
         },
         {
           "id": "useless_powers_03",
@@ -12778,7 +13210,8 @@
         },
         {
           "id": "useless_powers_05",
-          "text": "Changing your eye color"
+          "text": "Changing your eye color",
+          "guessText": "Changing their eye color"
         },
         {
           "id": "useless_powers_06",
@@ -12834,7 +13267,8 @@
         },
         {
           "id": "useless_powers_19",
-          "text": "Making traffic lights compliment you"
+          "text": "Making traffic lights compliment you",
+          "guessText": "Making traffic lights compliment them"
         },
         {
           "id": "useless_powers_20",
@@ -12866,6 +13300,7 @@
       "id": "zombie_jobs",
       "label": "Zombie Jobs",
       "prompt": "Which zombie apocalypse job would you want most?",
+      "named": "Which zombie apocalypse job would {name} want most?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12975,12 +13410,14 @@
       "id": "villain_origin",
       "label": "Villain Origin",
       "prompt": "What's most likely to turn you into a villain?",
+      "named": "What's most likely to turn {name} into a villain?",
       "tier": "light",
       "personal": false,
       "cards": [
         {
           "id": "villain_origin_01",
-          "text": "Someone taking your parking spot"
+          "text": "Someone taking your parking spot",
+          "guessText": "Someone taking their parking spot"
         },
         {
           "id": "villain_origin_02",
@@ -13024,7 +13461,8 @@
         },
         {
           "id": "villain_origin_12",
-          "text": "Nobody laughing at your joke"
+          "text": "Nobody laughing at your joke",
+          "guessText": "Nobody laughing at their joke"
         },
         {
           "id": "villain_origin_13",
@@ -13032,7 +13470,8 @@
         },
         {
           "id": "villain_origin_14",
-          "text": "A misspelled name on your cup"
+          "text": "A misspelled name on your cup",
+          "guessText": "A misspelled name on their cup"
         },
         {
           "id": "villain_origin_15",
@@ -13060,7 +13499,8 @@
         },
         {
           "id": "villain_origin_21",
-          "text": "Someone copying your outfit"
+          "text": "Someone copying your outfit",
+          "guessText": "Someone copying their outfit"
         },
         {
           "id": "villain_origin_22",
@@ -13068,7 +13508,8 @@
         },
         {
           "id": "villain_origin_23",
-          "text": "A subscription you can't cancel"
+          "text": "A subscription you can't cancel",
+          "guessText": "A subscription they can't cancel"
         },
         {
           "id": "villain_origin_24",
@@ -13076,7 +13517,8 @@
         },
         {
           "id": "villain_origin_25",
-          "text": "Your joke told louder by someone else"
+          "text": "Your joke told louder by someone else",
+          "guessText": "Their joke told louder by someone else"
         }
       ]
     },
@@ -13084,6 +13526,7 @@
       "id": "reality_shows",
       "label": "Reality Shows",
       "prompt": "Which reality show would you most want to be on?",
+      "named": "Which reality show would {name} most want to be on?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13141,7 +13584,8 @@
         },
         {
           "id": "reality_shows_14",
-          "text": "Undercover at your own workplace"
+          "text": "Undercover at your own workplace",
+          "guessText": "Undercover at their own workplace"
         },
         {
           "id": "reality_shows_15",
@@ -13193,108 +13637,134 @@
       "id": "your_museum",
       "label": "Your Own Museum",
       "prompt": "What most deserves a room in a museum about you?",
+      "named": "What most deserves a room in a museum about {name}?",
       "tier": "light",
       "personal": false,
       "cards": [
         {
           "id": "your_museum_01",
-          "text": "Your worst haircuts"
+          "text": "Your worst haircuts",
+          "guessText": "Their worst haircuts"
         },
         {
           "id": "your_museum_02",
-          "text": "Your unfinished projects"
+          "text": "Your unfinished projects",
+          "guessText": "Their unfinished projects"
         },
         {
           "id": "your_museum_03",
-          "text": "Your best outfits"
+          "text": "Your best outfits",
+          "guessText": "Their best outfits"
         },
         {
           "id": "your_museum_04",
-          "text": "Your search history"
+          "text": "Your search history",
+          "guessText": "Their search history"
         },
         {
           "id": "your_museum_05",
-          "text": "Your lost water bottles"
+          "text": "Your lost water bottles",
+          "guessText": "Their lost water bottles"
         },
         {
           "id": "your_museum_06",
-          "text": "Your childhood drawings"
+          "text": "Your childhood drawings",
+          "guessText": "Their childhood drawings"
         },
         {
           "id": "your_museum_07",
-          "text": "Your closest friendships"
+          "text": "Your closest friendships",
+          "guessText": "Their closest friendships"
         },
         {
           "id": "your_museum_08",
-          "text": "Your most dramatic texts"
+          "text": "Your most dramatic texts",
+          "guessText": "Their most dramatic texts"
         },
         {
           "id": "your_museum_09",
-          "text": "Your favorite meals"
+          "text": "Your favorite meals",
+          "guessText": "Their favorite meals"
         },
         {
           "id": "your_museum_10",
-          "text": "Your tiny grudges"
+          "text": "Your tiny grudges",
+          "guessText": "Their tiny grudges"
         },
         {
           "id": "your_museum_11",
-          "text": "Your lucky escapes"
+          "text": "Your lucky escapes",
+          "guessText": "Their lucky escapes"
         },
         {
           "id": "your_museum_12",
-          "text": "Your old crushes"
+          "text": "Your old crushes",
+          "guessText": "Their old crushes"
         },
         {
           "id": "your_museum_13",
-          "text": "Your weird collections"
+          "text": "Your weird collections",
+          "guessText": "Their weird collections"
         },
         {
           "id": "your_museum_14",
-          "text": "Your best excuses"
+          "text": "Your best excuses",
+          "guessText": "Their best excuses"
         },
         {
           "id": "your_museum_15",
-          "text": "Your phone's photo roll"
+          "text": "Your phone's photo roll",
+          "guessText": "Their phone's photo roll"
         },
         {
           "id": "your_museum_16",
-          "text": "Your brief hobbies"
+          "text": "Your brief hobbies",
+          "guessText": "Their brief hobbies"
         },
         {
           "id": "your_museum_17",
-          "text": "Your proudest moments"
+          "text": "Your proudest moments",
+          "guessText": "Their proudest moments"
         },
         {
           "id": "your_museum_18",
-          "text": "Your embarrassing playlists"
+          "text": "Your embarrassing playlists",
+          "guessText": "Their embarrassing playlists"
         },
         {
           "id": "your_museum_19",
-          "text": "Your pets, past and present"
+          "text": "Your pets, past and present",
+          "guessText": "Their pets, past and present"
         },
         {
           "id": "your_museum_20",
-          "text": "Your travels"
+          "text": "Your travels",
+          "guessText": "Their travels"
         },
         {
           "id": "your_museum_21",
-          "text": "Your terrible first jobs"
+          "text": "Your terrible first jobs",
+          "guessText": "Their terrible first jobs"
         },
         {
           "id": "your_museum_22",
-          "text": "Your great comebacks, said too late"
+          "text": "Your great comebacks, said too late",
+          "guessText": "Their great comebacks, said too late"
         },
         {
           "id": "your_museum_23",
-          "text": "Your naps"
+          "text": "Your naps",
+          "guessText": "Their naps"
         },
         {
           "id": "your_museum_24",
-          "text": "Your most-used mugs"
+          "text": "Your most-used mugs",
+          "guessText": "Their most-used mugs"
         },
         {
           "id": "your_museum_25",
-          "text": "Your rejected ideas"
+          "text": "Your rejected ideas",
+          "guessText": "Their rejected ideas"
         }
       ]
     },
@@ -13302,6 +13772,7 @@
       "id": "laws_you_pass",
       "label": "Laws You'd Pass",
       "prompt": "Which law would you most want to pass?",
+      "named": "Which law would {name} most want to pass?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13411,6 +13882,7 @@
       "id": "as_a_ghost",
       "label": "If You Were a Ghost",
       "prompt": "What would you most enjoy doing as a ghost?",
+      "named": "What would {name} most enjoy doing as a ghost?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13424,7 +13896,8 @@
         },
         {
           "id": "as_a_ghost_03",
-          "text": "Haunt your old school"
+          "text": "Haunt your old school",
+          "guessText": "Haunt their old school"
         },
         {
           "id": "as_a_ghost_04",
@@ -13472,7 +13945,8 @@
         },
         {
           "id": "as_a_ghost_15",
-          "text": "Follow your group on trips"
+          "text": "Follow your group on trips",
+          "guessText": "Follow their group on trips"
         },
         {
           "id": "as_a_ghost_16",
@@ -13488,7 +13962,8 @@
         },
         {
           "id": "as_a_ghost_19",
-          "text": "Pet every cat that can see you"
+          "text": "Pet every cat that can see you",
+          "guessText": "Pet every cat that can see them"
         },
         {
           "id": "as_a_ghost_20",
@@ -13520,6 +13995,7 @@
       "id": "time_loop",
       "label": "Time Loop",
       "prompt": "What would you do first if today kept repeating?",
+      "named": "What would {name} do first if today kept repeating?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13529,7 +14005,8 @@
         },
         {
           "id": "time_loop_02",
-          "text": "Say what you really think"
+          "text": "Say what you really think",
+          "guessText": "Say what they really think"
         },
         {
           "id": "time_loop_03",
@@ -13545,7 +14022,8 @@
         },
         {
           "id": "time_loop_06",
-          "text": "Prank everyone you know"
+          "text": "Prank everyone you know",
+          "guessText": "Prank everyone they know"
         },
         {
           "id": "time_loop_07",
@@ -13557,7 +14035,8 @@
         },
         {
           "id": "time_loop_09",
-          "text": "Read every book you own"
+          "text": "Read every book you own",
+          "guessText": "Read every book they own"
         },
         {
           "id": "time_loop_10",
@@ -13565,7 +14044,8 @@
         },
         {
           "id": "time_loop_11",
-          "text": "Spend all your money"
+          "text": "Spend all your money",
+          "guessText": "Spend all their money"
         },
         {
           "id": "time_loop_12",
@@ -13577,7 +14057,8 @@
         },
         {
           "id": "time_loop_14",
-          "text": "Tell everyone you're in a loop"
+          "text": "Tell everyone you're in a loop",
+          "guessText": "Tell everyone they're in a loop"
         },
         {
           "id": "time_loop_15",
@@ -13605,7 +14086,8 @@
         },
         {
           "id": "time_loop_21",
-          "text": "Visit someone you miss"
+          "text": "Visit someone you miss",
+          "guessText": "Visit someone they miss"
         },
         {
           "id": "time_loop_22",
@@ -13629,6 +14111,7 @@
       "id": "ghost_roommates",
       "label": "Ghost Roommates",
       "prompt": "Which ghost could you live with most easily?",
+      "named": "Which ghost could {name} live with most easily?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13646,7 +14129,8 @@
         },
         {
           "id": "ghost_roommates_04",
-          "text": "One who watches over your shoulder"
+          "text": "One who watches over your shoulder",
+          "guessText": "One who watches over their shoulder"
         },
         {
           "id": "ghost_roommates_05",
@@ -13662,7 +14146,8 @@
         },
         {
           "id": "ghost_roommates_08",
-          "text": "One who hates your music"
+          "text": "One who hates your music",
+          "guessText": "One who hates their music"
         },
         {
           "id": "ghost_roommates_09",
@@ -13674,7 +14159,8 @@
         },
         {
           "id": "ghost_roommates_11",
-          "text": "One who sighs at your cooking"
+          "text": "One who sighs at your cooking",
+          "guessText": "One who sighs at their cooking"
         },
         {
           "id": "ghost_roommates_12",
@@ -13690,7 +14176,8 @@
         },
         {
           "id": "ghost_roommates_15",
-          "text": "One who wants to be your friend"
+          "text": "One who wants to be your friend",
+          "guessText": "One who wants to be their friend"
         },
         {
           "id": "ghost_roommates_16",
@@ -13698,11 +14185,13 @@
         },
         {
           "id": "ghost_roommates_17",
-          "text": "One who's scared of you"
+          "text": "One who's scared of you",
+          "guessText": "One who's scared of them"
         },
         {
           "id": "ghost_roommates_18",
-          "text": "One who warms up your bed"
+          "text": "One who warms up your bed",
+          "guessText": "One who warms up their bed"
         },
         {
           "id": "ghost_roommates_19",
@@ -13710,7 +14199,8 @@
         },
         {
           "id": "ghost_roommates_20",
-          "text": "One who announces your guests"
+          "text": "One who announces your guests",
+          "guessText": "One who announces their guests"
         },
         {
           "id": "ghost_roommates_21",
@@ -13718,11 +14208,13 @@
         },
         {
           "id": "ghost_roommates_22",
-          "text": "One who whispers your name nightly"
+          "text": "One who whispers your name nightly",
+          "guessText": "One who whispers their name nightly"
         },
         {
           "id": "ghost_roommates_23",
-          "text": "One who judges your bedtime"
+          "text": "One who judges your bedtime",
+          "guessText": "One who judges their bedtime"
         },
         {
           "id": "ghost_roommates_24",
@@ -13738,6 +14230,7 @@
       "id": "going_viral",
       "label": "Going Viral",
       "prompt": "What would you most like to go viral for?",
+      "named": "What would {name} most like to go viral for?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13751,7 +14244,8 @@
         },
         {
           "id": "going_viral_03",
-          "text": "Your pet being strange"
+          "text": "Your pet being strange",
+          "guessText": "Their pet being strange"
         },
         {
           "id": "going_viral_04",
@@ -13771,7 +14265,8 @@
         },
         {
           "id": "going_viral_08",
-          "text": "Your terrible singing"
+          "text": "Your terrible singing",
+          "guessText": "Their terrible singing"
         },
         {
           "id": "going_viral_09",
@@ -13779,7 +14274,8 @@
         },
         {
           "id": "going_viral_10",
-          "text": "Your cooking"
+          "text": "Your cooking",
+          "guessText": "Their cooking"
         },
         {
           "id": "going_viral_11",
@@ -13799,7 +14295,8 @@
         },
         {
           "id": "going_viral_15",
-          "text": "Scaring yourself in a mirror"
+          "text": "Scaring yourself in a mirror",
+          "guessText": "Scaring themselves in a mirror"
         },
         {
           "id": "going_viral_16",
@@ -13847,6 +14344,7 @@
       "id": "animal_coworkers",
       "label": "Animal Coworkers",
       "prompt": "Which animal would you most want as a coworker?",
+      "named": "Which animal would {name} most want as a coworker?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13916,7 +14414,8 @@
         },
         {
           "id": "animal_coworkers_17",
-          "text": "A horse who talks over you"
+          "text": "A horse who talks over you",
+          "guessText": "A horse who talks over them"
         },
         {
           "id": "animal_coworkers_18",
@@ -13928,7 +14427,8 @@
         },
         {
           "id": "animal_coworkers_20",
-          "text": "An otter who holds your hand"
+          "text": "An otter who holds your hand",
+          "guessText": "An otter who holds their hand"
         },
         {
           "id": "animal_coworkers_21",
@@ -13956,6 +14456,7 @@
       "id": "shady_club",
       "label": "Suspicious Club",
       "prompt": "Which perk would most tempt you to join a shady club?",
+      "named": "Which perk would most tempt {name} to join a shady club?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13973,7 +14474,8 @@
         },
         {
           "id": "shady_club_04",
-          "text": "Everyone claps when you arrive"
+          "text": "Everyone claps when you arrive",
+          "guessText": "Everyone claps when they arrive"
         },
         {
           "id": "shady_club_05",
@@ -13985,7 +14487,8 @@
         },
         {
           "id": "shady_club_07",
-          "text": "Nobody can text you there"
+          "text": "Nobody can text you there",
+          "guessText": "Nobody can text them there"
         },
         {
           "id": "shady_club_08",
@@ -14017,11 +14520,13 @@
         },
         {
           "id": "shady_club_15",
-          "text": "You get a sword"
+          "text": "You get a sword",
+          "guessText": "They get a sword"
         },
         {
           "id": "shady_club_16",
-          "text": "Someone plans your whole day"
+          "text": "Someone plans your whole day",
+          "guessText": "Someone plans their whole day"
         },
         {
           "id": "shady_club_17",
@@ -14029,7 +14534,8 @@
         },
         {
           "id": "shady_club_18",
-          "text": "They remember your birthday"
+          "text": "They remember your birthday",
+          "guessText": "The club remembers their birthday"
         },
         {
           "id": "shady_club_19",
@@ -14053,7 +14559,8 @@
         },
         {
           "id": "shady_club_24",
-          "text": "You outrank someone you dislike"
+          "text": "You outrank someone you dislike",
+          "guessText": "They outrank someone they dislike"
         },
         {
           "id": "shady_club_25",
@@ -14065,6 +14572,7 @@
       "id": "alien_tour",
       "label": "Alien Tour Guide",
       "prompt": "What would you most want to show an alien?",
+      "named": "What would {name} most want to show an alien?",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -14086,7 +14594,8 @@
         },
         {
           "id": "alien_tour_05",
-          "text": "Your childhood home"
+          "text": "Your childhood home",
+          "guessText": "Their childhood home"
         },
         {
           "id": "alien_tour_06",
@@ -14142,7 +14651,8 @@
         },
         {
           "id": "alien_tour_19",
-          "text": "Your group chat"
+          "text": "Your group chat",
+          "guessText": "Their group chat"
         },
         {
           "id": "alien_tour_20",
@@ -14174,12 +14684,14 @@
       "id": "lottery_secret",
       "label": "Lottery Secrets",
       "prompt": "What would give away your lottery win fastest?",
+      "named": "What would give away {name}'s lottery win fastest?",
       "tier": "light",
       "personal": false,
       "cards": [
         {
           "id": "lottery_secret_01",
-          "text": "Your terrible poker face"
+          "text": "Your terrible poker face",
+          "guessText": "Their terrible poker face"
         },
         {
           "id": "lottery_secret_02",
@@ -14207,7 +14719,8 @@
         },
         {
           "id": "lottery_secret_08",
-          "text": "Calling your mom"
+          "text": "Calling your mom",
+          "guessText": "Calling their mom"
         },
         {
           "id": "lottery_secret_09",
@@ -14215,7 +14728,8 @@
         },
         {
           "id": "lottery_secret_10",
-          "text": "A boat you can't explain"
+          "text": "A boat you can't explain",
+          "guessText": "A boat they can't explain"
         },
         {
           "id": "lottery_secret_11",
@@ -14251,7 +14765,8 @@
         },
         {
           "id": "lottery_secret_19",
-          "text": "Talking in your sleep"
+          "text": "Talking in your sleep",
+          "guessText": "Talking in their sleep"
         },
         {
           "id": "lottery_secret_20",
@@ -14263,7 +14778,8 @@
         },
         {
           "id": "lottery_secret_22",
-          "text": "A horse named after you"
+          "text": "A horse named after you",
+          "guessText": "A horse named after them"
         },
         {
           "id": "lottery_secret_23",
@@ -14283,6 +14799,7 @@
       "id": "group_job",
       "label": "Group Job",
       "prompt": "What does your group count on you for most?",
+      "named": "What does the group count on {name} for most?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -14392,6 +14909,7 @@
       "id": "group_trip",
       "label": "Group Trip",
       "prompt": "What are you most likely to do on a group trip?",
+      "named": "What is {name} most likely to do on a group trip?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -14501,6 +15019,7 @@
       "id": "not_in_charge",
       "label": "Not in Charge",
       "prompt": "What would go worst with you in charge?",
+      "named": "What would go worst with {name} in charge?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -14610,6 +15129,7 @@
       "id": "reputation",
       "label": "Your Reputation",
       "prompt": "What are you best known for?",
+      "named": "What is {name} best known for?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -14719,6 +15239,7 @@
       "id": "arrest_report",
       "label": "Arrest Report",
       "prompt": "What would you most likely get arrested for?",
+      "named": "What would {name} most likely get arrested for?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -14728,7 +15249,8 @@
         },
         {
           "id": "arrest_report_02",
-          "text": "Petting an animal you shouldn't"
+          "text": "Petting an animal you shouldn't",
+          "guessText": "Petting an animal they shouldn't"
         },
         {
           "id": "arrest_report_03",
@@ -14760,7 +15282,8 @@
         },
         {
           "id": "arrest_report_10",
-          "text": "Swimming where you shouldn't"
+          "text": "Swimming where you shouldn't",
+          "guessText": "Swimming where they shouldn't"
         },
         {
           "id": "arrest_report_11",
@@ -14828,6 +15351,7 @@
       "id": "last_words",
       "label": "Famous Last Words",
       "prompt": "What would you most likely say before a disaster?",
+      "named": "What would {name} most likely say before a disaster?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -14937,6 +15461,7 @@
       "id": "heist_crew",
       "label": "Heist Crew",
       "prompt": "Which heist job would you be best at?",
+      "named": "Which heist job would {name} be best at?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15046,6 +15571,7 @@
       "id": "warning_label",
       "label": "Warning Label",
       "prompt": "Which warning label fits you best?",
+      "named": "Which warning label fits {name} best?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15155,6 +15681,7 @@
       "id": "catchphrase",
       "label": "Your Catchphrase",
       "prompt": "What do you say most often?",
+      "named": "What does {name} say most often?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15264,6 +15791,7 @@
       "id": "who_to_call",
       "label": "Who to Call",
       "prompt": "Which crisis should your group call you for first?",
+      "named": "Which crisis should the group call {name} for first?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15373,6 +15901,7 @@
       "id": "life_movie",
       "label": "Movie of Your Life",
       "prompt": "Which title best fits the movie of your life?",
+      "named": "Which title best fits the movie of {name}'s life?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15482,6 +16011,7 @@
       "id": "caught",
       "label": "Caught in the Act",
       "prompt": "What are you most likely to get caught doing?",
+      "named": "What is {name} most likely to get caught doing?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15491,7 +16021,8 @@
         },
         {
           "id": "caught_02",
-          "text": "Arguing with yourself"
+          "text": "Arguing with yourself",
+          "guessText": "Arguing with themselves"
         },
         {
           "id": "caught_03",
@@ -15535,7 +16066,8 @@
         },
         {
           "id": "caught_13",
-          "text": "Rereading your own texts"
+          "text": "Rereading your own texts",
+          "guessText": "Rereading their own texts"
         },
         {
           "id": "caught_14",
@@ -15575,11 +16107,13 @@
         },
         {
           "id": "caught_23",
-          "text": "Smelling your own shirt"
+          "text": "Smelling your own shirt",
+          "guessText": "Smelling their own shirt"
         },
         {
           "id": "caught_24",
-          "text": "Laughing at your own joke"
+          "text": "Laughing at your own joke",
+          "guessText": "Laughing at their own joke"
         },
         {
           "id": "caught_25",
@@ -15591,12 +16125,14 @@
       "id": "grudges",
       "label": "Grudges",
       "prompt": "What would you hold a grudge over longest?",
+      "named": "What would {name} hold a grudge over longest?",
       "tier": "mid",
       "personal": true,
       "cards": [
         {
           "id": "grudges_01",
-          "text": "Eating your leftovers"
+          "text": "Eating your leftovers",
+          "guessText": "Eating their leftovers"
         },
         {
           "id": "grudges_02",
@@ -15604,23 +16140,28 @@
         },
         {
           "id": "grudges_03",
-          "text": "Telling your story worse"
+          "text": "Telling your story worse",
+          "guessText": "Telling their story worse"
         },
         {
           "id": "grudges_04",
-          "text": "Not saving you a seat"
+          "text": "Not saving you a seat",
+          "guessText": "Not saving them a seat"
         },
         {
           "id": "grudges_05",
-          "text": "Forgetting they've met you"
+          "text": "Forgetting they've met you",
+          "guessText": "Forgetting having met them"
         },
         {
           "id": "grudges_06",
-          "text": "Beating you with a lucky roll"
+          "text": "Beating you with a lucky roll",
+          "guessText": "Beating them with a lucky roll"
         },
         {
           "id": "grudges_07",
-          "text": "Leaving you out of a photo"
+          "text": "Leaving you out of a photo",
+          "guessText": "Leaving them out of a photo"
         },
         {
           "id": "grudges_08",
@@ -15632,7 +16173,8 @@
         },
         {
           "id": "grudges_10",
-          "text": "Not laughing at your best joke"
+          "text": "Not laughing at your best joke",
+          "guessText": "Not laughing at their best joke"
         },
         {
           "id": "grudges_11",
@@ -15640,31 +16182,38 @@
         },
         {
           "id": "grudges_12",
-          "text": "Forgetting your birthday"
+          "text": "Forgetting your birthday",
+          "guessText": "Forgetting their birthday"
         },
         {
           "id": "grudges_13",
-          "text": "Copying your outfit"
+          "text": "Copying your outfit",
+          "guessText": "Copying their outfit"
         },
         {
           "id": "grudges_14",
-          "text": "Hating your favorite movie"
+          "text": "Hating your favorite movie",
+          "guessText": "Hating their favorite movie"
         },
         {
           "id": "grudges_15",
-          "text": "Watching the next episode without you"
+          "text": "Watching the next episode without you",
+          "guessText": "Watching the next episode without them"
         },
         {
           "id": "grudges_16",
-          "text": "Not liking your photo"
+          "text": "Not liking your photo",
+          "guessText": "Not liking their photo"
         },
         {
           "id": "grudges_17",
-          "text": "Skipping your party for a better one"
+          "text": "Skipping your party for a better one",
+          "guessText": "Skipping their party for a better one"
         },
         {
           "id": "grudges_18",
-          "text": "Correcting you, wrongly"
+          "text": "Correcting you, wrongly",
+          "guessText": "Correcting them, wrongly"
         },
         {
           "id": "grudges_19",
@@ -15672,27 +16221,33 @@
         },
         {
           "id": "grudges_20",
-          "text": "Making you wait in the cold"
+          "text": "Making you wait in the cold",
+          "guessText": "Making them wait in the cold"
         },
         {
           "id": "grudges_21",
-          "text": "Giving away your nickname"
+          "text": "Giving away your nickname",
+          "guessText": "Giving away their nickname"
         },
         {
           "id": "grudges_22",
-          "text": "Ignoring your great advice"
+          "text": "Ignoring your great advice",
+          "guessText": "Ignoring their great advice"
         },
         {
           "id": "grudges_23",
-          "text": "Talking through your song"
+          "text": "Talking through your song",
+          "guessText": "Talking through their song"
         },
         {
           "id": "grudges_24",
-          "text": "Leaving you on read"
+          "text": "Leaving you on read",
+          "guessText": "Leaving them on read"
         },
         {
           "id": "grudges_25",
-          "text": "Not trying your cooking"
+          "text": "Not trying your cooking",
+          "guessText": "Not trying their cooking"
         }
       ]
     },
@@ -15700,6 +16255,7 @@
       "id": "hills_to_die_on",
       "label": "Hills to Die On",
       "prompt": "What would you argue about the hardest?",
+      "named": "What would {name} argue about the hardest?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -15809,32 +16365,39 @@
       "id": "tiny_betrayals",
       "label": "Tiny Betrayals",
       "prompt": "What would feel like the biggest betrayal to you?",
+      "named": "What would feel like the biggest betrayal to {name}?",
       "tier": "mid",
       "personal": true,
       "cards": [
         {
           "id": "tiny_betrayals_01",
-          "text": "Watching ahead without you"
+          "text": "Watching ahead without you",
+          "guessText": "Watching ahead without them"
         },
         {
           "id": "tiny_betrayals_02",
-          "text": "Refusing fries, then eating yours"
+          "text": "Refusing fries, then eating yours",
+          "guessText": "Refusing fries, then eating theirs"
         },
         {
           "id": "tiny_betrayals_03",
-          "text": "Agreeing with someone you dislike"
+          "text": "Agreeing with someone you dislike",
+          "guessText": "Agreeing with someone they dislike"
         },
         {
           "id": "tiny_betrayals_04",
-          "text": "Going to your place without you"
+          "text": "Going to your place without you",
+          "guessText": "Going to their place without them"
         },
         {
           "id": "tiny_betrayals_05",
-          "text": "Telling your story first"
+          "text": "Telling your story first",
+          "guessText": "Telling their story first"
         },
         {
           "id": "tiny_betrayals_06",
-          "text": "Your pet choosing someone else"
+          "text": "Your pet choosing someone else",
+          "guessText": "Their pet choosing someone else"
         },
         {
           "id": "tiny_betrayals_07",
@@ -15842,31 +16405,38 @@
         },
         {
           "id": "tiny_betrayals_08",
-          "text": "Your barber moving away"
+          "text": "Your barber moving away",
+          "guessText": "Their barber moving away"
         },
         {
           "id": "tiny_betrayals_09",
-          "text": "Getting the same tattoo as you"
+          "text": "Getting the same tattoo as you",
+          "guessText": "Getting the same tattoo as them"
         },
         {
           "id": "tiny_betrayals_10",
-          "text": "Friends meeting up without you"
+          "text": "Friends meeting up without you",
+          "guessText": "Friends meeting up without them"
         },
         {
           "id": "tiny_betrayals_11",
-          "text": "Liking your enemy's post"
+          "text": "Liking your enemy's post",
+          "guessText": "Liking their enemy's post"
         },
         {
           "id": "tiny_betrayals_12",
-          "text": "Not warning you about spinach teeth"
+          "text": "Not warning you about spinach teeth",
+          "guessText": "Not warning them about spinach teeth"
         },
         {
           "id": "tiny_betrayals_13",
-          "text": "Someone else getting your nickname"
+          "text": "Someone else getting your nickname",
+          "guessText": "Someone else getting their nickname"
         },
         {
           "id": "tiny_betrayals_14",
-          "text": "Playing your song at their party"
+          "text": "Playing your song at their party",
+          "guessText": "Playing their song at another party"
         },
         {
           "id": "tiny_betrayals_15",
@@ -15878,11 +16448,13 @@
         },
         {
           "id": "tiny_betrayals_17",
-          "text": "Your sibling telling on you"
+          "text": "Your sibling telling on you",
+          "guessText": "Their sibling telling on them"
         },
         {
           "id": "tiny_betrayals_18",
-          "text": "Showing someone your old photos"
+          "text": "Showing someone your old photos",
+          "guessText": "Showing someone their old photos"
         },
         {
           "id": "tiny_betrayals_19",
@@ -15890,19 +16462,23 @@
         },
         {
           "id": "tiny_betrayals_20",
-          "text": "Laughing at a joke against you"
+          "text": "Laughing at a joke against you",
+          "guessText": "Laughing at a joke against them"
         },
         {
           "id": "tiny_betrayals_21",
-          "text": "Forgetting your usual order"
+          "text": "Forgetting your usual order",
+          "guessText": "Forgetting their usual order"
         },
         {
           "id": "tiny_betrayals_22",
-          "text": "Using your mug"
+          "text": "Using your mug",
+          "guessText": "Using their mug"
         },
         {
           "id": "tiny_betrayals_23",
-          "text": "Reading your text out loud"
+          "text": "Reading your text out loud",
+          "guessText": "Reading their text out loud"
         },
         {
           "id": "tiny_betrayals_24",
@@ -15918,6 +16494,7 @@
       "id": "silent_judgments",
       "label": "Silent Judgments",
       "prompt": "What do you secretly judge the most?",
+      "named": "What does {name} secretly judge the most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16027,6 +16604,7 @@
       "id": "smug_moments",
       "label": "Smug Moments",
       "prompt": "What makes you feel the most smug?",
+      "named": "What makes {name} feel the most smug?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16080,7 +16658,8 @@
         },
         {
           "id": "smug_moments_13",
-          "text": "Waking up before your alarm"
+          "text": "Waking up before your alarm",
+          "guessText": "Waking up before their alarm"
         },
         {
           "id": "smug_moments_14",
@@ -16136,6 +16715,7 @@
       "id": "petty_revenge",
       "label": "Petty Revenge",
       "prompt": "Which petty revenge would tempt you most?",
+      "named": "Which petty revenge would tempt {name} most?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -16245,6 +16825,7 @@
       "id": "irrational_rage",
       "label": "Irrational Rage",
       "prompt": "Which small thing makes you angriest?",
+      "named": "Which small thing makes {name} angriest?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16262,7 +16843,8 @@
         },
         {
           "id": "irrational_rage_04",
-          "text": "Socks sliding down in your shoe"
+          "text": "Socks sliding down in your shoe",
+          "guessText": "Socks sliding down in their shoe"
         },
         {
           "id": "irrational_rage_05",
@@ -16274,7 +16856,8 @@
         },
         {
           "id": "irrational_rage_07",
-          "text": "An automatic sink that ignores you"
+          "text": "An automatic sink that ignores you",
+          "guessText": "An automatic sink that ignores them"
         },
         {
           "id": "irrational_rage_08",
@@ -16314,7 +16897,8 @@
         },
         {
           "id": "irrational_rage_17",
-          "text": "Your name spelled wrong"
+          "text": "Your name spelled wrong",
+          "guessText": "Their name spelled wrong"
         },
         {
           "id": "irrational_rage_18",
@@ -16338,7 +16922,8 @@
         },
         {
           "id": "irrational_rage_23",
-          "text": "An update right before you leave"
+          "text": "An update right before you leave",
+          "guessText": "An update right before they leave"
         },
         {
           "id": "irrational_rage_24",
@@ -16346,7 +16931,8 @@
         },
         {
           "id": "irrational_rage_25",
-          "text": "Someone touching your screen"
+          "text": "Someone touching your screen",
+          "guessText": "Someone touching their screen"
         }
       ]
     },
@@ -16354,24 +16940,29 @@
       "id": "no_sharing",
       "label": "No Sharing",
       "prompt": "What would you hate sharing most?",
+      "named": "What would {name} hate sharing most?",
       "tier": "mid",
       "personal": false,
       "cards": [
         {
           "id": "no_sharing_01",
-          "text": "Your fries"
+          "text": "Your fries",
+          "guessText": "Their fries"
         },
         {
           "id": "no_sharing_02",
-          "text": "Your bed"
+          "text": "Your bed",
+          "guessText": "Their bed"
         },
         {
           "id": "no_sharing_03",
-          "text": "Your phone"
+          "text": "Your phone",
+          "guessText": "Their phone"
         },
         {
           "id": "no_sharing_04",
-          "text": "Your dessert"
+          "text": "Your dessert",
+          "guessText": "Their dessert"
         },
         {
           "id": "no_sharing_05",
@@ -16379,11 +16970,13 @@
         },
         {
           "id": "no_sharing_06",
-          "text": "Your headphones"
+          "text": "Your headphones",
+          "guessText": "Their headphones"
         },
         {
           "id": "no_sharing_07",
-          "text": "Your secret spot"
+          "text": "Your secret spot",
+          "guessText": "Their secret spot"
         },
         {
           "id": "no_sharing_08",
@@ -16391,7 +16984,8 @@
         },
         {
           "id": "no_sharing_09",
-          "text": "Your best friend"
+          "text": "Your best friend",
+          "guessText": "Their best friend"
         },
         {
           "id": "no_sharing_10",
@@ -16403,11 +16997,13 @@
         },
         {
           "id": "no_sharing_12",
-          "text": "Your hoodie"
+          "text": "Your hoodie",
+          "guessText": "Their hoodie"
         },
         {
           "id": "no_sharing_13",
-          "text": "Your water bottle"
+          "text": "Your water bottle",
+          "guessText": "Their water bottle"
         },
         {
           "id": "no_sharing_14",
@@ -16419,11 +17015,13 @@
         },
         {
           "id": "no_sharing_16",
-          "text": "Your favorite pen"
+          "text": "Your favorite pen",
+          "guessText": "Their favorite pen"
         },
         {
           "id": "no_sharing_17",
-          "text": "Your streaming password"
+          "text": "Your streaming password",
+          "guessText": "Their streaming password"
         },
         {
           "id": "no_sharing_18",
@@ -16431,7 +17029,8 @@
         },
         {
           "id": "no_sharing_19",
-          "text": "Your lip balm"
+          "text": "Your lip balm",
+          "guessText": "Their lip balm"
         },
         {
           "id": "no_sharing_20",
@@ -16439,7 +17038,8 @@
         },
         {
           "id": "no_sharing_21",
-          "text": "Your best recipe"
+          "text": "Your best recipe",
+          "guessText": "Their best recipe"
         },
         {
           "id": "no_sharing_22",
@@ -16447,11 +17047,13 @@
         },
         {
           "id": "no_sharing_23",
-          "text": "Your birthday"
+          "text": "Your birthday",
+          "guessText": "Their birthday"
         },
         {
           "id": "no_sharing_24",
-          "text": "Your hairbrush"
+          "text": "Your hairbrush",
+          "guessText": "Their hairbrush"
         },
         {
           "id": "no_sharing_25",
@@ -16463,6 +17065,7 @@
       "id": "competitive",
       "label": "Secretly Competitive",
       "prompt": "What do you get most competitive about?",
+      "named": "What does {name} get most competitive about?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16532,7 +17135,8 @@
         },
         {
           "id": "competitive_17",
-          "text": "Your pet being the cutest"
+          "text": "Your pet being the cutest",
+          "guessText": "Their pet being the cutest"
         },
         {
           "id": "competitive_18",
@@ -16552,7 +17156,8 @@
         },
         {
           "id": "competitive_22",
-          "text": "Holding your breath"
+          "text": "Holding your breath",
+          "guessText": "Holding their breath"
         },
         {
           "id": "competitive_23",
@@ -16572,6 +17177,7 @@
       "id": "faking_it",
       "label": "Faking It",
       "prompt": "What do you fake most often?",
+      "named": "What does {name} fake most often?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16581,7 +17187,8 @@
         },
         {
           "id": "faking_it_02",
-          "text": "Laughing at a joke you missed"
+          "text": "Laughing at a joke you missed",
+          "guessText": "Laughing at a joke they missed"
         },
         {
           "id": "faking_it_03",
@@ -16613,7 +17220,8 @@
         },
         {
           "id": "faking_it_10",
-          "text": "Knowing where you're going"
+          "text": "Knowing where you're going",
+          "guessText": "Knowing where they're going"
         },
         {
           "id": "faking_it_11",
@@ -16681,6 +17289,7 @@
       "id": "table_manners",
       "label": "Table Manners",
       "prompt": "Which table habit bugs you most?",
+      "named": "Which table habit bugs {name} most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16714,7 +17323,8 @@
         },
         {
           "id": "table_manners_08",
-          "text": "Reaching across you"
+          "text": "Reaching across you",
+          "guessText": "Reaching across them"
         },
         {
           "id": "table_manners_09",
@@ -16782,7 +17392,8 @@
         },
         {
           "id": "table_manners_25",
-          "text": "Ordering the same thing as you"
+          "text": "Ordering the same thing as you",
+          "guessText": "Ordering the same thing as them"
         }
       ]
     },
@@ -16790,6 +17401,7 @@
       "id": "quiet_flexes",
       "label": "Quiet Flexes",
       "prompt": "What would you brag about most?",
+      "named": "What would {name} brag about most?",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -16815,15 +17427,18 @@
         },
         {
           "id": "quiet_flexes_06",
-          "text": "Your sourdough"
+          "text": "Your sourdough",
+          "guessText": "Their sourdough"
         },
         {
           "id": "quiet_flexes_07",
-          "text": "A bargain you found"
+          "text": "A bargain you found",
+          "guessText": "A bargain they found"
         },
         {
           "id": "quiet_flexes_08",
-          "text": "Your steps today"
+          "text": "Your steps today",
+          "guessText": "Their steps today"
         },
         {
           "id": "quiet_flexes_09",
@@ -16839,7 +17454,8 @@
         },
         {
           "id": "quiet_flexes_12",
-          "text": "Your pet's intelligence"
+          "text": "Your pet's intelligence",
+          "guessText": "Their pet's intelligence"
         },
         {
           "id": "quiet_flexes_13",
@@ -16847,15 +17463,18 @@
         },
         {
           "id": "quiet_flexes_14",
-          "text": "Your high spice tolerance"
+          "text": "Your high spice tolerance",
+          "guessText": "Their high spice tolerance"
         },
         {
           "id": "quiet_flexes_15",
-          "text": "Your sense of direction"
+          "text": "Your sense of direction",
+          "guessText": "Their sense of direction"
         },
         {
           "id": "quiet_flexes_16",
-          "text": "A celebrity following you"
+          "text": "A celebrity following you",
+          "guessText": "A celebrity following them"
         },
         {
           "id": "quiet_flexes_17",
@@ -16863,7 +17482,8 @@
         },
         {
           "id": "quiet_flexes_18",
-          "text": "Your vintage find"
+          "text": "Your vintage find",
+          "guessText": "Their vintage find"
         },
         {
           "id": "quiet_flexes_19",
@@ -16879,7 +17499,8 @@
         },
         {
           "id": "quiet_flexes_22",
-          "text": "Your garden"
+          "text": "Your garden",
+          "guessText": "Their garden"
         },
         {
           "id": "quiet_flexes_23",
@@ -16887,7 +17508,8 @@
         },
         {
           "id": "quiet_flexes_24",
-          "text": "How little you paid"
+          "text": "How little you paid",
+          "guessText": "How little they paid"
         },
         {
           "id": "quiet_flexes_25",
@@ -16899,6 +17521,7 @@
       "id": "long_goodbye",
       "label": "The Long Goodbye",
       "prompt": "What do you do most after saying \"I'm leaving\"?",
+      "named": "What does {name} do most after saying \"I'm leaving\"?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16940,7 +17563,8 @@
         },
         {
           "id": "long_goodbye_10",
-          "text": "Look for your shoes"
+          "text": "Look for your shoes",
+          "guessText": "Look for their shoes"
         },
         {
           "id": "long_goodbye_11",
@@ -16984,7 +17608,8 @@
         },
         {
           "id": "long_goodbye_21",
-          "text": "Text them once you're outside"
+          "text": "Text them once you're outside",
+          "guessText": "Text everyone once outside"
         },
         {
           "id": "long_goodbye_22",
@@ -17008,6 +17633,7 @@
       "id": "canceled_plans",
       "label": "Canceled Plans",
       "prompt": "Which canceled plan would relieve you most?",
+      "named": "Which canceled plan would relieve {name} most?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17089,7 +17715,8 @@
         },
         {
           "id": "canceled_plans_20",
-          "text": "Hosting people at your place"
+          "text": "Hosting people at your place",
+          "guessText": "Hosting people at their place"
         },
         {
           "id": "canceled_plans_21",
@@ -17101,7 +17728,8 @@
         },
         {
           "id": "canceled_plans_23",
-          "text": "A class you signed up for"
+          "text": "A class you signed up for",
+          "guessText": "A class they signed up for"
         },
         {
           "id": "canceled_plans_24",
@@ -17117,6 +17745,7 @@
       "id": "home_alone",
       "label": "Home Alone",
       "prompt": "What do you do most when nobody's watching you?",
+      "named": "What does {name} do most when nobody's watching?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17126,7 +17755,8 @@
         },
         {
           "id": "home_alone_02",
-          "text": "Talk to yourself"
+          "text": "Talk to yourself",
+          "guessText": "Talk to themselves"
         },
         {
           "id": "home_alone_03",
@@ -17226,6 +17856,7 @@
       "id": "new_in_town",
       "label": "New in Town",
       "prompt": "How would you most likely make new friends?",
+      "named": "How would {name} most likely make new friends?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17287,7 +17918,8 @@
         },
         {
           "id": "new_in_town_15",
-          "text": "Wait for them to find you"
+          "text": "Wait for them to find you",
+          "guessText": "Wait to be found"
         },
         {
           "id": "new_in_town_16",
@@ -17327,7 +17959,8 @@
         },
         {
           "id": "new_in_town_25",
-          "text": "Decide you don't need any"
+          "text": "Decide you don't need any",
+          "guessText": "Decide friends aren't needed"
         }
       ]
     },
@@ -17335,28 +17968,34 @@
       "id": "unread_message",
       "label": "Unread Message",
       "prompt": "What's your most likely reason for not texting back?",
+      "named": "What's {name}'s most likely reason for not texting back?",
       "tier": "mid",
       "personal": true,
       "cards": [
         {
           "id": "unread_message_01",
-          "text": "You replied in your head"
+          "text": "You replied in your head",
+          "guessText": "They replied in their head"
         },
         {
           "id": "unread_message_02",
-          "text": "You fell asleep"
+          "text": "You fell asleep",
+          "guessText": "They fell asleep"
         },
         {
           "id": "unread_message_03",
-          "text": "You needed time to think"
+          "text": "You needed time to think",
+          "guessText": "They needed time to think"
         },
         {
           "id": "unread_message_04",
-          "text": "You saw it and got distracted"
+          "text": "You saw it and got distracted",
+          "guessText": "They saw it and got distracted"
         },
         {
           "id": "unread_message_05",
-          "text": "You didn't know what to say"
+          "text": "You didn't know what to say",
+          "guessText": "They didn't know what to say"
         },
         {
           "id": "unread_message_06",
@@ -17364,23 +18003,28 @@
         },
         {
           "id": "unread_message_07",
-          "text": "You were waiting for a better answer"
+          "text": "You were waiting for a better answer",
+          "guessText": "They were waiting for a better answer"
         },
         {
           "id": "unread_message_08",
-          "text": "You were annoyed"
+          "text": "You were annoyed",
+          "guessText": "They were annoyed"
         },
         {
           "id": "unread_message_09",
-          "text": "Your phone was on silent"
+          "text": "Your phone was on silent",
+          "guessText": "Their phone was on silent"
         },
         {
           "id": "unread_message_10",
-          "text": "You thought you'd answered"
+          "text": "You thought you'd answered",
+          "guessText": "They thought they'd answered"
         },
         {
           "id": "unread_message_11",
-          "text": "You were with people"
+          "text": "You were with people",
+          "guessText": "They were with people"
         },
         {
           "id": "unread_message_12",
@@ -17388,19 +18032,23 @@
         },
         {
           "id": "unread_message_13",
-          "text": "You wanted to seem busy"
+          "text": "You wanted to seem busy",
+          "guessText": "They wanted to seem busy"
         },
         {
           "id": "unread_message_14",
-          "text": "You were avoiding the plan"
+          "text": "You were avoiding the plan",
+          "guessText": "They were avoiding the plan"
         },
         {
           "id": "unread_message_15",
-          "text": "You opened it by accident"
+          "text": "You opened it by accident",
+          "guessText": "They opened it by accident"
         },
         {
           "id": "unread_message_16",
-          "text": "You were saving it for later"
+          "text": "You were saving it for later",
+          "guessText": "They were saving it for later"
         },
         {
           "id": "unread_message_17",
@@ -17412,31 +18060,38 @@
         },
         {
           "id": "unread_message_19",
-          "text": "You were deep in a show"
+          "text": "You were deep in a show",
+          "guessText": "They were deep in a show"
         },
         {
           "id": "unread_message_20",
-          "text": "You needed a break from everyone"
+          "text": "You needed a break from everyone",
+          "guessText": "They needed a break from everyone"
         },
         {
           "id": "unread_message_21",
-          "text": "You were writing the perfect joke"
+          "text": "You were writing the perfect joke",
+          "guessText": "They were writing the perfect joke"
         },
         {
           "id": "unread_message_22",
-          "text": "You wanted to call instead"
+          "text": "You wanted to call instead",
+          "guessText": "They wanted to call instead"
         },
         {
           "id": "unread_message_23",
-          "text": "You asked someone what to say"
+          "text": "You asked someone what to say",
+          "guessText": "They asked someone what to say"
         },
         {
           "id": "unread_message_24",
-          "text": "You lost it among other chats"
+          "text": "You lost it among other chats",
+          "guessText": "They lost it among other chats"
         },
         {
           "id": "unread_message_25",
-          "text": "You just didn't feel like it"
+          "text": "You just didn't feel like it",
+          "guessText": "They just didn't feel like it"
         }
       ]
     },
@@ -17444,6 +18099,7 @@
       "id": "wrong_order",
       "label": "Wrong Order",
       "prompt": "What would you most likely do if your order was wrong?",
+      "named": "What would {name} most likely do about a wrong order?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17469,7 +18125,8 @@
         },
         {
           "id": "wrong_order_06",
-          "text": "Decide you like it better"
+          "text": "Decide you like it better",
+          "guessText": "Decide they like it better"
         },
         {
           "id": "wrong_order_07",
@@ -17489,7 +18146,8 @@
         },
         {
           "id": "wrong_order_11",
-          "text": "Pretend you ordered it"
+          "text": "Pretend you ordered it",
+          "guessText": "Pretend they ordered it"
         },
         {
           "id": "wrong_order_12",
@@ -17517,7 +18175,8 @@
         },
         {
           "id": "wrong_order_18",
-          "text": "Blame yourself"
+          "text": "Blame yourself",
+          "guessText": "Blame themselves"
         },
         {
           "id": "wrong_order_19",
@@ -17553,16 +18212,19 @@
       "id": "first_impressions",
       "label": "First Impressions",
       "prompt": "What makes you like someone fastest?",
+      "named": "What makes {name} like someone fastest?",
       "tier": "mid",
       "personal": false,
       "cards": [
         {
           "id": "first_impressions_01",
-          "text": "Laughing at your joke"
+          "text": "Laughing at your joke",
+          "guessText": "Laughing at their joke"
         },
         {
           "id": "first_impressions_02",
-          "text": "Remembering your name"
+          "text": "Remembering your name",
+          "guessText": "Remembering their name"
         },
         {
           "id": "first_impressions_03",
@@ -17578,11 +18240,13 @@
         },
         {
           "id": "first_impressions_06",
-          "text": "Loving your favorite show"
+          "text": "Loving your favorite show",
+          "guessText": "Loving their favorite show"
         },
         {
           "id": "first_impressions_07",
-          "text": "Complimenting you"
+          "text": "Complimenting you",
+          "guessText": "Complimenting them"
         },
         {
           "id": "first_impressions_08",
@@ -17590,7 +18254,8 @@
         },
         {
           "id": "first_impressions_09",
-          "text": "Offering you food"
+          "text": "Offering you food",
+          "guessText": "Offering them food"
         },
         {
           "id": "first_impressions_10",
@@ -17630,7 +18295,8 @@
         },
         {
           "id": "first_impressions_19",
-          "text": "Being from your hometown"
+          "text": "Being from your hometown",
+          "guessText": "Being from their hometown"
         },
         {
           "id": "first_impressions_20",
@@ -17646,7 +18312,8 @@
         },
         {
           "id": "first_impressions_23",
-          "text": "Teasing you right away"
+          "text": "Teasing you right away",
+          "guessText": "Teasing them right away"
         },
         {
           "id": "first_impressions_24",
@@ -17662,6 +18329,7 @@
       "id": "main_character",
       "label": "Main Character",
       "prompt": "What makes you feel most like a movie star?",
+      "named": "What makes {name} feel most like a movie star?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17743,7 +18411,8 @@
         },
         {
           "id": "main_character_20",
-          "text": "Wind in your hair"
+          "text": "Wind in your hair",
+          "guessText": "Wind in their hair"
         },
         {
           "id": "main_character_21",
@@ -17763,7 +18432,8 @@
         },
         {
           "id": "main_character_25",
-          "text": "Catching your own reflection"
+          "text": "Catching your own reflection",
+          "guessText": "Catching their own reflection"
         }
       ]
     },
@@ -17771,12 +18441,14 @@
       "id": "overthinking",
       "label": "Overthinking",
       "prompt": "What do you overthink the most?",
+      "named": "What does {name} overthink the most?",
       "tier": "mid",
       "personal": true,
       "cards": [
         {
           "id": "overthinking_01",
-          "text": "A text you sent"
+          "text": "A text you sent",
+          "guessText": "A text they sent"
         },
         {
           "id": "overthinking_02",
@@ -17784,7 +18456,8 @@
         },
         {
           "id": "overthinking_03",
-          "text": "What your boss meant by \"let's chat\""
+          "text": "What your boss meant by \"let's chat\"",
+          "guessText": "What their boss meant by \"let's chat\""
         },
         {
           "id": "overthinking_04",
@@ -17796,23 +18469,28 @@
         },
         {
           "id": "overthinking_06",
-          "text": "A waiter hearing you say \"you too\""
+          "text": "A waiter hearing you say \"you too\"",
+          "guessText": "Saying \"you too\" to a waiter"
         },
         {
           "id": "overthinking_07",
-          "text": "Whether someone is mad at you"
+          "text": "Whether someone is mad at you",
+          "guessText": "Whether someone is mad at them"
         },
         {
           "id": "overthinking_08",
-          "text": "How you said goodbye"
+          "text": "How you said goodbye",
+          "guessText": "How they said goodbye"
         },
         {
           "id": "overthinking_09",
-          "text": "A photo you posted"
+          "text": "A photo you posted",
+          "guessText": "A photo they posted"
         },
         {
           "id": "overthinking_10",
-          "text": "What you should have said"
+          "text": "What you should have said",
+          "guessText": "What they should have said"
         },
         {
           "id": "overthinking_11",
@@ -17820,7 +18498,8 @@
         },
         {
           "id": "overthinking_12",
-          "text": "Whether you locked the door"
+          "text": "Whether you locked the door",
+          "guessText": "Whether they locked the door"
         },
         {
           "id": "overthinking_13",
@@ -17836,7 +18515,8 @@
         },
         {
           "id": "overthinking_16",
-          "text": "Whether you talked too much"
+          "text": "Whether you talked too much",
+          "guessText": "Whether they talked too much"
         },
         {
           "id": "overthinking_17",
@@ -17844,7 +18524,8 @@
         },
         {
           "id": "overthinking_18",
-          "text": "A gift you gave"
+          "text": "A gift you gave",
+          "guessText": "A gift they gave"
         },
         {
           "id": "overthinking_19",
@@ -17852,19 +18533,23 @@
         },
         {
           "id": "overthinking_20",
-          "text": "Your future"
+          "text": "Your future",
+          "guessText": "Their future"
         },
         {
           "id": "overthinking_21",
-          "text": "A compliment you got"
+          "text": "A compliment you got",
+          "guessText": "A compliment they got"
         },
         {
           "id": "overthinking_22",
-          "text": "Whether you left too early"
+          "text": "Whether you left too early",
+          "guessText": "Whether they left too early"
         },
         {
           "id": "overthinking_23",
-          "text": "How you walk past people"
+          "text": "How you walk past people",
+          "guessText": "How they walk past people"
         },
         {
           "id": "overthinking_24",
@@ -17872,7 +18557,8 @@
         },
         {
           "id": "overthinking_25",
-          "text": "What your dream meant"
+          "text": "What your dream meant",
+          "guessText": "What their dream meant"
         }
       ]
     },
@@ -17880,6 +18566,7 @@
       "id": "bad_haircut",
       "label": "Bad Haircut",
       "prompt": "How would you most likely react to a bad haircut?",
+      "named": "How would {name} most likely react to a bad haircut?",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17893,7 +18580,8 @@
         },
         {
           "id": "bad_haircut_03",
-          "text": "Fix it yourself"
+          "text": "Fix it yourself",
+          "guessText": "Fix it themselves"
         },
         {
           "id": "bad_haircut_04",
@@ -17929,11 +18617,13 @@
         },
         {
           "id": "bad_haircut_12",
-          "text": "Blame the photo you showed them"
+          "text": "Blame the photo you showed them",
+          "guessText": "Blame the photo the barber saw"
         },
         {
           "id": "bad_haircut_13",
-          "text": "Convince yourself it's fine"
+          "text": "Convince yourself it's fine",
+          "guessText": "Convince themselves it's fine"
         },
         {
           "id": "bad_haircut_14",
@@ -17957,7 +18647,8 @@
         },
         {
           "id": "bad_haircut_19",
-          "text": "Cancel your plans"
+          "text": "Cancel your plans",
+          "guessText": "Cancel their plans"
         },
         {
           "id": "bad_haircut_20",

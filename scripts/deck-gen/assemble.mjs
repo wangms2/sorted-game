@@ -9,6 +9,7 @@
 import { writeFileSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { cardForGuessers, overriddenCards } from './voice.mjs';
 import { DECK_SPECS } from './deck-specs.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -73,7 +74,21 @@ function validatePrompt(spec, errors) {
     }
 }
 
-// Turns a deck's card texts into { id, text } cards, recording any violations.
+// The question guessers see, with {name} standing in for the player's name.
+function validateNamed({ id, named }, errors) {
+    if (!named) {
+        errors.push(`${id}: missing named prompt`);
+        return;
+    }
+    if (named.split('{name}').length !== 2) errors.push(`${id}: named prompt needs {name} exactly once: "${named}"`);
+    if (/\b(you|your|yourself|he|she|his|her|him)\b/i.test(named)) {
+        errors.push(`${id}: named prompt must not say you, he or she: "${named}"`);
+    }
+    if (!named.endsWith('?')) errors.push(`${id}: named prompt must end in a question mark: "${named}"`);
+    if (named.length > MAX_PROMPT_CHARS + 5) errors.push(`${id}: named prompt is too long: "${named}"`);
+}
+
+// Turns a deck's card texts into { id, text, guessText? } cards, recording any violations.
 function buildCards({ id }, texts, errors) {
     if (!Array.isArray(texts)) {
         errors.push(`${id}: no cards defined`);
@@ -94,7 +109,14 @@ function buildCards({ id }, texts, errors) {
         const norm = normalize(text);
         if (seenText.has(norm)) errors.push(`${id}: duplicate card text "${text}"`);
         seenText.add(norm);
-        return { id: `${id}_${String(i + 1).padStart(2, '0')}`, text };
+        const card = { id: `${id}_${String(i + 1).padStart(2, '0')}`, text };
+        // Guessers see "their" instead of "your". Only stored when it differs.
+        const guessText = cardForGuessers(id, text);
+        if (guessText.length > MAX_CARD_CHARS) {
+            errors.push(`${id}: guesser card is ${guessText.length} chars (max ${MAX_CARD_CHARS}): "${guessText}"`);
+        }
+        if (guessText !== text) card.guessText = guessText;
+        return card;
     });
 }
 
@@ -110,14 +132,20 @@ async function main() {
         if (seenDeckIds.has(spec.id)) errors.push(`duplicate deck id ${spec.id}`);
         seenDeckIds.add(spec.id);
         validatePrompt(spec, errors);
-        const { id, label, prompt, tier, personal = false } = spec;
+        validateNamed(spec, errors);
+        const { id, label, prompt, named, tier, personal = false } = spec;
         const cards = buildCards(spec, cardsByDeck.get(id), errors);
         totalCards += cards.length;
-        decks.push({ id, label, prompt, tier, personal, cards });
+        decks.push({ id, label, prompt, named, tier, personal, cards });
     }
 
     for (const deckId of cardsByDeck.keys()) {
         if (!seenDeckIds.has(deckId)) errors.push(`cards defined for unknown deck "${deckId}"`);
+    }
+
+    const allTexts = new Set(decks.flatMap((d) => d.cards.map((c) => c.text)));
+    for (const text of overriddenCards) {
+        if (!allTexts.has(text)) errors.push(`voice.mjs rewrites a card that no longer exists: "${text}"`);
     }
 
     if (decks.length < MIN_DECKS) errors.push(`only ${decks.length} decks (need at least ${MIN_DECKS})`);

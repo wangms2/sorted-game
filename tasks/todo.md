@@ -83,3 +83,11 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Ties share a medal, crown no longer covers the timer or cards, no empty gap for the Spotlight player
 - [x] Each new screen starts at the top
 - [x] Removed repeated text: deck name above the prompt, "Lobby", "Competitive", "Final Standings", extra waiting line, second name-tag row on the reveal
+
+# Prompts by name
+
+- [x] Second version of all 165 prompts with a `{name}` slot, checked by the build
+- [x] Guesser version of cards that say "you" or "your"
+- [x] Name shown in the player's badge color; "Maya's ranking" line removed
+- [x] "Copy invite link" confirms the copy, or shows the link if copying fails
+- [x] One shorter How to Play for any number of players; scoring help on the reveal screen shortened to match

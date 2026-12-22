@@ -31,3 +31,6 @@
 ## Copy
 - Plain, short wording. No three-beat slogans like "Rank it. Guess it. Prove it."
 - Don't label what's already obvious. If a heading repeats the line next to it, cut it
+
+- Explain the game once. Don't split instructions by mode or name the modes; add one line for what differs.
+- Every tap that does something invisible (like copying) needs visible feedback.
