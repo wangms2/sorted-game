@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-admin-stats.js` is self-contained and starts its own servers.
+- `node test-stats.js` is self-contained and starts its own servers.
 - 227 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
@@ -43,8 +43,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `roomManager.js` – Room lifecycle, reconnection logic
   - `gameEngine.js` – Game logic, scoring, timers
   - `deckManager.js` – Card dealing, round assignment
-  - `stats.js` – Daily unique players/games, stored in Cloudflare D1 via its REST API (memory fallback for dev)
-  - `adminRoutes.js` – `/api/admin/stats`, gated by `ADMIN_PASSWORD`; UI is `client/src/components/admin/` at `/admin`
+  - `stats.js` – Records daily unique players/games in Cloudflare D1 via its REST API; shown on the shared admin page in the `peanut-landing` repo
 - `shared/` – Shared between client and server
   - `deck.json` – 3,750 cards (150 decks × 25 cards). **Generated** — edit `scripts/deck-gen/` and run `npm run deck:build`.
   - `socketEvents.js` – Event constants (ESM)

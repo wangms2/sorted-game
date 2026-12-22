@@ -50,17 +50,16 @@ npm start
 
 The server serves the built client and runs on `PORT` (default 3001).
 
-## Admin Page
+## Player Counts
 
-`/admin` shows unique daily players and games started. A player is a browser that was in a game when it started, or joined one partway through. Each browser gets a random anonymous ID; names are not stored.
+The server counts unique daily players and games started. A player is a browser that was in a game when it started, or joined one partway through. Each browser gets a random anonymous ID; names are not stored. The counts are shown on the shared admin page at [peanutbuilds.com/admin](https://peanutbuilds.com/admin), which lives in the `peanut-landing` repo.
 
 Set these environment variables on the server:
 
 | Variable | Purpose |
 |---|---|
-| `ADMIN_PASSWORD` | Password for `/admin`. The page is disabled without it. Use a long random value. |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN` | The Cloudflare D1 database that stores the counts. The token needs the D1 Edit permission. Tables are created automatically. Without all three, counts are kept in memory and reset on every restart. |
-| `STATS_TIMEZONE` | Optional. Where a "day" starts and ends, e.g. `America/New_York`. Default `UTC`. |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN` | The Cloudflare D1 database that stores the counts. The token needs the D1 Edit permission. Tables are created automatically. Without all three, nothing is counted. |
+| `STATS_TIMEZONE` | Optional. Where a "day" starts and ends. Default `America/New_York`, which the admin page also uses. |
 
 ## Project Structure
 
@@ -76,8 +75,7 @@ Set these environment variables on the server:
 │   ├── roomManager.js # Room lifecycle, reconnection
 │   ├── gameEngine.js  # Game logic, scoring, timers
 │   ├── deckManager.js # Card dealing
-│   ├── stats.js       # Daily player counts (Cloudflare D1 or memory)
-│   └── adminRoutes.js # Password-protected /api/admin
+│   └── stats.js       # Daily player counts, written to Cloudflare D1
 ├── shared/
 │   ├── deck.json      # 3,750 cards (150 decks x 25 cards), generated
 │   └── socketEvents.js

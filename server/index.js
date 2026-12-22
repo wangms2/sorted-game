@@ -30,7 +30,6 @@ import {
     cancelAutoReveal,
     clearRoomTimer,
 } from './gameEngine.js';
-import adminRoutes from './adminRoutes.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
 
 const app = express();
@@ -49,8 +48,6 @@ const io = new Server(httpServer, {
 app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
 });
-
-app.use('/api/admin', adminRoutes);
 
 // Serve built client in production
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
