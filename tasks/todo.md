@@ -49,3 +49,5 @@ All Phase 7 items complete. Summary:
 ## Review
 
 Render's free tier wipes its disk on restart, so counts go to an external store. D1 was chosen over Upstash because Daily Battle already uses Cloudflare, so no extra account is needed. Recording is fire-and-forget: a database outage does not affect games.
+
+Update: the three games now share one admin page (`peanut-landing` repo, `/admin`), so Sorted's own page, `/api/admin` and `ADMIN_PASSWORD` were removed. `server/stats.js` only records.

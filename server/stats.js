@@ -1,15 +1,15 @@
 // Daily player stats. Room state is in-memory and Render's disk is wiped on every
-// restart, so counts live in Cloudflare D1, reached over its REST API. Without
-// credentials we fall back to memory, which is only useful for local development.
-// Days are calendar days in STATS_TIMEZONE.
+// restart, so counts live in Cloudflare D1, reached over its REST API. Read by the
+// shared admin page in the peanut-landing repo. Without credentials, nothing is
+// recorded. Days are calendar days in STATS_TIMEZONE.
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const DATABASE_ID = process.env.CLOUDFLARE_D1_DATABASE_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
-// Overridden only by test-admin-stats.js
+// Overridden only by test-stats.js
 const API_BASE = process.env.CLOUDFLARE_API_BASE || 'https://api.cloudflare.com/client/v4';
-export const isPersistent = Boolean(ACCOUNT_ID && DATABASE_ID && API_TOKEN);
-export const timezone = process.env.STATS_TIMEZONE || 'UTC';
+const isEnabled = Boolean(ACCOUNT_ID && DATABASE_ID && API_TOKEN);
+const timezone = process.env.STATS_TIMEZONE || 'America/New_York'; // must match the admin page
 
 const SCHEMA = [
     { sql: 'CREATE TABLE IF NOT EXISTS daily_players (day TEXT NOT NULL, player_id TEXT NOT NULL, PRIMARY KEY (day, player_id)) WITHOUT ROWID' },
@@ -21,9 +21,7 @@ const dayFormat = new Intl.DateTimeFormat('en-CA', {
 });
 const today = () => dayFormat.format(new Date());
 
-const memory = new Map(); // day -> { players: Set, games: number }
-
-// Runs [{ sql, params }] in one request; returns the rows of each statement.
+// Runs [{ sql, params }] in one request.
 async function send(batch) {
     const res = await fetch(`${API_BASE}/accounts/${ACCOUNT_ID}/d1/database/${DATABASE_ID}/query`, {
         method: 'POST',
@@ -35,30 +33,23 @@ async function send(batch) {
     if (!res.ok || !body?.success) {
         throw new Error(`D1 responded ${res.status}: ${body?.errors?.[0]?.message || 'no details'}`);
     }
-    return body.result.map((r) => r.results);
 }
 
 // Create the tables once per process, retrying next time if it fails.
 let schemaReady = null;
-async function query(batch) {
+async function write(batch) {
     schemaReady ??= send(SCHEMA).catch((err) => {
         schemaReady = null;
         throw err;
     });
     await schemaReady;
-    return send(batch);
+    await send(batch);
 }
 
 async function record(players, isNewGame) {
+    if (!isEnabled) return;
     const ids = players.map((p) => p.deviceId || p.sessionToken);
     const day = today();
-    if (!isPersistent) {
-        const entry = memory.get(day) || { players: new Set(), games: 0 };
-        ids.forEach((id) => entry.players.add(id));
-        if (isNewGame) entry.games++;
-        memory.set(day, entry);
-        return;
-    }
     const batch = ids.map((id) => ({
         sql: 'INSERT OR IGNORE INTO daily_players (day, player_id) VALUES (?, ?)',
         params: [day, id],
@@ -69,7 +60,7 @@ async function record(players, isNewGame) {
             params: [day],
         });
     }
-    await query(batch);
+    await write(batch);
 }
 
 // Fire-and-forget: a stats outage must never affect a game.
@@ -81,25 +72,4 @@ export function recordGameStart(room) {
 
 export function recordMidGameJoin(player) {
     record([player], false).catch(logFailure);
-}
-
-// Oldest first, ending today. Days without games are included as zeros.
-export async function getDailyStats(numDays) {
-    const end = Date.parse(today()); // UTC midnight, so stepping by 24h is DST-safe
-    const days = Array.from({ length: numDays }, (_, i) =>
-        new Date(end - (numDays - 1 - i) * 86400000).toISOString().slice(0, 10)
-    );
-    if (!isPersistent) {
-        return days.map((date) => {
-            const entry = memory.get(date);
-            return { date, players: entry?.players.size || 0, games: entry?.games || 0 };
-        });
-    }
-    const [playerRows, gameRows] = await query([
-        { sql: 'SELECT day, COUNT(*) AS players FROM daily_players WHERE day >= ? GROUP BY day', params: [days[0]] },
-        { sql: 'SELECT day, games FROM daily_games WHERE day >= ?', params: [days[0]] },
-    ]);
-    const players = new Map(playerRows.map((r) => [r.day, r.players]));
-    const games = new Map(gameRows.map((r) => [r.day, r.games]));
-    return days.map((date) => ({ date, players: players.get(date) || 0, games: games.get(date) || 0 }));
 }
