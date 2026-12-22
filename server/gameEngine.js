@@ -479,7 +479,7 @@ function revealPosition(room, positionIndex) {
         const spotlightPlayer = room.players[revealPlayerId];
         room.gameHistory.push({
             spotlightId: revealPlayerId,
-            assignmentLabel: spotlightPlayer?.assignment?.label || '',
+            question: spotlightPlayer?.assignment?.named || '',
             guessScores: historyGuessScores,
             guesses: historyGuesses,
             // Worded for guessers, for the end-of-game awards

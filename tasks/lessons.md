@@ -42,3 +42,5 @@
 - Aim for pages that fit without scrolling on a 390 x 664 visible area. Use `short:` (under 800px tall) to tighten spacing, and `min-h-dvh`, never `min-h-screen`, which scrolls on iPhones.
 - Edit values in place. Do not open a second box for something the button itself can hold.
 - No emoji as icons for new features. They look lazy and generic. Use the game's own cards, colors and type.
+- The user turned down character art on the award cards. Keep them plain: colored strip, name, reason.
+- When an award is about one question, include the question. The answer alone means nothing.
