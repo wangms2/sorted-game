@@ -50,6 +50,8 @@ export function dealRound(room) {
             label: entry.label,
             prompt: entry.prompt,
             named: entry.named,
+            topic: entry.topic,
+            fact: entry.fact,
             tier: entry.tier,
         };
         room.players[socketId].cards = cards;

@@ -6,7 +6,7 @@
 // Each award: { label, winner, reason, color, ids }
 //
 // history: one entry per spotlight turn:
-//   { spotlightId, question, guessScores: { id: { points, exact, offByOne } },
+//   { spotlightId, topic, fact, guessScores: { id: { points, exact, offByOne } },
 //     guesses: { id: [cardId] }, ranking: [{ id, text }] }
 
 const MAX_AWARDS = 6;
@@ -22,7 +22,7 @@ const PURPLE = '#6F5B9A';
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
 const average = (list) => list.reduce((sum, v) => sum + v, 0) / list.length;
-const quote = (text) => (text.includes('"') ? text : `"${text}"`);
+const quote = (text) => (text.startsWith('"') ? text : `"${text.replaceAll('"', "'")}"`);
 
 // The entries of a { id: value } map that share the highest value
 function topIds(values) {
@@ -44,7 +44,7 @@ function openBook(history, name) {
         if (points.length < 2 || points.some((p) => p < 8)) return [];
         return {
             label: 'Open Book', color: TEAL, ids: [turn.spotlightId], strength: average(points),
-            winner: name(turn.spotlightId), reason: `${turn.question} Everyone got it nearly perfect`,
+            winner: name(turn.spotlightId), reason: `Everyone knew ${turn.topic}`,
         };
     }));
 }
@@ -55,7 +55,7 @@ function stumpedEveryone(history, name) {
         if (points.length < 2 || points.some((p) => p > 3)) return [];
         return {
             label: 'Stumped Everyone', color: PLUM, ids: [turn.spotlightId], strength: -average(points),
-            winner: name(turn.spotlightId), reason: `${turn.question} Nobody came close`,
+            winner: name(turn.spotlightId), reason: `Nobody could guess ${turn.topic}`,
         };
     }));
 }
@@ -111,14 +111,14 @@ function comebackKid(history, name, ids) {
     }));
 }
 
-// The card guessers were furthest off on, if every one of them missed by 2 or more
+// A top pick that every guesser put third or lower
 function plotTwist(history, name) {
-    return strongest(history.flatMap((turn) => (turn.ranking || []).flatMap((card, i) => {
-        const misses = Object.values(turn.guesses).map((guess) => Math.abs(guess.indexOf(card.id) - i));
+    return strongest(history.flatMap((turn) => (turn.ranking || []).slice(0, 1).flatMap((card) => {
+        const misses = Object.values(turn.guesses).map((guess) => guess.indexOf(card.id));
         if (misses.length < 2 || misses.some((m) => m < 2)) return [];
         return {
             label: 'Plot Twist', color: OLIVE, ids: [turn.spotlightId], strength: average(misses),
-            winner: name(turn.spotlightId), reason: `${turn.question} Nobody guessed ${quote(card.text)} would be ${ORDINALS[i]}`,
+            winner: name(turn.spotlightId), reason: `Nobody guessed ${quote(card.text)} ${turn.fact}`,
         };
     })));
 }
@@ -128,7 +128,7 @@ function totalWhiff(history, name) {
         .filter(([, score]) => score.points === 0)
         .map(([id]) => ({
             label: 'Total Whiff', color: PLUM, ids: [id, turn.spotlightId], strength: 0,
-            winner: name(id), reason: `${turn.question} ${name(id)} got no points`,
+            winner: name(id), reason: `Had no idea ${turn.topic}`,
         }))));
 }
 
@@ -144,7 +144,8 @@ export function pickAwards(history, players, max = MAX_AWARDS) {
     // Leave out anyone who is no longer in the room
     const turns = (history || []).filter((turn) => players[turn.spotlightId]).map((turn) => ({
         ...turn,
-        question: (turn.question || '').replace('{name}', () => players[turn.spotlightId].name),
+        topic: (turn.topic || '').replace('{name}', () => players[turn.spotlightId].name),
+        fact: (turn.fact || '').replace('{name}', () => players[turn.spotlightId].name),
         guessScores: Object.fromEntries(Object.entries(turn.guessScores).filter(([id]) => players[id])),
         guesses: Object.fromEntries(Object.entries(turn.guesses || {}).filter(([id]) => players[id])),
     })).filter((turn) => Object.keys(turn.guessScores).length);

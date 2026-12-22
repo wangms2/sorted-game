@@ -25,7 +25,7 @@ function turn(spotlightId, guesses) {
         lists[id] = guess;
     }
     return {
-        spotlightId, question: 'What does {name} want on a pizza?', guessScores, guesses: lists,
+        spotlightId, topic: 'which food {name} loves most', fact: 'is the food {name} loves most', guessScores, guesses: lists,
         ranking: CARDS.map((id) => ({ id, text: `Card ${id}` })),
     };
 }
@@ -42,20 +42,20 @@ const trio = people('Ann', 'Bo', 'Cy');
 check('no history gives no awards', pickAwards([], trio).length === 0 && pickAwards(undefined, trio).length === 0);
 
 let awards = all([turn('Ann', { Bo: 'abcde', Cy: 'abced' })], trio);
-check('Open Book when everyone reads the spotlight', find(awards, 'Open Book') === 'Ann: What does Ann want on a pizza? Everyone got it nearly perfect', awards);
+check('Open Book when everyone reads the spotlight', find(awards, 'Open Book') === 'Ann: Everyone knew which food Ann loves most', awards);
 check('Mind Reader is the most exact guesses', find(awards, 'Mind Reader') === 'Bo: 5 exact guesses', awards);
 check('So Close counts off-by-one guesses', find(awards, 'So Close') === 'Cy: Off by one 2 times', awards);
 check('one spotlight cannot be both most predictable and mysterious',
     !find(awards, 'Most Predictable') && !find(awards, 'Most Mysterious'), awards);
 
 awards = all([turn('Ann', { Bo: 'edcba', Cy: 'debca' })], trio);
-check('Plot Twist names the biggest surprise', /^Ann: What does Ann want on a pizza\? Nobody guessed "Card [ae]" would be (1st|5th)$/.test(find(awards, 'Plot Twist') || ''), awards);
+check('Plot Twist names the biggest surprise', find(awards, 'Plot Twist') === 'Ann: Nobody guessed "Card a" is the food Ann loves most', awards);
 awards = all([turn('Ann', { Bo: 'edcba', Cy: 'abcde' })], trio);
 check('no Plot Twist when someone saw it coming', !find(awards, 'Plot Twist'), awards);
 
 const quoted = turn('Ann', { Bo: 'edcba', Cy: 'debca' });
 quoted.ranking.forEach((c) => { c.text = '"Hear me out"'; });
-check('quoted cards are not quoted twice', find(all([quoted], trio), 'Plot Twist').includes('guessed "Hear me out" would'));
+check('quoted cards are not quoted twice', find(all([quoted], trio), 'Plot Twist').includes('guessed "Hear me out" is'));
 
 awards = all([turn('Ann', { Bo: 'abcde' }), turn('Bo', { Ann: 'bcdea' })], trio);
 check('two tied players share an award', !find(all([turn('Cy', { Ann: 'abcde', Bo: 'abcde' })], trio), 'Mind Reader').includes('Cy')

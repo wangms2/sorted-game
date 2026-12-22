@@ -10,6 +10,7 @@ import { writeFileSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { cardForGuessers, overriddenCards } from './voice.mjs';
+import { toFact, toTopic } from './statement.mjs';
 import { DECK_SPECS } from './deck-specs.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -136,7 +137,12 @@ async function main() {
         const { id, label, prompt, named, tier, personal = false } = spec;
         const cards = buildCards(spec, cardsByDeck.get(id), errors);
         totalCards += cards.length;
-        decks.push({ id, label, prompt, named, tier, personal, cards });
+        const topic = named ? toTopic(id, named) : '';
+        const fact = toFact(id, topic);
+        for (const text of named ? [topic, fact] : []) {
+            if (text.split('{name}').length !== 2 || text.includes('?')) errors.push(`${id}: add an override in statement.mjs for "${text}"`);
+        }
+        decks.push({ id, label, prompt, named, topic, fact, tier, personal, cards });
     }
 
     for (const deckId of cardsByDeck.keys()) {

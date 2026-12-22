@@ -108,5 +108,8 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Awards Night: up to 6 awards on small colored cards, with Mind Reader, So Close, Comeback Kid and Plot Twist added
 - [x] End-screen leaderboard in two columns with 6+ players
 - [x] Countdowns match across devices even when a phone's clock is off
+- [ ] Live bubbles: fix dropped moves, show who moved, readable wrong guesses, clear locked state, explain the numbers
+- [ ] Perfect guess celebration for the guesser and the person they guessed, no emoji
+- [ ] Share image on the game over screen: show a sample before building the button. Leave out `personal` questions
 - [ ] Friend-ranking questions: 6+ players, Mix and Close Friends only, one per round
 - [ ] Game stats on the admin page, nicknames deleted after 30 days
