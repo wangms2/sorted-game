@@ -29,8 +29,12 @@ import {
     scheduleAutoReveal,
     cancelAutoReveal,
     clearRoomTimer,
+    isRankingTime,
+    carryOnWithout,
+    continueIfReady,
 } from './gameEngine.js';
 import { MOODS } from './deckManager.js';
+import { shuffleTeams, teamPreview, guessTarget } from './teams.js';
 import { draftOrder, lockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, readyAfterSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
 
@@ -75,6 +79,16 @@ function emitGuessPreview(io, room, bypassThrottle) {
         return;
     }
     room._lastPreviewEmit = now;
+
+    if (room.teamGame) {
+        // People who have finished their part see their team's order so far
+        const previews = [0, 1].map((team) => teamPreview(room, team));
+        for (const player of Object.values(room.players)) {
+            if (player.pendingMidGameChoice || !player.hasGuessed || !previews[player.team]) continue;
+            io.sockets.sockets.get(player.id)?.emit(EVENTS.GUESS_PREVIEW, { drafts: { [`team_${player.team}`]: previews[player.team] } });
+        }
+        return;
+    }
 
     const hotSeatSocketId = room.hotSeat.playerId;
     const hotSeatSocket = io.sockets.sockets.get(hotSeatSocketId);
@@ -169,10 +183,26 @@ io.on('connection', (socket) => {
         }
 
         room.settings.mood = pending.mood || 'mix';
+        room.settings.turnsPerTeam = pending.turnsPerTeam || 5;
 
         const result = startGame(room, finalRounds, io, emitRoomUpdate);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
         recordGameStart(room);
+        emitRoomUpdate(io, room);
+    });
+
+    socket.on(EVENTS.SET_TEAM, (data) => {
+        const room = getRoomBySocketId(socket.id);
+        const player = room?.players[data?.playerId];
+        if (!player || room.phase !== 'lobby' || room.hostId !== socket.id || ![0, 1].includes(data.team)) return;
+        player.team = data.team;
+        emitRoomUpdate(io, room);
+    });
+
+    socket.on(EVENTS.SHUFFLE_TEAMS, () => {
+        const room = getRoomBySocketId(socket.id);
+        if (!room || room.phase !== 'lobby' || room.hostId !== socket.id) return;
+        shuffleTeams(room);
         emitRoomUpdate(io, room);
     });
 
@@ -182,7 +212,7 @@ io.on('connection', (socket) => {
         if (room.hostId !== socket.id) return;
         if (room.phase !== 'lobby') return;
 
-        const { totalRounds, timerSeconds, mood } = data || {};
+        const { totalRounds, timerSeconds, mood, teams, turnsPerTeam } = data || {};
         if (!room.pendingSettings) room.pendingSettings = { totalRounds: 1, timerSeconds: 60, mood: 'mix' };
 
         if (typeof totalRounds === 'number' && totalRounds >= 1 && totalRounds <= 10) {
@@ -194,6 +224,10 @@ io.on('connection', (socket) => {
         }
         if (MOODS.includes(mood)) {
             room.pendingSettings.mood = mood;
+        }
+        if (typeof teams === 'boolean') room.pendingSettings.teams = teams;
+        if (Number.isInteger(turnsPerTeam) && turnsPerTeam >= 1 && turnsPerTeam <= 10) {
+            room.pendingSettings.turnsPerTeam = turnsPerTeam;
         }
 
         emitRoomUpdate(io, room);
@@ -214,7 +248,9 @@ io.on('connection', (socket) => {
 
         const result = submitRanking(room, socket.id, ranking);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
-        const transitioned = checkAllRanked(room, io, emitRoomUpdate);
+        const isTeamTurn = room.phase === 'guessing'
+        if (isTeamTurn) emitGuessPreview(io, room, true);
+        const transitioned = (isTeamTurn ? checkAllGuessed : checkAllRanked)(room, io, emitRoomUpdate);
         if (!transitioned) emitRoomUpdate(io, room);
     });
 
@@ -234,7 +270,7 @@ io.on('connection', (socket) => {
         const { ranking } = data || {};
         const room = getRoomBySocketId(socket.id);
         if (room?.phase === 'sudden_death') { draftOrder(room, room.players[socket.id], ranking); return; }
-        if (!room || room.phase !== 'ranking') return;
+        if (!room || !isRankingTime(room, socket.id)) return;
         const player = room.players[socket.id];
         if (!player || player.hasRanked) return;
         if (!Array.isArray(ranking)) return;
@@ -248,6 +284,8 @@ io.on('connection', (socket) => {
         const player = room.players[socket.id];
         if (!player || player.hasGuessed) return;
         if (!Array.isArray(guess)) return;
+        // Sent just before the Spotlight player was replaced
+        if (room.teamGame && !guessTarget(room, player)?.cards.every((c) => guess.includes(c.id))) return;
         player.draftGuess = guess;
         emitGuessPreview(io, room, false);
     });
@@ -269,7 +307,7 @@ io.on('connection', (socket) => {
         // emitRoomUpdate already called inside revealNext
     });
 
-    socket.on(EVENTS.ADVANCE_ROUND, () => {
+    socket.on(EVENTS.ADVANCE_ROUND, (data) => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
 
@@ -280,8 +318,11 @@ io.on('connection', (socket) => {
         }
 
         // During reveal phase (all revealed), use playerReady
-        if (room.phase === 'reveal' && room.hotSeat && room.hotSeat.revealIndex >= 5) {
-            const result = playerReady(room, socket.id, io, emitRoomUpdate);
+        if (room.phase === 'reveal' && room.hotSeat) {
+            // A second tap that lands after the next reveal has started
+            if (room.hotSeat.revealIndex < 5) return;
+            const force = data?.force === true && !!room.teamGame && room.hostId === socket.id;
+            const result = playerReady(room, socket.id, io, emitRoomUpdate, force);
             if (result && result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
             return;
         }
@@ -317,10 +358,6 @@ io.on('connection', (socket) => {
         if (targetId === socket.id) { socket.emit(EVENTS.ERROR, { message: 'Cannot kick yourself' }); return; }
         if (!room.players[targetId]) { socket.emit(EVENTS.ERROR, { message: 'Player not found' }); return; }
 
-        // If kicking the hot seat player during reveal, auto-reveal remaining
-        const wasHotSeatInReveal = room.phase === 'reveal' &&
-            room.hotSeat && room.hotSeat.playerId === targetId;
-
         const updatedRoom = removePlayer(targetId, io);
         if (!updatedRoom) return;
 
@@ -332,10 +369,7 @@ io.on('connection', (socket) => {
 
         settleSuddenDeath(updatedRoom);
 
-        if (wasHotSeatInReveal) {
-            scheduleAutoReveal(updatedRoom, io, emitRoomUpdate);
-        }
-
+        carryOnWithout(updatedRoom, io, emitRoomUpdate);
         emitRoomUpdate(io, updatedRoom);
     });
 
@@ -393,8 +427,9 @@ io.on('connection', (socket) => {
         console.log(`Disconnected: ${socket.id}`);
         const room = getRoomBySocketId(socket.id);
         const wasHotSeatInReveal = room && room.phase === 'reveal' &&
-            room.hotSeat && room.hotSeat.playerId === socket.id;
+            room.hotSeat && room.hotSeat.playerId === socket.id && room.hotSeat.revealIndex < 5;
         handleDisconnect(socket.id, io, emitRoomUpdate);
+        if (room && room.mode !== 'coop') continueIfReady(room, io, emitRoomUpdate); // they may have been the last one
         if (wasHotSeatInReveal) {
             scheduleAutoReveal(room, io, emitRoomUpdate);
         }

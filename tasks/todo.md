@@ -111,7 +111,13 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Live bubbles: fix dropped moves, show who moved, readable wrong guesses, clear locked state, explain the numbers
 - [x] "more from peanut builds" in lowercase on the title screen
 - [x] Perfect guess celebration for the guesser and the person they guessed, no emoji
-- [ ] Share image on the game over screen: show a sample before building the button. Leave out `personal` questions
+- [x] Share button on the game over screen: an image with the winner, top 3 and 3 awards. Leaves out `personal` questions
+- [x] Timer slider can be dragged, with a bigger touch area. Text on screen can't be highlighted
+- [x] Tapping the room code copies the invite link
+- [x] 10 players on a phone: Start Game stays on screen, and the Spotlight screen fits
+- [x] Team mode for 4+ players, always on from 11, rooms up to 20. Each team guesses its own player; everyone gets at least one turn
+- [x] Removing the Spotlight player during their reveal no longer crashes the server, and the game moves on
+- [x] Stumped Everyone and Open Book cover the whole ranking
 - [x] No two players with the same name in a room
 - [x] Bonus round at the end of each round: everyone ranks the same five friends, scored against the group's average order. 6+ players, Mix and Close Friends only
 - [x] Sudden Death: a tie for 1st is settled by guessing someone who isn't tied, with everyone else backing a side

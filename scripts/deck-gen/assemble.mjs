@@ -145,7 +145,7 @@ async function main() {
         }
         const list = LISTS[id] || '';
         if (list.split('{name}').length !== 2) errors.push(`${id}: add wording with {name} to lists.mjs`);
-        decks.push({ id, label, prompt, named, topic, fact, list, tier, personal, cards });
+        decks.push({ id, label, prompt, named, fact, list, tier, personal, cards });
     }
 
     for (const deckId of cardsByDeck.keys()) {

@@ -2,7 +2,7 @@
 
 A real-time multiplayer party game where players rank things, guess each other's rankings, and argue about who's right.
 
-**3–10 players** | **Browser-based** | **No sign-up required**
+**2–20 players** | **Browser-based** | **No sign-up required**
 
 ## How It Works
 

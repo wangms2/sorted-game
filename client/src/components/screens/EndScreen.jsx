@@ -4,7 +4,10 @@ import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
 import Confetti from '../ui/Confetti.jsx';
+import ShareButton from '../ui/ShareButton.jsx';
+import { shareDetails } from '../../utils/shareImage.js';
 import { medalFor } from '../../utils/medal.js';
+import { TEAMS, winningTeam } from '../../utils/teams.js';
 import { pickAwards } from '../../utils/awards.js';
 
 function CountUpNumber({ value }) {
@@ -58,10 +61,29 @@ export default function EndScreen() {
     const coopStats = room.coopStats || { exact: 0, offByOne: 0, missed: 0 };
     const totalCards = coopStats.exact + coopStats.offByOne + coopStats.missed;
 
+    // Team games: the winning team first
+    const { teamGame } = room;
+    const topTeam = teamGame ? winningTeam(teamGame) : null;
+    const teamInDuel = teamGame?.winner != null;
+    const teamRows = teamGame && [0, 1].map((i) => ({
+        ...TEAMS[i],
+        id: i,
+        score: teamGame.scores[i],
+        members: players.filter((p) => p.team === i).map((p) => p.name),
+    })).sort((a, b) => (b.id === topTeam) - (a.id === topTeam));
+    const teamRank = (row) => row.score + (row.id === teamGame.winner ? 0.5 : 0);
+
     const awards = useMemo(
-        () => (isCoop ? [] : pickAwards(room.gameHistory, room.players, { tiebreakWinnerId: room.tiebreakWinnerId })),
-        [isCoop, room.gameHistory, room.players, room.tiebreakWinnerId]
+        () => (isCoop ? [] : pickAwards(room.gameHistory, room.players, {
+            tiebreakWinnerId: room.tiebreakWinnerId, isTeamGame: !!teamGame, winningTeam: topTeam,
+        })),
+        [isCoop, room.gameHistory, room.players, room.tiebreakWinnerId, teamGame, topTeam]
     );
+
+    const headline = isCoop ? `${connection.label}: ${connectionPct}% connection`
+        : teamGame ? (topTeam === null ? 'It\u2019s a tie!' : `${TEAMS[topTeam].name} wins${teamInDuel ? ' in Sudden Death' : ''}`)
+        : isTie ? 'It\u2019s a tie!'
+        : `${winner?.name} wins${wonTiebreak ? ' in Sudden Death' : ''}`;
 
     return (
         <PageLayout>
@@ -123,7 +145,11 @@ export default function EndScreen() {
                         <div className="text-center mb-6 short:mb-3">
                             <div className="text-6xl mb-3 short:text-5xl short:mb-1">&#x1F3C6;</div>
                             <h2 className="font-display text-3xl font-normal text-charcoal mb-2 short:mb-0.5">Game Over!</h2>
-                            {isTie ? (
+                            {teamGame && topTeam !== null ? (
+                                <p className="text-charcoal/65 text-lg font-medium">
+                                    <span className="font-display font-normal" style={{ color: TEAMS[topTeam].color }}>{TEAMS[topTeam].name}</span> {teamInDuel ? 'wins in Sudden Death!' : `wins with ${teamGame.scores[topTeam]} points!`}
+                                </p>
+                            ) : teamGame || isTie ? (
                                 <p className="text-charcoal/65 text-lg font-medium">It&apos;s a tie!</p>
                             ) : (
                                 <p className="text-charcoal/65 text-lg font-medium">
@@ -132,6 +158,19 @@ export default function EndScreen() {
                             )}
                         </div>
 
+                        {teamGame ? (
+                            <div className="space-y-3 mb-6 short:mb-4">
+                                {teamRows.map((row) => (
+                                    <div key={row.name} className="bg-card border-3 border-charcoal rounded-2xl overflow-hidden shadow-chunky">
+                                        <div className="flex items-center justify-between px-4 py-1 text-white font-display text-xl" style={{ backgroundColor: row.color }}>
+                                            {row.name}
+                                            <CountUpNumber value={row.score} />
+                                        </div>
+                                        <p className="px-4 py-2 text-charcoal font-medium text-sm">{row.members.join(', ')}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
                         <Card className="mb-6 short:mb-4">
                             <div
                                 className={twoColumns ? 'grid grid-flow-col grid-cols-2 gap-x-2 gap-y-2 short:gap-y-1' : 'space-y-3 short:space-y-1'}
@@ -162,6 +201,7 @@ export default function EndScreen() {
                                 })}
                             </div>
                         </Card>
+                        )}
 
                         {awards.length > 0 && (
                             <section className="mb-6 short:mb-4">
@@ -194,9 +234,10 @@ export default function EndScreen() {
 
                 {/* Action buttons */}
                 <div className="space-y-3 short:space-y-1">
-                    <Button onClick={playAgain}>
-                        Play Again
-                    </Button>
+                    <div className="grid grid-cols-2 gap-3">
+                        <Button onClick={playAgain}>Play Again</Button>
+                        <ShareButton details={shareDetails({ headline, leaderboard: teamRows || leaderboard, rankScore: teamGame ? teamRank : rankScore, awards, showPlaces: !isCoop })} />
+                    </div>
                     <Button variant="ghost" onClick={leaveRoom}>
                         Leave Room
                     </Button>

@@ -2,7 +2,10 @@ import { useState, useEffect, useCallback } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
+import TimerSlider from '../ui/TimerSlider.jsx';
 import Button from '../ui/Button.jsx';
+import CountPicker from '../ui/CountPicker.jsx';
+import { TEAMS } from '../../utils/teams.js';
 
 const TIMER_OPTIONS = [
     { val: 30, label: '30s' },
@@ -11,6 +14,15 @@ const TIMER_OPTIONS = [
     { val: 90, label: '90s' },
     { val: 120, label: '120s' },
     { val: 0, label: '∞' },
+];
+
+const ROUND_OPTIONS = [1, 2, 3].map((n) => ({ val: n, label: n }));
+
+// Spotlight turns per team
+const LENGTH_OPTIONS = [
+    { val: 3, label: 'Short' },
+    { val: 5, label: 'Medium' },
+    { val: 7, label: 'Long' },
 ];
 
 const MOOD_OPTIONS = [
@@ -27,11 +39,52 @@ function estimateMinutes(playerCount, rounds, timerSeconds, mood) {
     return Math.round((perRound * rounds) / 60);
 }
 
+// Everyone ranks once, then each turn is one guess and two reveals
+function estimateTeamMinutes(turns, timerSeconds) {
+    const timerDuration = timerSeconds || 60;
+    return Math.round((timerDuration + turns * (timerDuration + 2 * 135)) / 60);
+}
+
+// A name in the lobby. The host can remove people, and with onMove, tap a name to switch its team.
+function PlayerTag({ player, isSmall, onMove }) {
+    const { room, isHost, kickPlayer } = useGameState();
+    const canRemove = isHost && player.id !== room.hostId;
+    const Name = onMove ? 'button' : 'span';
+    return (
+        <li
+            className={`flex items-center gap-1.5 max-w-full bg-surface rounded-xl ${isSmall ? 'h-8 text-sm' : 'h-9'} ${canRemove ? '' : 'pr-3'} ${!player.connected ? 'opacity-40' : ''}`}
+        >
+            <Name
+                onClick={onMove}
+                aria-label={onMove ? `Move ${player.name} to the other team` : undefined}
+                className={`h-full flex items-center min-w-0 text-charcoal font-medium ${isSmall ? 'pl-2.5' : 'pl-3'} ${onMove ? 'cursor-pointer active:scale-95 transition-transform' : ''}`}
+            >
+                <span className={`truncate ${isSmall ? 'max-w-24' : ''}`}>{player.name}</span>
+            </Name>
+            {!player.connected && <span className="text-xs text-charcoal/65 font-medium">offline</span>}
+            {player.id === room.hostId && (
+                <span className="text-xs bg-brand text-charcoal px-2 py-0.5 rounded-lg font-medium">Host</span>
+            )}
+            {canRemove && (
+                <button
+                    onClick={() => kickPlayer(player.id)}
+                    className={`h-full ${isSmall ? 'pl-1 pr-2.5' : 'pl-1.5 pr-3'} text-charcoal/65 hover:text-red-500 transition cursor-pointer text-xs font-medium`}
+                    aria-label={`Remove ${player.name}`}
+                    title="Kick player"
+                >
+                    &#x2715;
+                </button>
+            )}
+        </li>
+    );
+}
+
 export default function LobbyScreen() {
-    const { room, isHost, players, playerCount, startGame, updateSettings, leaveRoom, kickPlayer } = useGameState();
-    const pending = room?.pendingSettings || { totalRounds: 1, timerSeconds: 60, mood: 'mix' };
+    const { room, isHost, players, playerCount, startGame, updateSettings, leaveRoom, setTeam, shuffleTeams } = useGameState();
+    const pending = room?.pendingSettings || { totalRounds: 1, timerSeconds: 60, mood: 'mix', teams: false, turnsPerTeam: 5 };
     const [totalRounds, setTotalRounds] = useState(pending.totalRounds);
-    const [customRounds, setCustomRounds] = useState(null); // text being typed into the # button, null when not typing
+    const [teams, setTeams] = useState(pending.teams);
+    const [turnsPerTeam, setTurnsPerTeam] = useState(pending.turnsPerTeam);
     const [timerSeconds, setTimerSeconds] = useState(pending.timerSeconds);
     const [mood, setMood] = useState(pending.mood || 'mix');
     const [rulesOpen, setRulesOpen] = useState(false);
@@ -46,15 +99,22 @@ export default function LobbyScreen() {
     // Host: broadcast settings changes to server
     useEffect(() => {
         if (isHost) {
-            updateSettings(totalRounds, timerSeconds, mood);
+            updateSettings({ totalRounds, timerSeconds, mood, teams, turnsPerTeam });
         }
-    }, [isHost, totalRounds, timerSeconds, mood, updateSettings]);
+    }, [isHost, totalRounds, timerSeconds, mood, teams, turnsPerTeam, updateSettings]);
 
-    const timerIndex = TIMER_OPTIONS.findIndex((o) => o.val === timerSeconds);
+    // The host sees their own taps right away
+    const active = isHost ? { totalRounds, timerSeconds, mood, teams, turnsPerTeam } : pending;
+    const activeMood = active.mood;
 
-    const activeMood = isHost ? mood : (pending.mood || 'mix');
+    const isCrowded = playerCount >= 7; // smaller name tags, so Start Game stays on screen
 
     if (!room) return null;
+
+    const usesTeams = room.usesTeams;
+    const teamSizes = TEAMS.map((_, i) => players.filter((p) => p.team === i).length);
+    const smallestTeam = Math.min(...teamSizes);
+    const turns = Math.max(active.turnsPerTeam, ...teamSizes); // long enough for everyone to have one
 
     const shareURL = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
 
@@ -72,9 +132,14 @@ export default function LobbyScreen() {
             <Card className="w-full max-w-md animate-fade-in">
                 <div className="flex items-center gap-3 mb-2 short:mb-1">
                     <span className="text-charcoal/65">Room Code:</span>
-                    <span className="font-display text-3xl tracking-widest text-charcoal bg-surface px-4 py-1 rounded-xl select-all font-normal">
+                    <button
+                        onClick={copyInvite}
+                        aria-label={`Room code ${room.code}. Copy invite link`}
+                        className={`font-display text-3xl tracking-widest text-charcoal px-4 py-1 rounded-xl font-normal cursor-pointer transition active:scale-95
+                            ${copyState === 'copied' ? 'bg-brand' : 'bg-surface'}`}
+                    >
                         {room.code}
-                    </span>
+                    </button>
                 </div>
                 <div className="mb-6 short:mb-3">
                     <button
@@ -108,120 +173,88 @@ export default function LobbyScreen() {
                                 <li>Guess how each other ranked their cards.</li>
                                 <li>Take turns revealing your ranking and explaining your picks.</li>
                             </ol>
-                            <p className="mt-3">
-                                <span className="font-semibold text-brand-dark">+2</span> for a card in the right spot,{' '}
-                                <span className="font-semibold text-brand-dark">+1</span> if you&apos;re one spot off. When it&apos;s your ranking, you get{' '}
-                                <span className="font-semibold text-brand-dark">+1</span> every time someone puts a card in the right spot. Highest score wins.
-                            </p>
-                            <p className="mt-3">With 6 or more players, Mix and Close Friends add a bonus round where everyone ranks the same five friends.</p>
-                            <p className="mt-3">With 2 players, you share one score that shows how well you know each other.</p>
+                            {usesTeams ? (
+                                <p className="mt-3">
+                                    Each turn, one player per team is in the Spotlight and their teammates guess their ranking. Everyone guesses on their own phone, and the team&apos;s guesses are averaged into one.{' '}
+                                    <span className="font-semibold text-brand-dark">+2</span> for a card in the right spot,{' '}
+                                    <span className="font-semibold text-brand-dark">+1</span> if it&apos;s one spot off. Everyone gets at least one turn, and the highest score wins.
+                                </p>
+                            ) : (
+                                <>
+                                    <p className="mt-3">
+                                        <span className="font-semibold text-brand-dark">+2</span> for a card in the right spot,{' '}
+                                        <span className="font-semibold text-brand-dark">+1</span> if you&apos;re one spot off. When it&apos;s your ranking, you get{' '}
+                                        <span className="font-semibold text-brand-dark">+1</span> every time someone puts a card in the right spot. Highest score wins.
+                                    </p>
+                                    <p className="mt-3">With 6 or more players, Mix and Close Friends add a bonus round where everyone ranks the same five friends.</p>
+                                    <p className="mt-3">With 2 players, you share one score that shows how well you know each other.</p>
+                                </>
+                            )}
+                            <p className="mt-3">Teams are optional with 4 to 10 players, and always on with 11 or more.</p>
                         </div>
                     )}
                 </div>
 
                 <div className="mb-6 short:mb-3">
-                    <h3 className="text-charcoal/65 text-sm mb-2 uppercase tracking-wide font-medium">
-                        Players ({playerCount}/10)
-                    </h3>
-                    <ul className="flex flex-wrap gap-2">
-                        {players.map((p) => (
-                            <li
-                                key={p.id}
-                                className={`flex items-center gap-1.5 max-w-full bg-surface rounded-xl pl-3 h-9 ${isHost && p.id !== room.hostId ? '' : 'pr-3'} ${!p.connected ? 'opacity-40' : ''}`}
-                            >
-                                <span className="text-charcoal font-medium truncate">{p.name}</span>
-                                {!p.connected && (
-                                    <span className="text-xs text-charcoal/65 font-medium">offline</span>
-                                )}
-                                {p.id === room.hostId && (
-                                    <span className="text-xs bg-brand text-charcoal px-2 py-0.5 rounded-lg font-medium">
-                                        Host
-                                    </span>
-                                )}
-                                {isHost && p.id !== room.hostId && (
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                        <h3 className="text-charcoal/65 text-sm uppercase tracking-wide font-medium">
+                            Players ({playerCount}/{room.maxPlayers})
+                        </h3>
+                        {playerCount >= 4 && playerCount < 11 && (
+                            <div className="flex bg-surface rounded-xl">
+                                {[[false, 'Solo'], [true, 'Teams']].map(([val, label]) => (
                                     <button
-                                        onClick={() => kickPlayer(p.id)}
-                                        className="h-full pl-1.5 pr-3 text-charcoal/65 hover:text-red-500 transition cursor-pointer text-xs font-medium"
-                                        aria-label={`Remove ${p.name}`}
-                                        title="Kick player"
+                                        key={label}
+                                        onClick={() => setTeams(val)}
+                                        disabled={!isHost}
+                                        aria-pressed={active.teams === val}
+                                        className={`px-4 py-1.5 rounded-xl text-sm font-semibold transition ${isHost ? 'cursor-pointer' : 'cursor-default'}
+                                            ${active.teams === val ? 'bg-brand text-charcoal' : 'text-charcoal/65'}`}
                                     >
-                                        &#x2715;
+                                        {label}
                                     </button>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
+                                ))}
+                            </div>
+                        )}
+                        {playerCount >= 11 && <span className="text-charcoal/65 text-xs font-medium">Always teams with 11+</span>}
+                    </div>
+                    {usesTeams ? (
+                        <>
+                            <div className="grid grid-cols-2 gap-2">
+                                {TEAMS.map((team, i) => (
+                                    <div key={team.name} className="min-w-0">
+                                        <p className="font-display text-white text-center rounded-lg py-0.5 mb-1.5" style={{ backgroundColor: team.color }}>{team.name}</p>
+                                        <ul className="flex flex-wrap gap-1.5">
+                                            {players.filter((p) => p.team === i).map((p) => (
+                                                <PlayerTag key={p.id} player={p} isSmall onMove={isHost ? () => setTeam(p.id, 1 - i) : undefined} />
+                                            ))}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                            {isHost && (
+                                <p className="text-charcoal/65 text-xs text-center mt-2 font-medium">
+                                    Tap a name to switch teams, or{' '}
+                                    <button onClick={shuffleTeams} className="text-brand-dark underline cursor-pointer py-1">shuffle</button>
+                                </p>
+                            )}
+                        </>
+                    ) : (
+                        <ul className={`flex flex-wrap ${isCrowded ? 'gap-1.5' : 'gap-2'}`}>
+                            {players.map((p) => <PlayerTag key={p.id} player={p} isSmall={isCrowded} />)}
+                        </ul>
+                    )}
                 </div>
 
                 {/* Settings — interactive for host, read-only for others */}
                 <div className="space-y-4 short:space-y-2.5">
                     {/* Rounds */}
                     <div>
-                        <label className="text-charcoal/65 text-sm block mb-1 font-medium">Rounds</label>
-                        {isHost ? (
-                            <div className="flex gap-2">
-                                {[1, 2, 3].map((n) => (
-                                    <button
-                                        key={n}
-                                        onClick={() => setTotalRounds(n)}
-                                        className={`flex-1 min-w-0 py-2 rounded-xl font-semibold transition cursor-pointer ${customRounds === null && totalRounds === n
-                                            ? 'bg-brand text-charcoal'
-                                            : 'bg-surface text-charcoal hover:bg-surface/70'
-                                            }`}
-                                    >
-                                        {n}
-                                    </button>
-                                ))}
-                                {customRounds === null ? (
-                                    <button
-                                        onClick={() => setCustomRounds('')}
-                                        aria-label="Choose another number of rounds"
-                                        className={`flex-1 min-w-0 py-2 rounded-xl font-semibold transition cursor-pointer ${totalRounds > 3
-                                            ? 'bg-brand text-charcoal'
-                                            : 'bg-surface text-charcoal hover:bg-surface/70'
-                                            }`}
-                                    >
-                                        {totalRounds > 3 ? totalRounds : '#'}
-                                    </button>
-                                ) : (
-                                    <input
-                                        type="text"
-                                        inputMode="numeric"
-                                        autoFocus
-                                        aria-label="Number of rounds, 1 to 10"
-                                        placeholder="1–10"
-                                        value={customRounds}
-                                        onChange={(e) => {
-                                            const digits = e.target.value.replace(/\D/g, '');
-                                            const n = Math.min(10, parseInt(digits, 10) || 0);
-                                            setCustomRounds(n ? String(n) : '');
-                                            if (n) setTotalRounds(n);
-                                        }}
-                                        onBlur={() => setCustomRounds(null)}
-                                        onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
-                                        className="flex-1 min-w-0 w-0 py-2 rounded-xl bg-brand text-charcoal text-center font-semibold outline-none placeholder:text-charcoal/60"
-                                    />
-                                )}
-                            </div>
+                        <label className="text-charcoal/65 text-sm block mb-1 font-medium">{usesTeams ? 'Length' : 'Rounds'}</label>
+                        {usesTeams ? (
+                            <CountPicker key="turns" label="number of turns per team" options={LENGTH_OPTIONS.map((o) => ({ ...o, isOff: o.val < Math.max(...teamSizes) }))} value={turns} onChange={isHost ? setTurnsPerTeam : undefined} />
                         ) : (
-                            <div className="flex gap-2">
-                                {[1, 2, 3].map((n) => (
-                                    <div
-                                        key={n}
-                                        className={`flex-1 py-2 rounded-xl font-semibold text-center ${pending.totalRounds === n
-                                            ? 'bg-brand text-charcoal'
-                                            : 'bg-surface text-charcoal/65'
-                                            }`}
-                                    >
-                                        {n}
-                                    </div>
-                                ))}
-                                {pending.totalRounds > 3 && (
-                                    <div className="flex-1 py-2 rounded-xl font-semibold text-center bg-brand text-charcoal">
-                                        {pending.totalRounds}
-                                    </div>
-                                )}
-                            </div>
+                            <CountPicker key="rounds" label="number of rounds" options={ROUND_OPTIONS} value={active.totalRounds} onChange={isHost ? setTotalRounds : undefined} />
                         )}
                     </div>
 
@@ -254,62 +287,35 @@ export default function LobbyScreen() {
                     {/* Timer */}
                     <div>
                         <label className="text-charcoal/65 text-sm block mb-2 font-medium">Timer</label>
-                        <div className="relative px-2">
-                            {/* Track */}
-                            <div className="absolute top-[9px] left-2 right-2 h-1 bg-surface rounded-full" />
-                            <div
-                                className="absolute top-[9px] left-2 h-1 bg-brand rounded-full transition-all"
-                                style={{ width: `${((isHost ? timerIndex : TIMER_OPTIONS.findIndex((o) => o.val === pending.timerSeconds)) / (TIMER_OPTIONS.length - 1)) * 100}%` }}
-                            />
-                            {/* Tick marks + labels */}
-                            <div className="relative flex justify-between">
-                                {TIMER_OPTIONS.map((opt, i) => {
-                                    const activeIndex = isHost ? timerIndex : TIMER_OPTIONS.findIndex((o) => o.val === pending.timerSeconds);
-                                    const activeVal = isHost ? timerSeconds : pending.timerSeconds;
-                                    return (
-                                        <button
-                                            key={opt.val}
-                                            onClick={isHost ? () => setTimerSeconds(opt.val) : undefined}
-                                            className={`flex flex-col items-center ${isHost ? 'cursor-pointer group' : 'cursor-default'}`}
-                                            disabled={!isHost}
-                                        >
-                                            <div
-                                                className={`w-5 h-5 rounded-full border-2 transition ${i <= activeIndex
-                                                    ? 'bg-brand border-brand'
-                                                    : isHost
-                                                        ? 'bg-white border-surface group-hover:border-brand/50'
-                                                        : 'bg-white border-surface'
-                                                    }`}
-                                            />
-                                            <span className={`text-xs mt-1 font-medium transition ${activeVal === opt.val
-                                                ? 'text-brand-dark'
-                                                : 'text-charcoal/65'
-                                                }`}>
-                                                {opt.label}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                        <TimerSlider
+                            options={TIMER_OPTIONS}
+                            value={active.timerSeconds}
+                            onChange={isHost ? setTimerSeconds : undefined}
+                        />
                     </div>
 
                     {/* Time estimate */}
                     {playerCount >= 2 && (
                         <p className="text-charcoal/65 text-xs text-center font-medium">
-                            ~{estimateMinutes(playerCount, isHost ? totalRounds : pending.totalRounds, isHost ? timerSeconds : pending.timerSeconds, activeMood)} min
-                            {(isHost ? totalRounds : pending.totalRounds) > 1 ? ` · ~${estimateMinutes(playerCount, 1, isHost ? timerSeconds : pending.timerSeconds, activeMood)} min/round` : ''}
+                            {usesTeams ? (
+                                `~${estimateTeamMinutes(turns, active.timerSeconds)} min · ${turns} Spotlight turns per team`
+                            ) : (
+                                <>
+                                    ~{estimateMinutes(playerCount, active.totalRounds, active.timerSeconds, activeMood)} min
+                                    {active.totalRounds > 1 ? ` · ~${estimateMinutes(playerCount, 1, active.timerSeconds, activeMood)} min/round` : ''}
+                                </>
+                            )}
                         </p>
                     )}
 
                     {isHost ? (
                         <Button
                             onClick={() => startGame(totalRounds, timerSeconds)}
-                            disabled={playerCount < 2}
+                            disabled={playerCount < 2 || (usesTeams && smallestTeam < 2)}
                         >
                             {playerCount < 2
                                 ? 'Need 1 more player'
-                                : 'Start Game'}
+                                : usesTeams && smallestTeam < 2 ? 'Each team needs 2 players' : 'Start Game'}
                         </Button>
                     ) : (
                         <p className="text-charcoal/65 text-center font-medium py-2">

@@ -2,12 +2,12 @@
 //
 // Three spots go to rare moments and the rest to regular awards. If either kind runs
 // out, the other fills the gap. Each pick favors players who have no award yet.
-// Bonus rounds have their own award, which always gets a spot.
+// Bonus rounds have their own award, which always gets a spot. So does MVP in team games.
 //
-// Each award: { label, winner, reason, color, ids }
+// Each award: { label, winner, reason, color, ids }, plus isPersonal if it quotes a personal deck
 //
 // history: one entry per spotlight turn:
-//   { spotlightId, topic, fact, guessScores: { id: { points, exact, offByOne } },
+//   { spotlightId, fact, list, isPersonal, guessScores: { id: { points, exact, offByOne } },
 //     guesses: { id: [cardId] }, ranking: [{ id, text }] }
 //   and one per bonus round: { isBonus: true, spotlightId: null, guessScores }
 
@@ -46,7 +46,7 @@ function openBook(history, name) {
         if (points.length < 2 || points.some((p) => p < 8)) return [];
         return {
             label: 'Open Book', color: TEAL, ids: [turn.spotlightId], strength: average(points),
-            winner: name(turn.spotlightId), reason: `Everyone knew ${turn.topic}`,
+            winner: name(turn.spotlightId), reason: `Everyone nailed ${turn.list}`, isPersonal: turn.isPersonal,
         };
     }));
 }
@@ -57,7 +57,7 @@ function stumpedEveryone(history, name) {
         if (points.length < 2 || points.some((p) => p > 3)) return [];
         return {
             label: 'Stumped Everyone', color: PLUM, ids: [turn.spotlightId], strength: -average(points),
-            winner: name(turn.spotlightId), reason: `Nobody could guess ${turn.topic}`,
+            winner: name(turn.spotlightId), reason: `Nobody could rank ${turn.list}`, isPersonal: turn.isPersonal,
         };
     }));
 }
@@ -121,7 +121,7 @@ function plotTwist(history, name) {
         if (misses.length < 2 || misses.some((m) => m < 2)) return [];
         return {
             label: 'Plot Twist', color: OLIVE, ids: [turn.spotlightId], strength: average(misses),
-            winner: name(turn.spotlightId), reason: `Nobody guessed ${quote(card.text)} ${turn.fact}`,
+            winner: name(turn.spotlightId), reason: `Nobody guessed ${quote(card.text)} ${turn.fact}`, isPersonal: turn.isPersonal,
         };
     })));
 }
@@ -132,9 +132,12 @@ function totalWhiff(history, name) {
         .filter(([, score]) => score.points === 0)
         .map(([id]) => ({
             label: 'Total Whiff', color: PLUM, ids: [id, turn.spotlightId], strength: 0,
-            winner: name(id), reason: `Wasn't even close ranking ${turn.list}`,
+            winner: name(id), reason: `Wasn't even close ranking ${turn.list}`, isPersonal: turn.isPersonal,
         }))));
 }
+
+// "Maya, Theo & Sam"
+const listWinners = (ids, name) => (ids.length > 3 ? `${ids.length}-way tie` : ids.map(name).join(', ').replace(/, ([^,]*)$/, ' & $1'));
 
 // Most points across the bonus rounds. Ties go to more exact spots; anyone still tied shares it.
 function closestToGroup(history, players, name) {
@@ -153,8 +156,26 @@ function closestToGroup(history, players, name) {
     if (!points) return undefined;
     return {
         label: 'Group Mind', color: PURPLE, ids,
-        winner: ids.length > 3 ? `${ids.length}-way tie` : ids.map(name).join(', ').replace(/, ([^,]*)$/, ' & $1'),
+        winner: listWinners(ids, name),
         reason: `Closest to what the group thinks: ${points} bonus round ${points === 1 ? 'point' : 'points'}`,
+    };
+}
+
+// The best guesser on the winning team, by points per guess, since people guess a different number
+// of times. Ties go to more exact spots; anyone still tied shares it.
+function mostValuable(turns, players, name, team) {
+    const guesses = {};
+    for (const { guessScores } of turns) {
+        for (const [id, score] of Object.entries(guessScores)) {
+            if (players[id].team === team) (guesses[id] ??= []).push(score);
+        }
+    }
+    if (!Object.keys(guesses).length) return undefined;
+    const points = (id) => average(guesses[id].map((s) => s.points));
+    const { ids } = topIds(Object.fromEntries(Object.keys(guesses).map((id) => [id, points(id) + average(guesses[id].map((s) => s.exact)) / 1000])));
+    return {
+        label: 'MVP', color: BLUE, ids, winner: listWinners(ids, name),
+        reason: `Best guesser on the winning team: ${points(ids[0]).toFixed(1).replace('.0', '')} of 10 on average`,
     };
 }
 
@@ -166,11 +187,10 @@ function mostOf(values, name, color, label, describe) {
     return { label, color, ids, winner: ids.map(name).join(' & '), reason: describe(best) };
 }
 
-export function pickAwards(history, players, { tiebreakWinnerId = null, max = MAX_AWARDS } = {}) {
+export function pickAwards(history, players, { tiebreakWinnerId = null, isTeamGame = false, winningTeam = null, max = MAX_AWARDS } = {}) {
     // Leave out anyone who is no longer in the room
     const turns = (history || []).filter((turn) => players[turn.spotlightId]).map((turn) => ({
         ...turn,
-        topic: (turn.topic || '').replace('{name}', () => players[turn.spotlightId].name),
         fact: (turn.fact || '').replace('{name}', () => players[turn.spotlightId].name),
         list: (turn.list || '').replace('{name}', () => players[turn.spotlightId].name),
         guessScores: Object.fromEntries(Object.entries(turn.guessScores).filter(([id]) => players[id])),
@@ -207,11 +227,11 @@ export function pickAwards(history, players, { tiebreakWinnerId = null, max = MA
 
     // Roughly rarest first. Total Whiff is last because it's the only one at someone's expense.
     const rare = [
-        mindMeld(turns, name, ids),
+        !isTeamGame && mindMeld(turns, name, ids), // teammates talk
         stumpedEveryone(turns, name),
         plotTwist(turns, name),
         openBook(turns, name),
-        comebackKid(played, name, ids, tiebreakWinnerId),
+        !isTeamGame && comebackKid(played, name, ids, tiebreakWinnerId),
         oneSided(pairPoints, name, ids),
         totalWhiff(turns, name),
     ].filter(Boolean);
@@ -242,6 +262,8 @@ export function pickAwards(history, players, { tiebreakWinnerId = null, max = MA
     };
     const groupMind = closestToGroup(history, players, name);
     if (groupMind) take([groupMind], 1);
+    const mvp = isTeamGame && mostValuable(turns, players, name, winningTeam);
+    if (mvp) take([mvp], 1);
     take(rare, RARE_SPOTS);
     take(regular, max);
     take(rare, max);

@@ -311,6 +311,7 @@ async function testPlayAgain() {
 
     // Run through full game quickly
     let guessingUpdates = await doRankingPhase(sockets, cards);
+    let tiedAtEnd = false;
     for (let hs = 0; hs < 3; hs++) {
         const { hotSeatSocket } = await doGuessingPhase(sockets, ids, guessingUpdates);
         await doRevealPhase(sockets, hotSeatSocket);
@@ -318,10 +319,20 @@ async function testPlayAgain() {
         const advUpdates = await allPlayersProceed(sockets);
 
         if (hs < 2) guessingUpdates = advUpdates;
-        else assert(isOver(advUpdates[0].room), 'Game ended');
+        else {
+            assert(isOver(advUpdates[0].room), 'Game ended');
+            tiedAtEnd = advUpdates[0].room.phase === 'sudden_death';
+        }
     }
 
     // Play again
+    // The host can skip Sudden Death
+    if (tiedAtEnd) {
+        const endP = sockets.map(s => waitFor(s, 'room_updated'));
+        alice.emit('end_game');
+        await Promise.all(endP);
+    }
+
     console.log('1. Play Again resets to lobby...');
     const againP = sockets.map(s => waitFor(s, 'room_updated'));
     alice.emit('play_again');

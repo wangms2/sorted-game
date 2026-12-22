@@ -28,6 +28,15 @@ body {
     color: var(--color-charcoal);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Pressing or dragging shouldn't highlight text */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+input {
+    -webkit-user-select: text;
+    user-select: text;
 }
 
 /* Keyframes */

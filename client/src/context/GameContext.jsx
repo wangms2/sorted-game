@@ -79,9 +79,13 @@ export function GameProvider({ children }) {
     );
 
     const updateSettings = useCallback(
-        (totalRounds, timerSeconds, mood) => emit(EVENTS.UPDATE_SETTINGS, { totalRounds, timerSeconds, mood }),
+        (settings) => emit(EVENTS.UPDATE_SETTINGS, settings),
         [emit]
     );
+
+    const setTeam = useCallback((playerId, team) => emit(EVENTS.SET_TEAM, { playerId, team }), [emit]);
+
+    const shuffleTeams = useCallback(() => emit(EVENTS.SHUFFLE_TEAMS), [emit]);
 
     const submitRanking = useCallback(
         (ranking) => emit(EVENTS.SUBMIT_RANKING, { ranking }),
@@ -108,6 +112,9 @@ export function GameProvider({ children }) {
     const backFinalist = useCallback((finalistId) => emit(EVENTS.BACK_FINALIST, { finalistId }), [emit]);
 
     const advanceRound = useCallback(() => emit(EVENTS.ADVANCE_ROUND), [emit]);
+
+    // Host only: go on without waiting for everyone to tap Next
+    const continueWithoutWaiting = useCallback(() => emit(EVENTS.ADVANCE_ROUND, { force: true }), [emit]);
 
     const playAgain = useCallback(() => emit(EVENTS.PLAY_AGAIN), [emit]);
 
@@ -154,6 +161,8 @@ export function GameProvider({ children }) {
                 joinRoom,
                 startGame,
                 updateSettings,
+                setTeam,
+                shuffleTeams,
                 submitRanking,
                 syncRanking,
                 submitGuess,
@@ -161,6 +170,7 @@ export function GameProvider({ children }) {
                 revealNext,
                 backFinalist,
                 advanceRound,
+                continueWithoutWaiting,
                 playAgain,
                 kickPlayer,
                 rejoinAs,

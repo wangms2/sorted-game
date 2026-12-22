@@ -6,9 +6,10 @@ import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
 import RankList from '../ui/RankList.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
+import { TEAMS } from '../../utils/teams.js';
 
 export default function GuessingScreen() {
-    const { room, myPlayer, submitGuess, syncGuess, players } = useGameState();
+    const { room, myPlayer, submitGuess, syncGuess, players, guessPreview } = useGameState();
     const hotSeat = room?.hotSeat;
     const [pulsing, setPulsing] = useState(false);
 
@@ -56,20 +57,42 @@ export default function GuessingScreen() {
     const targetPlayerId = hotSeat.targetPlayerId || hotSeat.playerId;
     const assignment = hotSeat.assignment;
 
+    // Their team is short of people this turn, so only the other one is guessing
+    const sitsOut = !!room.teamGame && hotSeat.team !== myPlayer.team;
+    const team = room.teamGame ? TEAMS[myPlayer.team] : null;
+    const guesserCount = players.filter((p) => p.connected && p.team === myPlayer.team && p.id !== hotSeat.playerId).length;
+    const teamOrder = team && guesserCount > 1 && guessPreview?.[`team_${myPlayer.team}`]?.guess;
+
     // After locking in, show waiting state
     if (hasGuessed) {
         const unguessed = players.filter(
-            (p) => !p.hasGuessed && p.connected && (isCoop || p.id !== hotSeat.playerId)
+            (p) => !p.hasGuessed && p.connected && (isCoop || p.id !== hotSeat.playerId) && (!sitsOut || p.team === hotSeat.team)
         );
         return (
             <PageLayout>
                 <Card className="w-full max-w-md text-center animate-fade-in">
-                    <div className="text-4xl mb-3">&#x1F512;</div>
-                    <h2 className="font-display text-2xl font-normal text-charcoal mb-5">Guess Locked In!</h2>
+                    {!sitsOut && <div className="text-4xl mb-3">&#x1F512;</div>}
+                    <h2 className="font-display text-2xl font-normal text-charcoal mb-5">{sitsOut ? `${TEAMS[hotSeat.team].name} is guessing` : 'Guess Locked In!'}</h2>
 
                     <div className="mb-6">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
+
+                    {teamOrder && (
+                        <div className="mb-6 short:mb-4">
+                            <h3 className="font-display text-lg text-white rounded-t-xl py-0.5" style={{ backgroundColor: team.color }}>
+                                {team.name}&apos;s order so far
+                            </h3>
+                            <ol className="bg-surface rounded-b-xl px-3 py-2 text-left text-charcoal font-medium">
+                                {teamOrder.map((id, i) => (
+                                    <li key={`${i}:${id}`} className="flex gap-2 py-0.5 animate-bump">
+                                        <span className="text-brand-dark w-4 flex-shrink-0">{i + 1}</span>
+                                        {cardMap[id]?.guessText || cardMap[id]?.text}
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
+                    )}
 
                     {unguessed.length > 0 && (
                         <div>
@@ -99,9 +122,17 @@ export default function GuessingScreen() {
                     <div className="mb-3 short:mb-1.5">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
+                    {hotSeat.isDuel && <p className="font-display text-2xl text-brand-dark leading-tight">Sudden Death</p>}
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">
                         <NamedPrompt assignment={assignment} playerId={targetPlayerId} />
                     </h2>
+                    {team && (
+                        <p className="text-charcoal/65 text-sm font-medium mt-1">
+                            {guesserCount > 1
+                                ? <>Talk it over with <span style={{ color: team.color }}>{team.name}</span>. Your guesses get averaged.</>
+                                : <>You&apos;re guessing for <span style={{ color: team.color }}>{team.name}</span></>}
+                        </p>
+                    )}
                 </div>
 
                 {/* Scale labels */}

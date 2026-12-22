@@ -1,0 +1,408 @@
+// Checks team games: when they apply, whose turn is next, team guesses and scoring, Sudden
+// Death, and people being removed partway through. Starts its own server.
+//   node test-teams.js
+import { spawn } from 'child_process';
+import { fileURLToPath } from 'url';
+import { io } from 'socket.io-client';
+import { usesTeams, nextSpotlights, startTeamGame } from './teams.js';
+import { groupOrder } from './bonusRound.js';
+import { tally } from './scoring.js';
+
+const PORT = 3187;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let passed = 0;
+let failed = 0;
+function check(name, ok, detail = '') {
+    console.log(`  ${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ` ${JSON.stringify(detail)}`}`);
+    if (ok) passed++; else failed++;
+}
+
+check.quiet = (ok) => { if (!ok) check('unexpected state', false); };
+
+console.log('rules');
+function makeRoom(sizes, turnsPerTeam = 5, teams = true) {
+    const players = {};
+    sizes.forEach((size, team) => {
+        for (let i = 0; i < size; i++) players[`${team}${i}`] = { id: `${team}${i}`, team, connected: true, cards: [] };
+    });
+    return { players, pendingSettings: { teams }, settings: { turnsPerTeam } };
+}
+check('off below 4 players', !usesTeams(makeRoom([2, 1])));
+check('the host chooses with 4 to 10', usesTeams(makeRoom([2, 2])) && !usesTeams(makeRoom([5, 5], 5, false)));
+check('always on with 11 or more', usesTeams(makeRoom([6, 5], 5, false)));
+
+// Plays out the turns: who goes each time
+function schedule(room) {
+    startTeamGame(room);
+    const turns = [];
+    for (let next = nextSpotlights(room); next.length && turns.length < 50; next = nextSpotlights(room)) {
+        turns.push(next);
+        next.forEach((p) => { room.teamGame.turns[p.team]++; p.turnsTaken++; });
+    }
+    return turns;
+}
+for (const [sizes, length, expected] of [[[2, 2], 5, 5], [[2, 2], 1, 2], [[3, 2], 3, 3], [[8, 7], 3, 8], [[8, 7], 10, 10], [[10, 10], 3, 10], [[2, 6], 5, 6]]) {
+    const room = makeRoom(sizes, length);
+    const turns = schedule(room);
+    check(`${sizes.join(' vs ')}, length ${length}: ${expected} turns with one player from each team`, turns.length === expected && turns.every((t) => t.map((p) => p.team).join() === '0,1'), turns.length);
+    const taken = [0, 1].map((t) => Object.values(room.players).filter((p) => p.team === t).map((p) => p.turnsTaken));
+    check('  everyone has a turn, shared fairly', taken.every((list) => Math.min(...list) > 0 && Math.max(...list) - Math.min(...list) <= 1), taken);
+}
+const short = makeRoom([2, 3], 3);
+startTeamGame(short);
+short.players['00'].connected = false;
+check('a team down to one person sits a turn out', nextSpotlights(short).map((p) => p.team).join() === '1');
+short.teamGame.turns = [0, 1];
+check('and the game ends if they are still short after that', nextSpotlights(short).length === 0);
+short.players['00'].connected = true;
+check('or carries on if someone comes back', nextSpotlights(short).length === 2);
+
+const server = spawn('node', ['index.js'], {
+    cwd: fileURLToPath(new URL('.', import.meta.url)),
+    env: { PATH: process.env.PATH, PORT },
+    stdio: ['ignore', 'ignore', 'inherit'],
+});
+let crashed = false;
+server.on('exit', () => { crashed = true; });
+const sockets = [];
+async function connect() {
+    const s = io(`http://localhost:${PORT}`, { forceNew: true });
+    s.on('room_updated', ({ room }) => { s.room = room; });
+    s.on('guess_preview', ({ drafts }) => { s.preview = drafts; });
+    s.on('error', ({ message }) => { s.error = message; });
+    await new Promise((r) => s.on('connect', r));
+    sockets.push(s);
+    return s;
+}
+async function until(what, fn) {
+    for (let i = 0; i < 130; i++) { if (fn()) return; await wait(30); }
+    throw new Error(`Timed out: ${what}`);
+}
+const me = (s) => s.room.players[s.id];
+async function newRoom(count, settings = {}) {
+    const all = [];
+    for (let i = 0; i < count; i++) {
+        const s = await connect();
+        if (i) s.emit('join_room', { roomCode: all[0].room.code, playerName: `P${i}` });
+        else s.emit('create_room', { playerName: 'Host' });
+        await until('join', () => s.room);
+        all.push(s);
+    }
+    all[0].emit('update_settings', { totalRounds: 1, timerSeconds: 0, teams: true, ...settings });
+    await until('settings', () => all.every((s) => Object.keys(s.room.players).length === count && s.room.pendingSettings.timerSeconds === 0));
+    return all;
+}
+const start30 = (all) => all[0].emit('start_game', { totalRounds: 1, timerSeconds: 30 });
+const start = (all) => all[0].emit('start_game', { totalRounds: 1, timerSeconds: 0 });
+const hands = {}; // the order each socket ranked its cards in
+function rankAll(all) {
+    all.filter((s) => !me(s).hasRanked).forEach((s) => {
+        hands[s.id] = me(s).cards.map((c) => c.id).sort(() => Math.random() - 0.5);
+        s.emit('submit_ranking', { ranking: hands[s.id] });
+    });
+}
+// Each player's hotSeat.playerId is their own team's player while guessing, and whoever is revealing after that
+const isSpot = (s) => s.room.hotSeat.playerId === s.id;
+const spotFor = (all, s) => all.find((o) => o.id === s.room.hotSeat.playerId);
+// Everyone does their part, then both players reveal. guessFor(socket, answer) returns that player's guess.
+async function playTurn(all, guessFor) {
+    rankAll(all);
+    const guesses = {};
+    const results = [];
+    all.filter((s) => !isSpot(s) && !me(s).hasGuessed).forEach((s) => { guesses[s.id] = guessFor(s, hands[s.room.hotSeat.playerId]); s.emit('submit_guess', { guess: guesses[s.id] }); });
+    await until('reveal', () => all.every((s) => s.room.phase === 'reveal'));
+    for (let n = 0; n < 2; n++) {
+        const spot = spotFor(all, all[0]);
+        for (let i = 0; i < 5; i++) spot.emit('reveal_next', {});
+        await until('revealed', () => all.every((s) => s.room.hotSeat.revealIndex === 5));
+        results.push({ team: me(spot).team, answer: hands[spot.id] });
+        if (!n) { check.quiet(all[0].room.teamNextUp.step === 'reveal'); await next(all); }
+    }
+    return { guesses, results };
+}
+async function next(all) {
+    const key = (s) => [s.room.phase, s.room.hotSeat?.revealIndex, s.room.teamGame.turns].join();
+    const before = key(all[0]);
+    all.forEach((s) => s.emit('advance_round'));
+    await until('next', () => all.every((s) => key(s) !== before));
+}
+const shuffled = (list) => [...list].sort(() => Math.random() - 0.5);
+
+async function lobby() {
+    console.log('lobby');
+    const all = await newRoom(5);
+    const [host, guest] = all;
+    const teams = () => all.map((s) => host.room.players[s.id].team);
+    check('people are split evenly as they join', teams().filter((t) => t === 0).length === 3, teams());
+    guest.emit('set_team', { playerId: guest.id, team: 0 });
+    guest.emit('shuffle_teams');
+    await wait(100);
+    check('only the host can change teams', teams().join() === '0,1,0,1,0', teams());
+    all.slice(1).forEach((s) => host.emit('set_team', { playerId: s.id, team: 0 }));
+    await until('moved', () => teams().every((t) => t === 0));
+    start(all);
+    await until('refused', () => host.error);
+    check('each team needs 2 players', /at least 2/.test(host.error) && host.room.phase === 'lobby', host.error);
+    host.emit('shuffle_teams');
+    await until('shuffled', () => teams().filter((t) => t === 1).length === 2);
+    check('shuffling evens the teams out', true);
+    host.emit('update_settings', { turnsPerTeam: 11 });
+    host.emit('update_settings', { turnsPerTeam: 7 });
+    await until('length', () => host.room.pendingSettings.turnsPerTeam === 7);
+    check('the number of turns can be set', true);
+}
+
+async function fullGame() {
+    console.log('game');
+    const all = await newRoom(7, { turnsPerTeam: 2 }); // 4 vs 3, so 4 turns each
+    start(all);
+    await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
+    rankAll(all);
+    await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
+
+    const spots = all.filter(isSpot);
+    check('each team guesses its own player at the same time', spots.length === 2 && me(spots[0]).team !== me(spots[1]).team
+        && all.every((s) => me(s).team === me(spotFor(all, s)).team));
+    check('the answers are not sent early', all.filter((s) => !isSpot(s)).every((s) => !('revealedRanking' in s.room.hotSeat) && !Object.keys(s.room.hotSeat.teamSpots).length && s.room.hotSeat.cards.map((c) => c.id).join() !== hands[s.room.hotSeat.playerId].join() && !s.room.players[s.room.hotSeat.playerId].ranking));
+    const [spot] = spots;
+    const [a, b] = all.filter((s) => s !== spot && me(s).team === me(spot).team);
+    const draft = shuffled(hands[spot.id]);
+    const own = `team_${me(a).team}`;
+    a.emit('sync_guess', { guess: draft });
+    await until('preview', () => spot.preview?.[own]);
+    check('the Spotlight player sees their team decide', spot.preview[own].guess.join() === draft.join() && Object.keys(spot.preview).length === 1);
+    a.emit('submit_guess', { guess: draft });
+    await until('own preview', () => a.preview);
+    check('so does anyone who has locked in, but not before', a.preview[own] && !b.preview && !spots[1].preview);
+    a.emit('sync_guess', { guess: hands[spots[1].id] });
+    b.emit('submit_guess', { guess: hands[spots[1].id] });
+    await until('refused', () => b.error);
+    check("the other team's cards are refused", true);
+
+    const totals = [0, 0];
+    const seen = new Set();
+    let turns = 0;
+    let right = true;
+    let reranked = 0;
+    while (all[0].room.phase !== 'game_end') {
+        all.filter(isSpot).forEach((s) => { if (!me(s).hasRanked) reranked++; if (!s.room.hotSeat.isDuel) seen.add(s.id); });
+        const isDuel = all[0].room.hotSeat.isDuel;
+        const { guesses, results } = await playTurn(all, (_, order) => shuffled(order));
+        if (isDuel) { await next(all); continue; } // a random tie: covered below
+        turns++;
+        for (const { team, answer } of results) {
+            const list = all.filter((s) => guesses[s.id] && me(s).team === team).map((s) => guesses[s.id]);
+            if (turns === 1 && team === me(a).team) list.push(draft);
+            const points = all[0].room.hotSeat.teamPoints[team];
+            // Exact ties in the average can go either way, so compare against many deal orders
+            const possible = new Set(Array.from({ length: 200 }, () => tally(answer, groupOrder(shuffled(answer).map((id) => ({ id })), list)).points));
+            if (!possible.has(points)) { right = false; console.log('points', turns, team, points, [...possible], JSON.stringify([answer, list])); }
+            totals[team] += points;
+        }
+        if (right && all[0].room.teamGame.scores.join() !== totals.join()) { right = false; console.log('totals', turns, totals, all[0].room.teamGame.scores); }
+        await next(all);
+    }
+    check('a team scores its average order, +2 and +1', right, totals);
+    check('everyone had a turn, 4 each', turns === 4 && seen.size === 7, [turns, seen.size]);
+    check('only the person going twice ranked again', reranked === 1 || (reranked === 3 && all[0].room.teamGame.winner !== null), reranked);
+    const { gameHistory } = all[0].room;
+    check('only teammates are scored for the awards', gameHistory.length === 8 && gameHistory.every((t) => Object.keys(t.guessScores).every((id) => all[0].room.players[id].team === all[0].room.players[t.spotlightId].team)));
+    check('own points come from own guesses', all.every((s) => me(s).score === gameHistory.reduce((sum, t) => sum + (t.guessScores[s.id]?.points || 0), 0)));
+}
+
+async function suddenDeath() {
+    console.log('sudden death');
+    const all = await newRoom(4, { turnsPerTeam: 1 });
+    start(all);
+    await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
+    rankAll(all);
+    for (let i = 0; i < 2; i++) { // 2 vs 2, so length 1 still gives everyone a turn
+        await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
+        await playTurn(all, (_, answer) => answer);
+        check(`turn ${i + 1}: next is ${i ? 'Sudden Death' : 'another turn'}`, all[0].room.teamNextUp.step === (i ? 'duel' : 'turn'), all[0].room.teamNextUp);
+        await next(all);
+    }
+    await until('duel', () => all.every((s) => s.room.hotSeat?.isDuel && s.room.phase === 'guessing'));
+    const spots = all.filter(isSpot);
+    check('both players get the same new question to rank', spots.every((s) => !me(s).hasRanked) && spots[0].room.hotSeat.assignment.prompt === spots[1].room.hotSeat.assignment.prompt);
+    const before = all[0].room.teamGame.scores.join();
+    const cards = me(spots[0]).cards.map((c) => c.id);
+    const guessers = all.filter((s) => !isSpot(s));
+    const winners = me(guessers[0]).team;
+    guessers.forEach((s) => s.emit('submit_guess', { guess: me(s).team === winners ? cards : [...cards].reverse() }));
+    await wait(150);
+    check('it waits for them to rank', all[0].room.phase === 'guessing');
+    spots.forEach((s) => s.emit('submit_ranking', { ranking: cards }));
+    await until('reveal', () => all.every((s) => s.room.phase === 'reveal'));
+    for (let n = 0; n < 2; n++) {
+        for (let i = 0; i < 5; i++) spotFor(all, all[0]).emit('reveal_next', {});
+        await until('done', () => all.every((s) => s.room.hotSeat.revealIndex === 5));
+        if (!n) await next(all);
+    }
+    check('the closer team wins', all[0].room.hotSeat.winner === winners && all[0].room.hotSeat.decidedBy === 'points');
+    check('scores and awards are left alone', all[0].room.teamGame.scores.join() === before && all[0].room.gameHistory.length === 4);
+    all.forEach((s) => s.emit('advance_round'));
+    await until('end', () => all.every((s) => s.room.phase === 'game_end'));
+    check('everyone sees who won', all.every((s) => s.room.teamGame.winner === winners));
+    all[0].emit('play_again');
+    await until('lobby', () => all.every((s) => s.room.phase === 'lobby'));
+    check('Play Again keeps the teams and starts fresh', !all[0].room.teamGame && all[0].room.usesTeams);
+}
+
+async function dropouts() {
+    console.log('dropping out and back');
+    const all = await newRoom(4, { turnsPerTeam: 1 });
+    start(all);
+    await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
+    rankAll(all);
+    await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
+    for (const old of [all.find(isSpot), all.find((s) => !isSpot(s))]) {
+        const wasSpot = isSpot(old);
+        const { sessionToken, team } = me(old);
+        const oldId = old.id;
+        old.disconnect();
+        const back = await connect();
+        back.emit('reconnect', { sessionToken, roomCode: all.find((s) => s !== old).room.code });
+        await until('back', () => back.room);
+        hands[back.id] = hands[oldId];
+        all[all.indexOf(old)] = back;
+        await until('seen', () => all.every((s) => s.room.players[back.id]?.connected));
+        check(`${wasSpot ? 'the Spotlight player' : 'a guesser'} gets their place back`, isSpot(back) === wasSpot && me(back).team === team && back.room.hotSeat.cards.length === 5);
+    }
+    await playTurn(all, (_, answer) => answer);
+    check('and the turn plays out', all[0].room.teamGame.scores.join() === '10,10', all[0].room.teamGame.scores);
+}
+
+// Someone drops out just when the game is waiting on them
+async function stalls() {
+    console.log('drops during a reveal');
+    async function atReveal(settings, revealed) {
+        const all = await newRoom(6, { turnsPerTeam: 1, mood: 'new_friends', ...settings });
+        start(all);
+        await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
+        rankAll(all);
+        await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
+        all.filter((s) => !isSpot(s)).forEach((s) => s.emit('submit_guess', { guess: hands[s.room.hotSeat.playerId] }));
+        await until('reveal', () => all.every((s) => s.room.phase === 'reveal'));
+        const spot = spotFor(all, all[0]);
+        for (let i = 0; i < revealed; i++) spot.emit('reveal_next', { positionIndex: i });
+        await until('revealed', () => all.every((s) => s.room.hotSeat.revealIndex === revealed));
+        return { all, spot };
+    }
+    for (const teams of [true, false]) {
+        for (const how of ['drops out', 'is removed']) {
+            const { all, spot } = await atReveal({ teams }, 5);
+            const last = all.find((s) => s !== spot && s !== all[0]);
+            const rest = all.filter((s) => s !== last);
+            rest.forEach((s) => s.emit('advance_round'));
+            await until('ready', () => rest.every((s) => s.room.hotSeat.readyPlayers.length === 5));
+            if (how === 'drops out') last.disconnect(); else all[0].emit('kick_player', { targetId: last.id });
+            const moved = await until('moves on', () => rest.every((s) => s.room.hotSeat.playerId !== spot.id)).then(() => true, () => false);
+            check(`${teams ? 'teams' : 'solo'}: the game moves on if the last person to tap Next ${how}`, moved);
+        }
+    }
+
+    const { all, spot } = await atReveal({ teams: true }, 5);
+    const rest = all.filter((s) => s !== spot);
+    const spotId = spot.id;
+    spot.disconnect();
+    await until('gone', () => rest.every((s) => !s.room.players[spotId].connected));
+    rest.forEach((s) => s.emit('advance_round'));
+    await until('second reveal', () => rest.every((s) => s.room.hotSeat.playerId !== spotId));
+    await wait(10500);
+    check("dropping out after your reveal doesn't reveal the next player's cards", rest[0].room.hotSeat.revealIndex === 0, rest[0].room.hotSeat.revealIndex);
+
+    const { all: slow, spot: first } = await atReveal({ teams: true }, 5);
+    slow[1].emit('advance_round', { force: true });
+    await wait(150);
+    check('only the host can move everyone on', slow[0].room.hotSeat.playerId === first.id);
+    slow[0].emit('advance_round', { force: true });
+    const forced = await until('forced', () => slow.every((s) => s.room.hotSeat.playerId !== first.id)).then(() => true, () => false);
+    check('the host can', forced);
+    slow[0].emit('advance_round');
+    slow[0].emit('advance_round', { force: true });
+    await wait(150);
+    check("a second tap doesn't skip the next reveal", slow[0].room.phase === 'reveal' && slow[0].room.hotSeat.revealIndex === 0);
+}
+
+async function timeouts() {
+    console.log('running out of time');
+    const all = await newRoom(4, { turnsPerTeam: 3 });
+    start30(all);
+    await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
+    rankAll(all);
+    for (let i = 0; i < 2; i++) {
+        await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
+        await playTurn(all, (_, answer) => answer);
+        await next(all);
+    }
+    // Third turn: both players have new cards. Nobody locks in, but the orders on screen count.
+    const spots = all.filter(isSpot);
+    const orders = Object.fromEntries(spots.map((s) => [me(s).team, shuffled(me(s).cards.map((c) => c.id))]));
+    check('on a second turn, both players have new cards', spots.length === 2 && spots.every((s) => !me(s).hasRanked));
+    spots.forEach((s) => s.emit('sync_ranking', { ranking: orders[me(s).team] }));
+    all.filter((s) => !isSpot(s)).forEach((s) => s.emit('sync_guess', { guess: orders[me(s).team] }));
+    for (let i = 0; i < 9 && all[0].room.phase === 'guessing'; i++) await until('time', () => all[0].room.phase === 'reveal').catch(() => {});
+    for (let n = 0; n < 2; n++) {
+        for (let i = 0; i < 5; i++) spotFor(all, all[0]).emit('reveal_next', {});
+        await until('revealed', () => all.every((s) => s.room.hotSeat.revealIndex === 5));
+        if (!n) await next(all);
+    }
+    check('when time runs out, everyone\'s order on screen counts', all[0].room.hotSeat.teamPoints.join() === '10,10', all[0].room.hotSeat.teamPoints);
+}
+
+async function kicks() {
+    console.log('removing people');
+    for (const [teams, phase] of [[true, 'guessing'], [true, 'reveal'], [false, 'guessing'], [false, 'reveal']]) {
+        const label = `${teams ? 'teams' : 'solo'}: removing the Spotlight player during the ${phase}`;
+        let all;
+        let spot;
+        for (;;) { // the host can't remove themselves, so start over until someone else is up
+            all = await newRoom(6, { teams, turnsPerTeam: 3, mood: 'new_friends' });
+            start(all);
+            await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
+            rankAll(all);
+            await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
+            if (!all.some((s) => isSpot(s) && s === all[0])) break;
+        }
+        spot = spotFor(all, all[0]);
+        const guessAll = () => all.filter((s) => !isSpot(s)).forEach((s) => s.emit('submit_guess', { guess: hands[s.room.hotSeat.playerId] }));
+        if (phase === 'reveal') {
+            guessAll();
+            await until('reveal', () => all.every((s) => s.room.phase === 'reveal'));
+            spot = spotFor(all, all[0]);
+        }
+        const rest = all.filter((s) => s !== spot);
+        const { playerOrder } = all[0].room;
+        all[0].emit('kick_player', { targetId: spot.id });
+        await until('moves on', () => rest.every((s) => s.room.hotSeat && s.room.hotSeat.playerId !== spot.id && (teams || s.room.phase === 'guessing')));
+        if (!teams) {
+            check(`${label} moves on to the next person`, rest[0].room.hotSeat.playerId === playerOrder[1]);
+        } else if (phase === 'guessing') {
+            const team = me(all[0]).team;
+            check(`${label} puts a teammate in`, rest.some((s) => isSpot(s) && me(s).team === team) && rest.filter((s) => me(s).team === team && !isSpot(s)).every((s) => !me(s).hasGuessed));
+            await playTurn(rest, (_, answer) => answer);
+            check('  and the turn plays out', rest[0].room.teamGame.scores.join() === '10,10', rest[0].room.teamGame.scores);
+        } else {
+            check(`${label} moves on to the other team`, rest[0].room.phase === 'reveal' && me(spotFor(rest, rest[0])).team === rest[0].room.hotSeat.team);
+        }
+    }
+    const big = await newRoom(20, { teams: false });
+    check('20 people fit, in teams', big[0].room.usesTeams);
+    const late = await connect();
+    late.emit('join_room', { roomCode: big[0].room.code, playerName: 'Late' });
+    await until('full', () => late.error);
+    check('and no more', /full/.test(late.error));
+}
+
+const only = process.argv[2];
+await wait(1000);
+await Promise.all([lobby, fullGame, suddenDeath, dropouts, stalls, timeouts, kicks].filter((t) => !only || t.name === only).map((test) => test().catch((err) => {
+    failed++;
+    console.error(test.name, err);
+})));
+check('the server is still running', !crashed);
+sockets.forEach((s) => s.close());
+server.kill();
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

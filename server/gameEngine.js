@@ -2,6 +2,10 @@ import { dealRound, shuffle } from './deckManager.js';
 import { hasBonusRound, dealBonusRound, startBonusReveal } from './bonusRound.js';
 import { needsSuddenDeath, startSuddenDeath, settleSuddenDeath, clearDuel } from './suddenDeath.js';
 import { scoreGuesserPosition, tally } from './scoring.js';
+import {
+    usesTeams, checkTeams, startTeamGame, nextSpotlights, needsTeamDuel, duelSpotlights, setSpotlights, replaceSpotlights,
+    guessTarget, setTeamGuesses, scoreTeamPosition, isLastReveal, showNextReveal, settleTeamDuel, turnsLeft,
+} from './teams.js';
 
 export { scoreGuesserPosition };
 
@@ -35,6 +39,10 @@ export function startGame(room, totalRounds, io, emitRoomUpdate) {
         return { error: 'Rounds must be between 1 and 10' };
     }
 
+    const teams = usesTeams(room);
+    const teamError = teams && checkTeams(room);
+    if (teamError) return { error: teamError };
+
     room.mode = connectedPlayers.length === 2 ? 'coop' : 'competitive';
     room.totalRounds = totalRounds;
     room.currentRoundNumber = 1;
@@ -54,6 +62,9 @@ export function startGame(room, totalRounds, io, emitRoomUpdate) {
         player.wonTiebreak = false;
     }
 
+    room.teamGame = null;
+    if (teams) startTeamGame(room);
+
     dealRound(room);
     room.phase = 'ranking';
 
@@ -66,8 +77,13 @@ export function startGame(room, totalRounds, io, emitRoomUpdate) {
     return {};
 }
 
+// In a team game, a Spotlight player with new cards ranks them while their team guesses
+export function isRankingTime(room, socketId) {
+    return room.phase === 'ranking' || (room.phase === 'guessing' && !!room.teamGame && !!room.players[socketId]?.inSpotlight);
+}
+
 export function submitRanking(room, socketId, ranking) {
-    if (room.phase !== 'ranking') return { error: 'Not in ranking phase' };
+    if (!isRankingTime(room, socketId)) return { error: 'Not in ranking phase' };
     if (!Array.isArray(ranking)) return { error: 'Invalid ranking format' };
 
     const player = room.players[socketId];
@@ -87,6 +103,7 @@ export function submitRanking(room, socketId, ranking) {
     player.ranking = ranking;
     player.hasRanked = true;
     player._rankedAt = Date.now();
+    if (room.phase === 'guessing') player.hasGuessed = true; // their part of this turn
 
     return {};
 }
@@ -131,10 +148,19 @@ function canTakeSpotlight(player) {
     return !!player && player.connected && !player.guesserOnly && player.cards.length > 0;
 }
 
+// Dropped out before ranking and came back since: use the order they had
+function fillRanking(player) {
+    player.ranking ??= player.draftRanking || player.cards.map((c) => c.id);
+}
+
 export function startGuessingPhase(room, io, emitRoomUpdate) {
     // Coop 2-player: both guess each other simultaneously
     if (room.mode === 'coop') {
         startCoopGuessingPhase(room, io, emitRoomUpdate);
+        return;
+    }
+    if (room.teamGame) {
+        startTeamTurn(room, io, emitRoomUpdate);
         return;
     }
 
@@ -147,8 +173,7 @@ export function startGuessingPhase(room, io, emitRoomUpdate) {
         return;
     }
 
-    // Dropped out before ranking and came back since: use the order they had
-    hotSeatPlayer.ranking ??= hotSeatPlayer.draftRanking || hotSeatPlayer.cards.map((c) => c.id);
+    fillRanking(hotSeatPlayer);
 
     room.phase = 'guessing';
     room.hotSeat = {
@@ -186,12 +211,32 @@ export function startGuessingPhase(room, io, emitRoomUpdate) {
     // Hot seat player doesn't guess
     hotSeatPlayer.hasGuessed = true;
 
+    startGuessingTimer(room, io, emitRoomUpdate);
+    emitRoomUpdate(io, room);
+}
+
+function startGuessingTimer(room, io, emitRoomUpdate) {
     if (room.settings.guessingTimerSeconds > 0) {
         setRoomTimer(room, room.settings.guessingTimerSeconds, () => {
             handleGuessingTimeout(room, io, emitRoomUpdate);
         });
     }
+}
 
+// The next turn of a team game, Sudden Death, or the end
+function startTeamTurn(room, io, emitRoomUpdate) {
+    const wasDuel = !!room.hotSeat?.isDuel;
+    if (wasDuel && room.teamGame.winner === null) settleTeamDuel(room); // a finalist was removed
+    const spotlights = wasDuel ? [] : nextSpotlights(room);
+    if (spotlights.length || (!wasDuel && needsTeamDuel(room))) {
+        const isDuel = !spotlights.length;
+        setSpotlights(room, isDuel ? duelSpotlights(room) : spotlights, { isDuel });
+        room.phase = 'guessing';
+        startGuessingTimer(room, io, emitRoomUpdate);
+    } else {
+        room.phase = 'game_end';
+        room.hotSeat = null;
+    }
     emitRoomUpdate(io, room);
 }
 
@@ -238,12 +283,7 @@ function startCoopGuessingPhase(room, io, emitRoomUpdate) {
         player.hasGuessed = false;
     }
 
-    if (room.settings.guessingTimerSeconds > 0) {
-        setRoomTimer(room, room.settings.guessingTimerSeconds, () => {
-            handleGuessingTimeout(room, io, emitRoomUpdate);
-        });
-    }
-
+    startGuessingTimer(room, io, emitRoomUpdate);
     emitRoomUpdate(io, room);
 }
 
@@ -255,7 +295,7 @@ export function submitGuess(room, socketId, guess) {
     if (!player) return { error: 'Player not found' };
 
     // Check hot seat role before hasGuessed (hot seat has hasGuessed=true preemptively)
-    if (room.mode !== 'coop' && room.hotSeat && room.hotSeat.playerId === socketId) {
+    if (room.mode !== 'coop' && room.hotSeat && (room.teamGame ? player.inSpotlight : room.hotSeat.playerId === socketId)) {
         return { error: 'Hot seat player cannot guess' };
     }
 
@@ -277,8 +317,8 @@ export function submitGuess(room, socketId, guess) {
         }
     } else {
         // Validate guess contains exactly the hot seat player's card IDs
-        const hotSeatPlayer = room.players[room.hotSeat.playerId];
-        const hotSeatCardIds = hotSeatPlayer.cards.map((c) => c.id).sort();
+        const hotSeatPlayer = guessTarget(room, player);
+        const hotSeatCardIds = (hotSeatPlayer?.cards || []).map((c) => c.id).sort();
         const guessIds = [...guess].sort();
         if (
             guess.length !== hotSeatCardIds.length ||
@@ -289,6 +329,7 @@ export function submitGuess(room, socketId, guess) {
     }
 
     player.currentGuess = guess;
+    player.guessedAt = Date.now();
     player.hasGuessed = true;
 
     return {};
@@ -311,6 +352,7 @@ export function checkAllGuessed(room, io, emitRoomUpdate) {
             room.hotSeat.revealedPositions = [];
             room.hotSeat.readyPlayers = [];
         } else {
+            readyToReveal(room);
             // If hot seat disconnected during guessing, auto-reveal after 10s
             const hotSeatPlayer = room.players[room.hotSeat.playerId];
             if (hotSeatPlayer && !hotSeatPlayer.connected) {
@@ -352,15 +394,17 @@ function handleGuessingTimeout(room, io, emitRoomUpdate) {
     // Auto-submit for players who haven't guessed
     const hotSeatPlayer = room.players[room.hotSeat.playerId];
     for (const player of Object.values(room.players)) {
-        if (!player.hasGuessed && player.connected && player.id !== room.hotSeat.playerId) {
+        if (!player.hasGuessed && player.connected && player.id !== room.hotSeat.playerId && !(room.teamGame && player.inSpotlight)) {
             // Use draft guess (synced from client) if available, otherwise fall back to player's stable shuffle
-            const fallback = room.hotSeat.playerShuffles?.[player.id] || hotSeatPlayer.cards;
+            const fallback = room.hotSeat.playerShuffles?.[player.id] || guessTarget(room, player).cards;
             player.currentGuess = player.draftGuess || fallback.map((c) => c.id);
+            player.guessedAt = null;
             player.hasGuessed = true;
         }
     }
     room.timerEndAt = null;
     room.phase = 'reveal';
+    readyToReveal(room);
 
     // If hot seat disconnected during guessing, auto-reveal after 10s
     if (hotSeatPlayer && !hotSeatPlayer.connected) {
@@ -368,6 +412,21 @@ function handleGuessingTimeout(room, io, emitRoomUpdate) {
     }
 
     emitRoomUpdate(io, room);
+}
+
+// Everyone has guessed
+function readyToReveal(room) {
+    if (!room.teamGame) return;
+    Object.values(room.players).filter((p) => p.inSpotlight).forEach(fillRanking);
+    setTeamGuesses(room);
+}
+
+// { playerId: guess } for the player being revealed
+function guessesToScore(room) {
+    const revealed = room.players[room.hotSeat.playerId];
+    return Object.fromEntries(Object.entries(room.players)
+        .filter(([, p]) => p !== revealed && p.currentGuess && (!room.teamGame || p.team === revealed.team))
+        .map(([id, p]) => [id, p.currentGuess]));
 }
 
 export function scoreHotSeatPosition(actualRanking, allGuesses, positionIndex) {
@@ -423,17 +482,17 @@ function revealPosition(room, positionIndex) {
         }
     } else {
         // Competitive mode
-        const allGuesses = {};
-        for (const [id, player] of Object.entries(room.players)) {
-            if (id !== room.hotSeat.playerId && player.currentGuess) {
-                allGuesses[id] = player.currentGuess;
-            }
+        const allGuesses = guessesToScore(room);
+
+        if (room.teamGame) {
+            const { guess } = room.hotSeat.teams[revealPlayer.team];
+            if (guess) scoreTeamPosition(room, scoreGuesserPosition(actualRanking, guess, positionIndex));
         }
 
-        // Score guessers for this position
+        // Score guessers for this position. In a team game these only decide the MVP.
         for (const [id, guess] of Object.entries(allGuesses)) {
             const points = scoreGuesserPosition(actualRanking, guess, positionIndex);
-            if (points > 0) {
+            if (points > 0 && !room.hotSeat.isDuel) {
                 room.players[id].score += points;
                 room.hotSeat.roundScores[id] = (room.hotSeat.roundScores[id] || 0) + points;
             }
@@ -441,7 +500,7 @@ function revealPosition(room, positionIndex) {
 
         // Score hot seat player for this position
         const hotSeatPoints = scoreHotSeatPosition(actualRanking, allGuesses, positionIndex);
-        if (hotSeatPoints > 0) {
+        if (hotSeatPoints > 0 && !room.teamGame) {
             revealPlayer.score += hotSeatPoints;
             room.hotSeat.roundScores[room.hotSeat.playerId] =
                 (room.hotSeat.roundScores[room.hotSeat.playerId] || 0) + hotSeatPoints;
@@ -464,12 +523,7 @@ function revealPosition(room, positionIndex) {
                 if (total === 10) room.hotSeat.perfectGuessers.push(guesserId);
             }
         } else {
-            const allGuesses = {};
-            for (const [id, player] of Object.entries(room.players)) {
-                if (id !== room.hotSeat.playerId && player.currentGuess) {
-                    allGuesses[id] = player.currentGuess;
-                }
-            }
+            const allGuesses = guessesToScore(room);
             const perfectIds = [];
             for (const [id, guess] of Object.entries(allGuesses)) {
                 let total = 0;
@@ -479,6 +533,11 @@ function revealPosition(room, positionIndex) {
                 if (total === 10) perfectIds.push(id);
             }
             room.hotSeat.perfectGuessers = perfectIds;
+        }
+
+        if (room.hotSeat.isDuel) {
+            if (isLastReveal(room)) settleTeamDuel(room);
+            return; // Sudden Death doesn't count toward awards
         }
 
         // Record spotlight summary for end-game awards
@@ -498,22 +557,15 @@ function revealPosition(room, positionIndex) {
                 historyGuesses[gId] = [...g.currentGuess];
             }
         } else {
-            for (const [id, player] of Object.entries(room.players)) {
-                if (id !== room.hotSeat.playerId && player.currentGuess) {
-                    let ex = 0, ob = 0, mi = 0;
-                    for (let i = 0; i < actualRanking.length; i++) {
-                        const pts = scoreGuesserPosition(actualRanking, player.currentGuess, i);
-                        if (pts === 2) ex++; else if (pts === 1) ob++; else mi++;
-                    }
-                    historyGuessScores[id] = { points: ex * 2 + ob, exact: ex, offByOne: ob, missed: mi };
-                    historyGuesses[id] = [...player.currentGuess];
-                }
+            for (const [id, guess] of Object.entries(guessesToScore(room))) {
+                historyGuessScores[id] = tally(actualRanking, guess);
+                historyGuesses[id] = [...guess];
             }
         }
         const spotlightPlayer = room.players[revealPlayerId];
         room.gameHistory.push({
             spotlightId: revealPlayerId,
-            topic: spotlightPlayer?.assignment?.topic || '',
+            isPersonal: !!spotlightPlayer?.assignment?.isPersonal, // kept off the share image
             fact: spotlightPlayer?.assignment?.fact || '',
             list: spotlightPlayer?.assignment?.list || '',
             guessScores: historyGuessScores,
@@ -549,7 +601,7 @@ export function revealNext(room, socketId, io, emitRoomUpdate, positionIndex) {
 
     // Validate positionIndex — fall back to next unrevealed position in order
     let pos;
-    if (room.hotSeat.isBonus) {
+    if (room.hotSeat.isBonus || room.teamGame) {
         pos = 4 - room.hotSeat.revealIndex; // always 5th place up to 1st
     } else if (typeof positionIndex === 'number') {
         pos = positionIndex;
@@ -574,7 +626,7 @@ export function revealNext(room, socketId, io, emitRoomUpdate, positionIndex) {
 
 export function autoRevealRemaining(room, io, emitRoomUpdate) {
     if (room.phase !== 'reveal') return;
-    if (!room.hotSeat) return;
+    if (!room.hotSeat || room.hotSeat.revealIndex >= 5) return;
 
     // Reveal all remaining positions
     while (room.hotSeat.revealIndex < 5) {
@@ -595,7 +647,8 @@ export function scheduleAutoReveal(room, io, emitRoomUpdate) {
     });
 }
 
-export function playerReady(room, socketId, io, emitRoomUpdate) {
+// force: the host moves everyone on (team games, where one of 20 people can hold things up)
+export function playerReady(room, socketId, io, emitRoomUpdate, force = false) {
     if (room.phase !== 'reveal' || !room.hotSeat || room.hotSeat.revealIndex < 5) {
         return { error: 'Cannot proceed yet' };
     }
@@ -603,11 +656,22 @@ export function playerReady(room, socketId, io, emitRoomUpdate) {
         room.hotSeat.readyPlayers.push(socketId);
     }
 
+    if (continueIfReady(room, io, emitRoomUpdate, force)) return {};
+
+    emitRoomUpdate(io, room);
+    return {};
+}
+
+// Moves on from a finished reveal once everyone has tapped Next. Also checked when someone
+// drops out or is removed, in case they were the last one. Returns true if it moved on.
+export function continueIfReady(room, io, emitRoomUpdate, force = false) {
+    if (room.phase !== 'reveal' || !room.hotSeat || room.hotSeat.revealIndex < 5) return false;
+
     // Check if all connected players are ready (exclude pending mid-game joiners)
     const connectedIds = Object.entries(room.players)
         .filter(([, p]) => p.connected && !p.pendingMidGameChoice)
         .map(([id]) => id);
-    const allReady = connectedIds.every(id => room.hotSeat.readyPlayers.includes(id));
+    const allReady = force || (connectedIds.length > 0 && connectedIds.every(id => room.hotSeat.readyPlayers.includes(id)));
 
     if (allReady) {
         // Coop: transition from reveal_first → reveal_second
@@ -621,14 +685,25 @@ export function playerReady(room, socketId, io, emitRoomUpdate) {
             // Swap guesses: now the second player's ranking is revealed,
             // and the first player is the guesser
             emitRoomUpdate(io, room);
-            return {};
+            return true;
         }
 
-        return advanceFromScores(room, io, emitRoomUpdate);
-    }
+        if (room.teamGame && showNextReveal(room)) {
+            startNextReveal(room, io, emitRoomUpdate);
+            return true;
+        }
 
+        advanceFromScores(room, io, emitRoomUpdate);
+        return true;
+    }
+    return false;
+}
+
+function startNextReveal(room, io, emitRoomUpdate) {
+    clearRoomTimer(room.code);
+    room.timerEndAt = null;
+    if (!room.players[room.hotSeat.playerId].connected) scheduleAutoReveal(room, io, emitRoomUpdate);
     emitRoomUpdate(io, room);
-    return {};
 }
 
 export function cancelAutoReveal(room) {
@@ -658,6 +733,50 @@ export function isSuddenDeathNext(room) {
         && needsSuddenDeath(room);
 }
 
+// What the button after a team reveal leads to, and how many turns are left
+export function teamNextUp(room) {
+    if (!room.teamGame || room.phase !== 'reveal' || room.hotSeat.revealIndex < 5) return null;
+    const left = Math.max(...turnsLeft(room));
+    if (!isLastReveal(room)) return { step: 'reveal', turnsLeft: left };
+    if (room.hotSeat.isDuel) return { step: 'end', turnsLeft: 0 };
+    if (nextSpotlights(room).length) return { step: 'turn', turnsLeft: left };
+    return { step: needsTeamDuel(room) ? 'duel' : 'end', turnsLeft: 0 };
+}
+
+// Someone was removed from the room for good, so don't wait for them
+export function carryOnWithout(room, io, emitRoomUpdate) {
+    if (room.teamGame && room.hotSeat && room.phase === 'guessing') {
+        replaceSpotlights(room);
+        if (!room.hotSeat.order.length) {
+            clearRoomTimer(room.code);
+            startTeamTurn(room, io, emitRoomUpdate);
+            return;
+        }
+    }
+    if (room.teamGame && room.phase === 'reveal' && !room.players[room.hotSeat.playerId]) {
+        clearRoomTimer(room.code);
+        room.timerEndAt = null;
+        if (showNextReveal(room)) {
+            startNextReveal(room, io, emitRoomUpdate);
+            return;
+        }
+    }
+
+    const wasSpotlight = ['guessing', 'reveal'].includes(room.phase) && room.hotSeat
+        && !room.hotSeat.isBonus && !room.players[room.hotSeat.playerId];
+    if (wasSpotlight && room.mode !== 'coop') {
+        clearRoomTimer(room.code);
+        room.timerEndAt = null;
+        advanceHotSeat(room, io, emitRoomUpdate);
+    } else if (room.phase === 'ranking') {
+        checkAllRanked(room, io, emitRoomUpdate);
+    } else if (room.phase === 'guessing' && room.mode !== 'coop') {
+        checkAllGuessed(room, io, emitRoomUpdate);
+    } else if (room.mode !== 'coop') {
+        continueIfReady(room, io, emitRoomUpdate);
+    }
+}
+
 // Returns true if it handled the transition (emitted update), false otherwise
 function advanceHotSeat(room, io, emitRoomUpdate) {
     // In coop mode, both players already guessed each other — skip hot seat rotation
@@ -682,6 +801,11 @@ function advanceHotSeat(room, io, emitRoomUpdate) {
         room.phase = 'game_end';
         room.hotSeat = null;
         emitRoomUpdate(io, room);
+        return true;
+    }
+
+    if (room.teamGame) {
+        startTeamTurn(room, io, emitRoomUpdate);
         return true;
     }
 
@@ -761,6 +885,7 @@ export function playAgain(room, io, emitRoomUpdate) {
     room.hotSeatIndex = 0;
     room.hotSeat = null;
     room.bonus = null;
+    room.teamGame = null;
     clearDuel(room);
     room.timerEndAt = null;
     room.coopStats = { exact: 0, offByOne: 0, missed: 0 };

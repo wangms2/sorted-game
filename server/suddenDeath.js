@@ -28,7 +28,7 @@ function tiedPlayers(room) {
 }
 
 export function needsSuddenDeath(room) {
-    return room.mode === 'competitive'
+    return room.mode === 'competitive' && !room.teamGame
         && Object.values(room.players).filter(isPlaying).length >= MIN_PLAYERS
         && tiedPlayers(room).length > 0;
 }

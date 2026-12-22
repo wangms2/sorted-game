@@ -25,7 +25,7 @@ function turn(spotlightId, guesses) {
         lists[id] = guess;
     }
     return {
-        spotlightId, topic: 'which food {name} loves most', fact: 'is the food {name} loves most', list: "{name}'s favorite foods", guessScores, guesses: lists,
+        spotlightId, fact: 'is the food {name} loves most', list: "{name}'s favorite foods", guessScores, guesses: lists,
         ranking: CARDS.map((id) => ({ id, text: `Card ${id}` })),
     };
 }
@@ -42,7 +42,7 @@ const trio = people('Ann', 'Bo', 'Cy');
 check('no history gives no awards', pickAwards([], trio).length === 0 && pickAwards(undefined, trio).length === 0);
 
 let awards = all([turn('Ann', { Bo: 'abcde', Cy: 'abced' })], trio);
-check('Open Book when everyone reads the spotlight', find(awards, 'Open Book') === 'Ann: Everyone knew which food Ann loves most', awards);
+check('Open Book when everyone reads the spotlight', find(awards, 'Open Book') === 'Ann: Everyone nailed Ann\'s favorite foods', awards);
 check('Mind Reader is the most exact guesses', find(awards, 'Mind Reader') === 'Bo: 5 exact guesses', awards);
 check('So Close counts off-by-one guesses', find(awards, 'So Close') === 'Cy: Off by one 2 times', awards);
 check('one spotlight cannot be both most predictable and mysterious',
@@ -95,6 +95,15 @@ check('Comeback Kid climbs from halfway to the end', /^Di: Climbed from 4th to 1
 // Someone left: their turns and guesses must not appear
 awards = all([turn('Gone', { Ann: 'abcde', Bo: 'abcde' }), turn('Ann', { Bo: 'abced', Gone: 'abcde' })], trio);
 check('players who left get no awards', awards.length > 0 && awards.every((a) => !/Gone|undefined|Unknown/.test(a.winner + a.reason)), awards);
+
+// Team games: the MVP is on the winning team, and teammates agreeing isn't a Mind Meld
+const teams = { Ann: { name: 'Ann', team: 0 }, Bo: { name: 'Bo', team: 0 }, Cy: { name: 'Cy', team: 0 }, Di: { name: 'Di', team: 1 }, Ed: { name: 'Ed', team: 1 } };
+const teamAwards = (history, winningTeam) => pickAwards(history, teams, { isTeamGame: true, winningTeam });
+const teamTurns = [turn('Ann', { Bo: 'abcde', Cy: 'abced' }), turn('Bo', { Ann: 'abced', Cy: 'abced' }), turn('Di', { Ed: 'abcde' }), turn('Ed', { Di: 'abcde' })];
+awards = teamAwards(teamTurns, 0);
+check('MVP: best average on the winning team', awards[0].label === 'MVP' && awards[0].winner === 'Bo' && /10 of 10/.test(awards[0].reason), awards[0]);
+check('MVP: ties share it', teamAwards(teamTurns, 1)[0].winner === 'Ed & Di', teamAwards(teamTurns, 1)[0]);
+check('no MVP without a winner, and no Mind Meld or Comeback Kid in teams', !teamAwards(teamTurns, null).some((a) => ['MVP', 'Mind Meld', 'Comeback Kid'].includes(a.label)));
 
 // Many random games: always at most six (3 players can tie on so much that only 2 are left), no repeats, and awards are shared around
 const shuffled = () => CARDS.slice().sort(() => Math.random() - 0.5).join('');
