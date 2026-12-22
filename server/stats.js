@@ -1,8 +1,8 @@
 import { randomUUID } from 'crypto';
 import { winningTeam } from './teams.js';
 
-// Daily player counts, and a record of each game. Room state is in-memory and Render's disk is wiped on every
-// restart, so counts live in Cloudflare D1, reached over its REST API. Read by the
+// Daily player counts, and a record of each game. Room state is in-memory and Render's
+// disk is wiped on every restart, so they live in Cloudflare D1, reached over its REST API. Read by the
 // shared admin page in the peanut-landing repo. Without credentials, nothing is
 // recorded. Days are calendar days in STATS_TIMEZONE.
 
@@ -123,11 +123,15 @@ async function saveGame(room, isOver) {
 
 // Called with every room update: saves the game once, when it ends
 export function recordIfOver(room) {
-    if (room.phase !== 'game_end' || !room.statsGame || room.statsGame.isOver) return;
+    if (!isEnabled || room.phase !== 'game_end' || !room.statsGame || room.statsGame.isOver) return;
     room.statsGame.isOver = true;
-    // The room can change before the start is saved, so work this out from a copy
-    const ended = structuredClone({ ...room, statsGame: { ...room.statsGame, saving: null }, _previewTimer: null });
-    room.statsGame.saving.then(() => saveGame(ended, true)).catch(logFailure);
+    try {
+        // The room can change before the start is saved, so work this out from a copy
+        const ended = structuredClone({ ...room, statsGame: { ...room.statsGame, saving: null }, _previewTimer: null });
+        room.statsGame.saving.then(() => saveGame(ended, true)).catch(logFailure);
+    } catch (err) {
+        logFailure(err);
+    }
 }
 
 // Also forget names when the server starts, and daily, in case nobody plays for a while

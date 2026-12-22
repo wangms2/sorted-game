@@ -68,3 +68,6 @@ Removing the Spotlight player crashed the server for every room, because the rev
 
 ## Tests with random games
 - Any test that plays a random game to the end can finish in a tie, which goes to Sudden Death. Accept both endings, and end Sudden Death before Play Again.
+
+## Shell commands
+- Never run `cat` without a file: it waits for input forever, and everything after it silently never runs. Check that a test file really changed before blaming the test.
