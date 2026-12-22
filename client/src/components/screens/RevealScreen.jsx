@@ -38,6 +38,7 @@ export default function RevealScreen() {
 
     // In coop, the spotlight (revealer) is the target player
     const targetPlayerId = hotSeat.targetPlayerId || hotSeat.playerId;
+    const nameWidth = players.length <= 4 ? 'max-w-28' : players.length <= 7 ? 'max-w-20' : 'max-w-16'; // full names when there's room
     const targetPlayer = room.players[targetPlayerId];
     const targetName = (isBonus ? room.players[room.hostId] : targetPlayer)?.name || 'Unknown';
     const assignment = hotSeat.assignment;
@@ -248,7 +249,7 @@ export default function RevealScreen() {
                     {scoreEntries.map((entry) => (
                         <div key={entry.id} className="flex items-center gap-1 rounded-lg px-1.5">
                             <span
-                                className="text-xs font-medium truncate max-w-[4rem] text-white px-1.5 py-0.5 rounded"
+                                className={`text-xs font-medium truncate ${nameWidth} text-white px-1.5 py-0.5 rounded`}
                                 style={{ backgroundColor: playerColors[entry.id] || '#888' }}
                             >
                                 {entry.name}
@@ -408,7 +409,7 @@ export default function RevealScreen() {
                                     {[...scoreEntries].sort((a, b) => b.totalScore - a.totalScore).map((entry) => (
                                         <div key={entry.id} className="flex items-center gap-1">
                                             <span
-                                                className="text-white text-xs font-medium truncate max-w-[4rem] px-1.5 py-0.5 rounded"
+                                                className={`text-white text-xs font-medium truncate ${nameWidth} px-1.5 py-0.5 rounded`}
                                                 style={{ backgroundColor: playerColors[entry.id] || '#888' }}
                                             >
                                                 {entry.name}

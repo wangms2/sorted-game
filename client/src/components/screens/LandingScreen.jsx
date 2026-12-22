@@ -119,7 +119,7 @@ export default function LandingScreen() {
                     href="https://peanutbuilds.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-6 block text-center text-sm text-charcoal/65 hover:text-charcoal transition-colors"
+                    className="mt-4 -mb-2 py-2 block text-center text-sm text-charcoal/65 hover:text-charcoal transition-colors"
                 >
                     more from peanut builds
                 </a>

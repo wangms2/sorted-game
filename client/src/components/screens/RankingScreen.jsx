@@ -50,10 +50,11 @@ export default function RankingScreen() {
 
     const { assignment } = myPlayer;
     const hasRanked = myPlayer.hasRanked;
+    const partner = room.mode === 'coop' && players.find((p) => p.id !== myPlayer.id);
 
     // After locking in, show waiting state
     if (hasRanked) {
-        const unranked = players.filter((p) => !p.hasRanked && p.connected);
+        const unranked = players.filter((p) => !p.hasRanked && (p.connected || partner));
         return (
             <PageLayout>
                 <Card className="w-full max-w-md text-center animate-fade-in">
@@ -72,7 +73,7 @@ export default function RankingScreen() {
                             <div className="flex flex-wrap justify-center gap-2">
                                 {unranked.map((p) => (
                                     <span key={p.id} className="bg-surface text-charcoal/65 px-3 py-1 rounded-lg text-sm font-medium">
-                                        {p.name}
+                                        {p.name}{!p.connected && ' (offline)'}
                                     </span>
                                 ))}
                             </div>
@@ -98,7 +99,7 @@ export default function RankingScreen() {
                     {isTeamTurn && <p className="font-display text-2xl text-brand-dark leading-tight">{room.hotSeat?.isDuel ? 'Sudden Death' : 'You\u2019re in the Spotlight!'}</p>}
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
                     <p className="text-charcoal/65 text-xs mt-2 short:mt-1">
-                        {assignment?.isBonus ? 'Match the group\u2019s average order to score' : `${room.usesTeams ? 'Your team' : 'Others'} will try to guess your order`}
+                        {assignment?.isBonus ? 'Match the group\u2019s average order to score' : `${partner ? partner.name : room.usesTeams ? 'Your team' : 'Others'} will try to guess your order`}
                     </p>
                 </div>
 

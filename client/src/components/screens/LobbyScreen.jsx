@@ -4,6 +4,7 @@ import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import TimerSlider from '../ui/TimerSlider.jsx';
 import Button from '../ui/Button.jsx';
+import ConfirmButton from '../ui/ConfirmButton.jsx';
 import CountPicker from '../ui/CountPicker.jsx';
 import { TEAMS } from '../../utils/teams.js';
 
@@ -66,14 +67,14 @@ function PlayerTag({ player, isSmall, onMove }) {
                 <span className="text-xs bg-brand text-charcoal px-2 py-0.5 rounded-lg font-medium">Host</span>
             )}
             {canRemove && (
-                <button
-                    onClick={() => kickPlayer(player.id)}
-                    className={`h-full ${isSmall ? 'pl-1 pr-2.5' : 'pl-1.5 pr-3'} text-charcoal/65 hover:text-red-500 transition cursor-pointer text-xs font-medium`}
+                <ConfirmButton
+                    onConfirm={() => kickPlayer(player.id)}
+                    question="Remove?"
+                    className={`h-full flex-shrink-0 ${isSmall ? 'pl-2 pr-3' : 'pl-2.5 pr-3.5'} text-charcoal/65 hover:text-red-500 transition cursor-pointer text-xs font-medium`}
                     aria-label={`Remove ${player.name}`}
-                    title="Kick player"
                 >
                     &#x2715;
-                </button>
+                </ConfirmButton>
             )}
         </li>
     );
@@ -95,6 +96,16 @@ export default function LobbyScreen() {
         const id = setTimeout(() => setCopyState('idle'), 2000);
         return () => clearTimeout(id);
     }, [copyState]);
+
+    // Everyone else follows the host's settings, so they carry over if one of them becomes host
+    useEffect(() => {
+        if (isHost) return;
+        setTotalRounds(pending.totalRounds);
+        setTeams(pending.teams);
+        setTurnsPerTeam(pending.turnsPerTeam);
+        setTimerSeconds(pending.timerSeconds);
+        setMood(pending.mood);
+    }, [isHost, pending.totalRounds, pending.teams, pending.turnsPerTeam, pending.timerSeconds, pending.mood]);
 
     // Host: broadcast settings changes to server
     useEffect(() => {
@@ -145,7 +156,7 @@ export default function LobbyScreen() {
                     <button
                         onClick={copyInvite}
                         aria-live="polite"
-                        className="text-xs text-brand-dark hover:text-brand-dark/80 transition cursor-pointer font-medium"
+                        className="text-xs text-brand-dark hover:text-brand-dark/80 transition cursor-pointer font-medium px-2 py-2.5 -mx-2 -my-2.5"
                     >
                         {copyState === 'copied' ? '✓ Link copied!' : 'Copy invite link'}
                     </button>
@@ -161,7 +172,7 @@ export default function LobbyScreen() {
                 <div className="mb-6 short:mb-3">
                     <button
                         onClick={() => setRulesOpen(!rulesOpen)}
-                        className="w-full flex items-center justify-between text-charcoal/65 text-sm uppercase tracking-wide font-medium cursor-pointer hover:text-charcoal/70 transition"
+                        className="w-full flex items-center justify-between py-2.5 -my-2.5 text-charcoal/65 text-sm uppercase tracking-wide font-medium cursor-pointer hover:text-charcoal/70 transition"
                     >
                         <span>How to Play</span>
                         <span className={`transition-transform ${rulesOpen ? 'rotate-180' : ''}`}>&#x25BC;</span>
@@ -326,7 +337,7 @@ export default function LobbyScreen() {
 
                 <button
                     onClick={leaveRoom}
-                    className="w-full mt-4 py-2 short:mt-2 short:py-1 text-charcoal/65 hover:text-charcoal transition text-sm cursor-pointer"
+                    className="w-full mt-4 py-2 short:mt-1 short:py-2 short:-mb-1 text-charcoal/65 hover:text-charcoal transition text-sm cursor-pointer"
                 >
                     Leave Room
                 </button>

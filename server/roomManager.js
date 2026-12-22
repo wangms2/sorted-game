@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { shuffle } from './deckManager.js';
 import { hasBonusRound } from './bonusRound.js';
-import { isSuddenDeathNext, carryOnWithout, teamNextUp } from './gameEngine.js';
+import { clearRoomTimer, isSuddenDeathNext, carryOnWithout, teamNextUp } from './gameEngine.js';
 import { usesTeams, smallerTeam, guessTarget } from './teams.js';
 import { recordIfOver } from './stats.js';
 import { settleSuddenDeath, filterSuddenDeath } from './suddenDeath.js';
@@ -197,6 +197,7 @@ export function rejoinAsPlayer(room, socketId, targetPlayerId) {
 export function joinAsGuesser(room, socketId) {
     const player = room.players[socketId];
     if (!player || !player.pendingMidGameChoice) return { error: 'Not pending choice' };
+    if (room.mode === 'coop') return { error: 'This game is just for 2 players' };
     if (playersNamed(room, player.name).length > 1) {
         return { error: `${player.name} dropped out of this game. If that's you, tap their name. If not, leave and pick another name.` };
     }
@@ -331,6 +332,11 @@ export function removePlayer(socketId, io) {
     return room;
 }
 
+// Too few people to go on. Someone still choosing how to join doesn't count.
+export function hasTooFew(room) {
+    return room.phase !== 'lobby' && Object.values(room.players).filter((p) => p.connected && !p.pendingMidGameChoice).length < 2;
+}
+
 export function handleDisconnect(socketId, io, emitRoomUpdate) {
     const room = getRoomBySocketId(socketId);
     if (!room) {
@@ -364,10 +370,9 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
         if (!updatedRoom) return;
 
         if (updatedRoom.phase !== 'lobby') {
-            const connectedCount = Object.values(updatedRoom.players).filter(
-                (p) => p.connected
-            ).length;
-            if (connectedCount < 2) {
+            if (hasTooFew(updatedRoom)) {
+                clearRoomTimer(updatedRoom.code);
+                updatedRoom.timerEndAt = null;
                 if (updatedRoom.phase !== 'game_end') Object.assign(updatedRoom, { endedEarly: true, endedAt: leftAt });
                 updatedRoom.phase = 'game_end';
             }

@@ -27,8 +27,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js`, `node test-rounds.js`, `node test-lock-in.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
-- 262 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
+- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js`, `node test-rounds.js`, `node test-lock-in.js`, `node test-dropouts.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
+- 275 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
 
@@ -68,7 +68,8 @@ Phases: `"lobby"` | `"ranking"` | `"guessing"` | `"reveal"` | `"scores"` | `"sud
 - **Per‑socket filtering** – `filterRoomForPlayer(room, socketId)` strips private data (other players' rankings, guesses, assignments, session tokens).
 - **Reconnection** – Session tokens stored client‑side in localStorage; 60‑second grace period for rejoining.
 - **Names** are unique within a room. A dropped player rejoining with the same name on the same device gets their seat back.
-- **Disconnection handling** – Hot seat auto‑reveal after 10 seconds; game ends if <3 players remain.
+- **Disconnection handling** – After 10 seconds away (`AWAY_MS`), ranking and guessing go on without a player, and a revealer's cards are revealed for them. 2-player games wait for the other player. The game ends if fewer than 2 people are left. Removed players are told and sent to the title screen.
+- **Socket handlers** go through `on` in `server/index.js`, which logs errors instead of letting one crash every room.
 
 ### Socket Events
 Defined in `shared/socketEvents.js`. Key events:

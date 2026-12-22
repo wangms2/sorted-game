@@ -63,7 +63,7 @@ export default function GuessingScreen() {
     // After locking in, show waiting state
     if (hasGuessed) {
         const unguessed = players.filter(
-            (p) => !p.hasGuessed && p.connected && (isCoop || p.id !== hotSeat.playerId) && (!sitsOut || p.team === hotSeat.team)
+            (p) => !p.hasGuessed && (p.connected || isCoop) && (isCoop || p.id !== hotSeat.playerId) && (!sitsOut || p.team === hotSeat.team)
         );
         return (
             <PageLayout>
@@ -99,7 +99,7 @@ export default function GuessingScreen() {
                             <div className="flex flex-wrap justify-center gap-2">
                                 {unguessed.map((p) => (
                                     <span key={p.id} className="bg-surface text-charcoal/65 px-3 py-1 rounded-lg text-sm font-medium">
-                                        {p.name}
+                                        {p.name}{!p.connected && ' (offline)'}
                                     </span>
                                 ))}
                             </div>
