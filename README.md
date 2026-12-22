@@ -86,7 +86,8 @@ Set these environment variables on the server:
 ## Game Features
 
 - **Different content per player** — Each player gets a unique deck each round
-- **150 decks** spanning deep (love languages, values), mid (habits, quirks) and light (foods, travel) themes
+- **165 decks** spanning deep (love languages, values), mid (habits, group roles, petty grudges) and light (foods, silly hypotheticals) themes
+- **Mood setting** in the lobby: New Friends skips personal decks, Close Friends deals them first, Mix uses everything
 - **Reconnection** — Session tokens allow rejoining after refresh or disconnect (60s grace period)
 - **Auto-reveal** — If the Spotlight player disconnects, cards auto-reveal after 10 seconds
 - **Mobile-friendly** — Touch drag-and-drop via dnd-kit sensors
