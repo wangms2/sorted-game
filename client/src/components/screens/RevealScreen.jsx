@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
+import CardText from '../ui/CardText.jsx';
 import Button from '../ui/Button.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
 import GuessBadge from '../ui/GuessBadge.jsx';
@@ -302,7 +303,7 @@ export default function RevealScreen() {
                                     </span>
                                     {slot.revealed ? (
                                         <span className="text-charcoal font-medium text-lg short:text-base flex-1 min-w-0">
-                                            {(!isMyRanking && slot.card?.guessText) || slot.card?.text}
+                                            <CardText card={slot.card} forGuesser={!isMyRanking} />
                                         </span>
                                     ) : (
                                         <span className="text-charcoal/20 italic text-lg short:text-base flex-1">???</span>

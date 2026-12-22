@@ -78,8 +78,8 @@ function SortableCard({ id, text, rank }) {
 }
 
 // The draggable card list used for ranking and guessing.
-// items: card ids in order. getText: id -> card text. onReorder: called with the new order.
-export default function RankList({ items, getText, onReorder, tilt = false }) {
+// items: card ids in order. renderText: id -> what the card says. onReorder: called with the new order.
+export default function RankList({ items, renderText, onReorder, tilt = false }) {
     const [activeId, setActiveId] = useState(null);
 
     const sensors = useSensors(
@@ -106,7 +106,7 @@ export default function RankList({ items, getText, onReorder, tilt = false }) {
             <SortableContext items={items} strategy={verticalListSortingStrategy}>
                 <div className="space-y-3 short:space-y-2.5">
                     {items.map((id, index) => (
-                        <SortableCard key={id} id={id} text={getText(id)} rank={index + 1} />
+                        <SortableCard key={id} id={id} text={renderText(id)} rank={index + 1} />
                     ))}
                 </div>
             </SortableContext>
@@ -115,7 +115,7 @@ export default function RankList({ items, getText, onReorder, tilt = false }) {
                     {activeId && (
                         // Untilted wrapper, so dnd-kit measures the card's real size
                         <div>
-                            <CardFace text={getText(activeId)} rank={items.indexOf(activeId) + 1} lifted tilt={tilt} />
+                            <CardFace text={renderText(activeId)} rank={items.indexOf(activeId) + 1} lifted tilt={tilt} />
                         </div>
                     )}
                 </DragOverlay>,
