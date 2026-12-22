@@ -215,7 +215,7 @@ export default function RevealScreen() {
                         {isCoop && <span className="ml-2 text-amber">({isSecondReveal ? '2/2' : '1/2'})</span>}
                     </p>
                     <p className="text-charcoal/40 text-xs font-semibold tracking-widest uppercase mb-1">{assignment?.label}</p>
-                    <h2 className="font-display text-xl font-bold text-charcoal leading-snug">{assignment?.prompt}</h2>
+                    <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
                     <button
                         onClick={() => setScoringOpen(!scoringOpen)}
                         className="text-charcoal/30 text-xs mt-2 cursor-pointer hover:text-charcoal/50 transition font-medium"

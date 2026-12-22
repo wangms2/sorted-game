@@ -123,7 +123,7 @@ export default function GuessingScreen() {
             <PageLayout>
                 <Card className="w-full max-w-md text-center animate-fade-in">
                     <div className="text-4xl mb-3">&#x1F512;</div>
-                    <h2 className="font-display text-2xl font-bold text-charcoal mb-2">Guess Locked In!</h2>
+                    <h2 className="font-display text-2xl font-normal text-charcoal mb-2">Guess Locked In!</h2>
                     <p className="text-charcoal/50 mb-6">Waiting for others to finish guessing...</p>
 
                     <div className="mb-6">
@@ -159,10 +159,10 @@ export default function GuessingScreen() {
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
                     <p className="text-charcoal text-sm uppercase tracking-wide mb-1 font-medium">
-                        Guess <span className="text-charcoal font-display font-bold text-lg normal-case">{targetName}</span>&apos;s ranking
+                        Guess <span className="text-charcoal font-display font-normal text-lg normal-case">{targetName}</span>&apos;s ranking
                     </p>
                     <p className="text-charcoal/40 text-xs font-semibold tracking-widest uppercase mb-1">{assignment?.label}</p>
-                    <h2 className="font-display text-xl font-bold text-charcoal leading-snug">{assignment?.prompt}</h2>
+                    <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
                 </div>
 
                 {/* Scale labels */}

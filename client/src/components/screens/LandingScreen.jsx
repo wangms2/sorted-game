@@ -42,7 +42,7 @@ export default function LandingScreen() {
     return (
         <PageLayout>
             <Card className="w-full max-w-md animate-fade-in">
-                <h1 className="font-display text-6xl font-bold text-center text-charcoal mb-1 tracking-tight">
+                <h1 className="font-display text-6xl font-normal text-center text-charcoal mb-1">
                     Sorted!
                 </h1>
                 <p className="text-center text-charcoal/50 mb-8 font-medium">

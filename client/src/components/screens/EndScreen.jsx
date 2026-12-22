@@ -219,9 +219,9 @@ export default function EndScreen() {
                         {/* Coop result */}
                         <div className="text-center mb-6">
                             <div className="text-6xl mb-3">{connection.emoji}</div>
-                            <h2 className="font-display text-3xl font-bold text-charcoal mb-2">{connection.label}</h2>
+                            <h2 className="font-display text-3xl font-normal text-charcoal mb-2">{connection.label}</h2>
                             <p className="text-charcoal/60 text-lg font-medium">
-                                Connection Score: <span className="font-display text-amber font-bold">{combinedScore}</span>
+                                Connection Score: <span className="font-display text-amber font-normal">{combinedScore}</span>
                             </p>
                             <p className="text-charcoal/40 text-sm mt-1">{connectionPct}% connection</p>
                         </div>
@@ -269,12 +269,12 @@ export default function EndScreen() {
                         {/* Competitive result */}
                         <div className="text-center mb-6">
                             <div className="text-6xl mb-3">&#x1F3C6;</div>
-                            <h2 className="font-display text-3xl font-bold text-charcoal mb-2">Game Over!</h2>
+                            <h2 className="font-display text-3xl font-normal text-charcoal mb-2">Game Over!</h2>
                             {isTie ? (
                                 <p className="text-charcoal/60 text-lg font-medium">It&apos;s a tie!</p>
                             ) : (
                                 <p className="text-charcoal/60 text-lg font-medium">
-                                    <span className="font-display text-amber font-bold">{winner?.name}</span> wins with {winner?.score} points!
+                                    <span className="font-display text-amber font-normal">{winner?.name}</span> wins with {winner?.score} points!
                                 </p>
                             )}
                         </div>

@@ -54,10 +54,10 @@ export default function LobbyScreen() {
     return (
         <PageLayout>
             <Card className="w-full max-w-md animate-fade-in">
-                <h2 className="font-display text-2xl font-bold text-charcoal mb-1">Lobby</h2>
+                <h2 className="font-display text-2xl font-normal text-charcoal mb-1">Lobby</h2>
                 <div className="flex items-center gap-3 mb-2">
                     <span className="text-charcoal/50">Room Code:</span>
-                    <span className="font-display text-3xl tracking-widest text-charcoal bg-surface px-4 py-1 rounded-xl select-all font-bold">
+                    <span className="font-display text-3xl tracking-widest text-charcoal bg-surface px-4 py-1 rounded-xl select-all font-normal">
                         {room.code}
                     </span>
                 </div>

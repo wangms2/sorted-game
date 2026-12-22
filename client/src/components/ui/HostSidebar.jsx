@@ -33,7 +33,7 @@ export default function HostSidebar() {
                     <div className="relative w-72 max-w-[80vw] bg-card h-full shadow-xl flex flex-col animate-slide-in-right">
                         {/* Header */}
                         <div className="flex items-center justify-between px-5 py-4 border-b border-surface">
-                            <h2 className="font-display text-lg font-bold text-charcoal flex items-center gap-2">
+                            <h2 className="font-display text-lg font-normal text-charcoal flex items-center gap-2">
                                 <span>👑</span> Host Controls
                             </h2>
                             <button

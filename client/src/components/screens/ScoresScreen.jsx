@@ -73,7 +73,7 @@ export default function ScoresScreen() {
                             {hotSeatName}&apos;s Spotlight Results
                         </p>
                     )}
-                    <h2 className="font-display text-2xl font-bold text-charcoal">Round Scores</h2>
+                    <h2 className="font-display text-2xl font-normal text-charcoal">Round Scores</h2>
                 </div>
 
                 {/* Round scores from this cycle */}
@@ -112,7 +112,7 @@ export default function ScoresScreen() {
                                 Connection Score
                             </h3>
                             <div className="text-center">
-                                <span className="font-display text-4xl font-bold text-amber">
+                                <span className="font-display text-4xl font-normal text-amber">
                                     <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
                                 </span>
                                 <p className="text-charcoal/50 text-sm mt-1 font-medium">combined points</p>

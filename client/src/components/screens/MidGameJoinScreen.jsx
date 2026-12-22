@@ -15,7 +15,7 @@ export default function MidGameJoinScreen() {
     return (
         <PageLayout>
             <Card className="w-full max-w-md animate-fade-in">
-                <h2 className="font-display text-3xl font-bold text-center text-charcoal mb-2">
+                <h2 className="font-display text-3xl font-normal text-center text-charcoal mb-2">
                     Game in Progress
                 </h2>
                 <p className="text-center text-charcoal/60 mb-6 font-medium">

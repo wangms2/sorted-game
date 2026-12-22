@@ -79,9 +79,9 @@ export default function HotSeatWaitingScreen() {
                     <div className="mb-3">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
-                    <h2 className="font-display text-2xl font-bold text-charcoal mb-1">You&apos;re in the Spotlight!</h2>
+                    <h2 className="font-display text-2xl font-normal text-charcoal mb-1">You&apos;re in the Spotlight!</h2>
                     <p className="text-charcoal/50 text-sm mb-1">You ranked</p>
-                    <p className="font-display text-lg font-bold text-charcoal mb-0.5">{myPlayer.assignment?.label}</p>
+                    <p className="font-display text-lg font-normal text-charcoal mb-0.5">{myPlayer.assignment?.label}</p>
                     <p className="text-charcoal/40 text-xs">{myPlayer.assignment?.prompt}</p>
                 </div>
 

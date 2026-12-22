@@ -68,3 +68,8 @@ Update: the three games now share one admin page (`peanut-landing` repo, `/admin
 Cards are now plain strings and the build generates their ids. Whether people disagree on a deck can only be judged by playing it.
 
 Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any repeats, then the oldest first.
+
+# Heading font
+
+- [x] Jua for the title, headings, questions, room codes and big scores (`--font-display`). Outfit stays for everything else
+- [x] Jua has one weight, so `font-display` text uses `font-normal` to avoid blurry fake bold
