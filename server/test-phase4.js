@@ -103,6 +103,7 @@ async function testGuessingPhaseData() {
     assert(room.hotSeat.assignment != null, 'Hot seat has assignment');
     assert(room.hotSeat.assignment.label != null, 'Hot seat assignment has label');
     assert(room.hotSeat.assignment.prompt != null, 'Hot seat assignment has prompt');
+    assert(room.hotSeat.assignment.named?.includes('{name}'), 'Hot seat assignment has the prompt for guessers');
     assert(room.hotSeat.assignment.tier != null, 'Hot seat assignment has tier');
 
     // Hot seat cards should be present and shuffled (5 cards)

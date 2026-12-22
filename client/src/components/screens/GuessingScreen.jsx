@@ -7,6 +7,7 @@ import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
+import NamedPrompt from '../ui/NamedPrompt.jsx';
 
 function SortableCard({ id, text, rank }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
@@ -110,8 +111,6 @@ export default function GuessingScreen() {
     const hasGuessed = myPlayer.hasGuessed;
     const isCoop = room.mode === 'coop';
     const targetPlayerId = hotSeat.targetPlayerId || hotSeat.playerId;
-    const targetPlayer = room.players[targetPlayerId];
-    const targetName = targetPlayer?.name || 'Unknown';
     const assignment = hotSeat.assignment;
 
     // After locking in, show waiting state
@@ -157,10 +156,9 @@ export default function GuessingScreen() {
                     <div className="mb-3">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
-                    <p className="text-charcoal text-sm uppercase tracking-wide mb-1 font-medium">
-                        Guess {targetName}&apos;s ranking
-                    </p>
-                    <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
+                    <h2 className="font-display text-xl font-normal text-charcoal leading-snug">
+                        <NamedPrompt assignment={assignment} playerId={targetPlayerId} />
+                    </h2>
                 </div>
 
                 {/* Scale labels */}
@@ -178,7 +176,7 @@ export default function GuessingScreen() {
                                     <SortableCard
                                         key={id}
                                         id={id}
-                                        text={cardMap[id]?.text || id}
+                                        text={cardMap[id]?.guessText || cardMap[id]?.text || id}
                                         rank={index + 1}
                                     />
                                 ))}

@@ -74,3 +74,11 @@ export default {
 
 From the repo root, run `npm run deck:build`. It assembles `shared/deck.json` and fails
 with a list of violations if anything breaks the constraints above.
+
+## Two versions: the player and the guessers
+
+The player ranking their own cards sees "you". Guessers see the same question about that player.
+
+- **`prompt`:** "Where would you most want to live?"
+- **`named`:** "Where would {name} most want to live?" Use `{name}` once. No "you", "he" or "she".
+- **Cards:** write them to the player ("Your travels"). The build makes the guesser version ("Their travels") with `voice.mjs`. After adding cards that say "you", check `guessText` in `shared/deck.json`, and add an entry to `OVERRIDES` if it reads badly. This mostly happens when the card already says "they" or "them".

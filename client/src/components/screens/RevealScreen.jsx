@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Button from '../ui/Button.jsx';
+import NamedPrompt from '../ui/NamedPrompt.jsx';
 import { playerColor } from '../../utils/playerColors.js';
 
 function CountUpNumber({ value, prefix = '' }) {
@@ -21,7 +22,7 @@ function CountUpNumber({ value, prefix = '' }) {
 }
 
 export default function RevealScreen() {
-    const { room, isHotSeat, revealNext, advanceRound, players, myPlayer } = useGameState();
+    const { room, isHost, isHotSeat, revealNext, advanceRound, players, myPlayer } = useGameState();
     const hotSeat = room?.hotSeat;
     const [scoringOpen, setScoringOpen] = useState(false);
 
@@ -39,6 +40,7 @@ export default function RevealScreen() {
 
     // Determine who controls the reveal
     const myId = myPlayer?.id;
+    const isMyRanking = myId === targetPlayerId;
     const canReveal = isCoop
         ? myId === targetPlayerId  // in coop, the person being revealed controls it
         : isHotSeat;
@@ -194,12 +196,13 @@ export default function RevealScreen() {
         <PageLayout>
             <div className="w-full max-w-lg animate-fade-in">
                 {/* Header */}
-                <div className="text-center mb-5">
-                    <p className="text-charcoal text-sm uppercase tracking-wide mb-1 max-sm:mb-4 font-medium">
-                        {targetName}&apos;s Ranking
-                        {isCoop && <span className="ml-2 text-brand-dark">({isSecondReveal ? '2/2' : '1/2'})</span>}
-                    </p>
-                    <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
+                <div className={`text-center mb-5 ${isHost ? 'max-sm:pt-9' : ''}`}>
+                    {isCoop && (
+                        <p className="text-charcoal/65 text-xs mb-1 font-medium">Reveal {isSecondReveal ? '2' : '1'} of 2</p>
+                    )}
+                    <h2 className="font-display text-xl font-normal text-charcoal leading-snug">
+                        {isMyRanking ? assignment?.prompt : <NamedPrompt assignment={assignment} playerId={targetPlayerId} />}
+                    </h2>
                     <button
                         onClick={() => setScoringOpen(!scoringOpen)}
                         className="text-charcoal/65 text-xs mt-2 cursor-pointer hover:text-charcoal transition font-medium"
@@ -208,11 +211,10 @@ export default function RevealScreen() {
                     </button>
                     {scoringOpen && (
                         <div className="mt-2 text-charcoal/65 text-xs leading-relaxed bg-surface rounded-xl px-4 py-3 text-left">
-                            <p><span className="font-semibold text-brand-dark">+2</span> card in the exact position</p>
-                            <p><span className="font-semibold text-brand-dark">+1</span> off by one position</p>
-                            <p><span className="font-semibold text-charcoal/65">+0</span> off by two or more</p>
+                            <p><span className="font-semibold text-brand-dark">+2</span> right spot</p>
+                            <p><span className="font-semibold text-brand-dark">+1</span> one spot off</p>
                             {!isCoop && (
-                                <p className="mt-1">Spotlight: <span className="font-semibold text-brand-dark">+1</span> for each guesser who places a card exactly right</p>
+                                <p className="mt-1">Spotlight player: <span className="font-semibold text-brand-dark">+1</span> every time someone gets a card in the right spot</p>
                             )}
                         </div>
                     )}
@@ -286,7 +288,7 @@ export default function RevealScreen() {
                                     </span>
                                     {slot.revealed ? (
                                         <span className="text-charcoal font-medium text-lg flex-1 min-w-0">
-                                            {slot.card?.text}
+                                            {(!isMyRanking && slot.card?.guessText) || slot.card?.text}
                                         </span>
                                     ) : (
                                         <span className="text-charcoal/20 italic text-lg flex-1">???</span>
