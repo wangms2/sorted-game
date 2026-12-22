@@ -53,6 +53,12 @@
 ## A player can reach the spotlight without a ranking
 Someone who dropped before ranking and came back before their turn had `ranking: null`, and revealing it crashed the server for every room. Before a turn starts, check the player has cards, and fill in their draft or dealt order.
 
+## Removing someone mid-game
+Removing the Spotlight player crashed the server for every room, because the reveal looked them up after they were gone. Anything that removes a player must also move the game on (`carryOnWithout`).
+
+## New game modes
+- Say who guesses whom in one plain sentence before building. I built teams guessing the same person; the user meant each team guessing its own.
+
 ## Checking the real app
 - Browser checks must cover a dropped connection, not just a page reload. Reloading rejoined the room, so nobody noticed that a dropped connection left the screen frozen.
 

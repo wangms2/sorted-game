@@ -1,0 +1,215 @@
+// Team games: each team guesses one of its own. Always on with 11+ players, the host's choice
+// with 4 to 10.
+//
+// Everyone ranks a hand of cards at the start. Then each turn puts one player from each team in
+// the Spotlight, both teams guess their own player at the same time, and the two orders are
+// revealed one after the other. A team's guess is the average of its members' rankings.
+// The game lasts the number of turns the host picked, or longer if that's what it takes for
+// everyone to have a turn. On a second turn, a player ranks new cards while their team guesses.
+//
+// player.team is 0 or 1. room.teamGame is null outside a team game:
+//   { scores: [a, b], turns: [a, b], first: who reveals first, winner: set by Sudden Death }
+// During a turn, player.inSpotlight marks the two players and room.hotSeat also has:
+//   { isDuel, order: teams in reveal order, step: which one is being revealed,
+//     teams: [{ shuffledCards, guess, points, exact, lockedAt }, ...], winner, decidedBy }
+// hotSeat.playerId is the player being revealed.
+import { shuffle, drawDecks, drawCards, giveCards } from './deckManager.js';
+import { groupOrder } from './bonusRound.js';
+
+const MIN_PLAYERS = 4;
+const ALWAYS_TEAMS = 11;
+const MIN_TEAM = 2;
+
+const isHere = (player) => player.connected && !player.pendingMidGameChoice;
+const teamOf = (room, team) => Object.values(room.players).filter((p) => p.team === team);
+const hereOn = (room, team) => teamOf(room, team).filter(isHere);
+export const teamSpotlight = (room, team) => teamOf(room, team).find((p) => p.inSpotlight);
+
+export function usesTeams(room) {
+    const count = Object.values(room.players).filter(isHere).length;
+    return count >= ALWAYS_TEAMS || (count >= MIN_PLAYERS && !!room.pendingSettings?.teams);
+}
+
+export function smallerTeam(room) {
+    return teamOf(room, 0).length <= teamOf(room, 1).length ? 0 : 1;
+}
+
+export function shuffleTeams(room) {
+    shuffle(Object.values(room.players)).forEach((player, i) => { player.team = i % 2; });
+}
+
+// Returns an error message if the teams can't play
+export function checkTeams(room) {
+    return [0, 1].some((team) => hereOn(room, team).length < MIN_TEAM) ? `Each team needs at least ${MIN_TEAM} players` : null;
+}
+
+export function startTeamGame(room) {
+    room.teamGame = { scores: [0, 0], turns: [0, 0], first: Math.random() < 0.5 ? 0 : 1, winner: null };
+    for (const player of Object.values(room.players)) Object.assign(player, { cards: [], turnsTaken: 0, inSpotlight: false });
+}
+
+// Players who could be in the Spotlight, fewest turns first. Someone else has to be there to guess.
+function candidates(room, team) {
+    const here = hereOn(room, team);
+    if (here.length < MIN_TEAM) return [];
+    return shuffle(here.filter((p) => !p.guesserOnly)).sort((a, b) => a.turnsTaken - b.turnsTaken);
+}
+
+// Turns left for each team: the length the host picked, or until everyone has had one
+export function turnsLeft(room) {
+    const { turns } = room.teamGame;
+    const total = Math.max(
+        room.settings.turnsPerTeam,
+        ...[0, 1].map((team) => turns[team] + candidates(room, team).filter((p) => !p.turnsTaken).length)
+    );
+    return turns.map((taken) => total - taken);
+}
+
+// The players in the next turn, or none if the game is over. A team that's short of people sits
+// out, but if it's already a turn behind, the game ends.
+export function nextSpotlights(room) {
+    const { turns } = room.teamGame;
+    const left = turnsLeft(room);
+    const picks = [0, 1].map((team) => (left[team] > 0 ? candidates(room, team)[0] : undefined));
+    const isStuck = [0, 1].some((team) => !picks[team] && left[team] > 0 && turns[team] < turns[1 - team]);
+    return isStuck ? [] : picks.filter(Boolean);
+}
+
+export function needsTeamDuel(room) {
+    const { scores } = room.teamGame;
+    return scores[0] === scores[1] && duelSpotlights(room).length === 2;
+}
+
+export const duelSpotlights = (room) => [0, 1].map((team) => candidates(room, team)[0]).filter(Boolean);
+
+// Puts these players in the Spotlight and gets their teams ready to guess
+export function setSpotlights(room, spotlights, { isDuel = false } = {}) {
+    const { teamGame } = room;
+    const turn = Math.max(...teamGame.turns);
+    const order = (teamGame.first + turn) % 2 ? [1, 0] : [0, 1]; // take turns going first
+    room.hotSeat = {
+        playerId: null,
+        revealIndex: 0,
+        revealedPositions: [],
+        roundScores: {},
+        readyPlayers: [],
+        perfectGuessers: [],
+        playerShuffles: {},
+        isDuel,
+        order: order.filter((team) => spotlights.some((p) => p.team === team)),
+        step: 0,
+        teams: [null, null],
+    };
+    for (const player of Object.values(room.players)) {
+        player.inSpotlight = false;
+        if (!player.pendingMidGameChoice) Object.assign(player, { currentGuess: null, draftGuess: null, hasGuessed: true });
+    }
+
+    // In Sudden Death, both players get the same question
+    let duelDeal = null;
+    if (isDuel) {
+        const [deck] = drawDecks(room, 1);
+        duelDeal = { deck, cards: drawCards(deck) };
+    }
+    for (const player of spotlights) {
+        if (!isDuel) teamGame.turns[player.team]++;
+        putInSpotlight(room, player, duelDeal);
+    }
+    room.hotSeat.playerId = teamSpotlight(room, room.hotSeat.order[0]).id;
+}
+
+function putInSpotlight(room, player, deal) {
+    const { hotSeat } = room;
+    if (deal) {
+        giveCards(player, deal.deck, deal.cards);
+    } else if (player.turnsTaken || !player.cards.length) {
+        const [deck] = drawDecks(room, 1);
+        giveCards(player, deck);
+    }
+    if (!hotSeat.isDuel) player.turnsTaken++;
+    player.inSpotlight = true;
+    player.hasGuessed = player.hasRanked; // done, unless they have new cards to rank
+    hotSeat.teams[player.team] = {
+        shuffledCards: shuffle(player.cards), deal, guess: null, points: 0, exact: 0, lockedAt: Infinity,
+    };
+    for (const guesser of teamOf(room, player.team)) {
+        if (guesser === player || guesser.pendingMidGameChoice) continue;
+        Object.assign(guesser, { currentGuess: null, draftGuess: null, hasGuessed: false });
+        hotSeat.roundScores[guesser.id] = 0;
+        hotSeat.playerShuffles[guesser.id] = shuffle(player.cards);
+    }
+}
+
+// The Spotlight player was removed while people were guessing: someone else on their team takes over
+export function replaceSpotlights(room) {
+    const { hotSeat } = room;
+    for (const team of [...hotSeat.order]) {
+        if (teamSpotlight(room, team)) continue;
+        const [next] = candidates(room, team);
+        if (next) putInSpotlight(room, next, hotSeat.teams[team].deal);
+        else {
+            hotSeat.order = hotSeat.order.filter((t) => t !== team);
+            teamOf(room, team).forEach((p) => { p.hasGuessed = true; });
+        }
+    }
+    hotSeat.playerId = hotSeat.order.length ? teamSpotlight(room, hotSeat.order[0]).id : null;
+}
+
+// Whose cards this player is guessing
+export function guessTarget(room, player) {
+    return room.teamGame ? teamSpotlight(room, player.team) : room.players[room.hotSeat.playerId];
+}
+
+const guessersOn = (room, team) => teamOf(room, team).filter((p) => !p.inSpotlight);
+
+// Everyone has guessed: settle each team's order
+export function setTeamGuesses(room) {
+    for (const team of room.hotSeat.order) {
+        const entry = room.hotSeat.teams[team];
+        const guessers = guessersOn(room, team).filter((p) => p.currentGuess);
+        if (!guessers.length) continue;
+        entry.guess = groupOrder(entry.shuffledCards, guessers.map((p) => p.currentGuess));
+        entry.lockedAt = Math.max(...guessers.map((p) => p.guessedAt || Infinity));
+    }
+}
+
+// While people are guessing: { guess, locked } for one team, or null
+export function teamPreview(room, team) {
+    const entry = room.hotSeat.teams[team];
+    const guessers = guessersOn(room, team).filter(isHere);
+    const guesses = guessers.map((p) => (p.hasGuessed ? p.currentGuess : p.draftGuess)).filter(Boolean);
+    if (!entry || !guesses.length) return null;
+    return { guess: groupOrder(entry.shuffledCards, guesses), locked: guessers.every((p) => p.hasGuessed) };
+}
+
+export function scoreTeamPosition(room, points) {
+    const team = room.players[room.hotSeat.playerId].team;
+    const entry = room.hotSeat.teams[team];
+    entry.points += points;
+    if (points === 2) entry.exact++;
+    if (!room.hotSeat.isDuel) room.teamGame.scores[team] += points;
+}
+
+export const isLastReveal = ({ hotSeat, ...room }) => !hotSeat.order.slice(hotSeat.step + 1).some((team) => teamSpotlight(room, team));
+
+// Moves on to the other team's player. False if there isn't one.
+export function showNextReveal(room) {
+    const { hotSeat } = room;
+    while (!isLastReveal(room)) {
+        hotSeat.step++;
+        const player = teamSpotlight(room, hotSeat.order[hotSeat.step]);
+        if (!player) continue;
+        Object.assign(hotSeat, { playerId: player.id, revealIndex: 0, revealedPositions: [], readyPlayers: [], perfectGuessers: [] });
+        return true;
+    }
+    return false;
+}
+
+// Sudden Death: more points, then more exact spots, then whichever team was all locked in first
+export function settleTeamDuel(room) {
+    const [a, b] = room.hotSeat.teams;
+    const [key, sign] = a.points !== b.points ? ['points', 1] : a.exact !== b.exact ? ['exact', 1] : ['lockedAt', -1];
+    room.hotSeat.winner = (a[key] - b[key]) * sign > 0 || a[key] === b[key] ? 0 : 1;
+    room.hotSeat.decidedBy = key;
+    room.teamGame.winner = room.hotSeat.winner;
+}

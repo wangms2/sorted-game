@@ -10,13 +10,15 @@ import RankList from '../ui/RankList.jsx';
 export default function RankingScreen() {
     const { room, myPlayer, submitRanking, syncRanking, players } = useGameState();
     const [items, setItems] = useState(() => myPlayer?.cards?.map((c) => c.id) || []);
+    const isTeamTurn = room?.phase === 'guessing' && !!room.teamGame; // new cards, ranked while their team guesses
+    const isRankingTime = room?.phase === 'ranking' || isTeamTurn;
     const [pulsing, setPulsing] = useState(false);
     const itemsRef = useRef(items);
     itemsRef.current = items;
 
     // Sync initial card order to server as draft ranking
     useEffect(() => {
-        if (items.length > 0 && room?.phase === 'ranking' && !myPlayer?.hasRanked) {
+        if (items.length > 0 && isRankingTime && !myPlayer?.hasRanked) {
             syncRanking(items);
         }
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -25,10 +27,10 @@ export default function RankingScreen() {
     const hasRankedRef = useRef(myPlayer?.hasRanked);
     hasRankedRef.current = myPlayer?.hasRanked;
     useEffect(() => {
-        if (room?.phase !== 'ranking' && !hasRankedRef.current) {
+        if (!isRankingTime && !hasRankedRef.current) {
             submitRanking(itemsRef.current);
         }
-    }, [room?.phase, submitRanking]);
+    }, [isRankingTime, submitRanking]);
 
     const cardMap = {};
     if (myPlayer?.cards) {
@@ -94,9 +96,10 @@ export default function RankingScreen() {
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.rankingTimerSeconds} />
                     </div>
                     {assignment?.isBonus && <p className="font-display text-brand-dark mb-1 short:mb-0.5">Bonus Round</p>}
+                    {isTeamTurn && <p className="font-display text-2xl text-brand-dark leading-tight">{room.hotSeat?.isDuel ? 'Sudden Death' : 'You\u2019re in the Spotlight!'}</p>}
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
                     <p className="text-charcoal/65 text-xs mt-2 short:mt-1">
-                        {assignment?.isBonus ? 'Match the group\u2019s average order to score' : 'Others will try to guess your order'}
+                        {assignment?.isBonus ? 'Match the group\u2019s average order to score' : `${room.usesTeams ? 'Your team' : 'Others'} will try to guess your order`}
                     </p>
                 </div>
 

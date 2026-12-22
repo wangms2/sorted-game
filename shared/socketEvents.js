@@ -5,6 +5,8 @@ export const EVENTS = {
     RECONNECT: 'reconnect',
     REJOIN_AS: 'rejoin_as',
     JOIN_AS_GUESSER: 'join_as_guesser',
+    SET_TEAM: 'set_team',
+    SHUFFLE_TEAMS: 'shuffle_teams',
     START_GAME: 'start_game',
     UPDATE_SETTINGS: 'update_settings',
     SUBMIT_RANKING: 'submit_ranking',

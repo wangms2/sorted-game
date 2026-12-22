@@ -43,6 +43,29 @@ export function drawCards(deck) {
     return shuffle(deck.cards).slice(0, 5).sort((a, b) => a.id.localeCompare(b.id));
 }
 
+// Gives a player a question to rank
+export function giveCards(player, deck, cards = drawCards(deck)) {
+    Object.assign(player, {
+        assignment: {
+            id: deck.id,
+            label: deck.label,
+            prompt: deck.prompt,
+            named: deck.named,
+            isPersonal: deck.personal,
+            fact: deck.fact,
+            list: deck.list,
+            tier: deck.tier,
+        },
+        cards,
+        ranking: null,
+        hasRanked: false,
+        currentGuess: null,
+        draftGuess: null,
+        draftRanking: null,
+        hasGuessed: false,
+    });
+}
+
 export function dealRound(room) {
     const playerIds = room.playerOrder.filter(
         (id) => room.players[id] && room.players[id].connected
@@ -56,28 +79,7 @@ export function dealRound(room) {
 
     const decks = drawDecks(room, playerIds.length);
 
-    playerIds.forEach((socketId, i) => {
-        const entry = decks[i];
-        const cards = drawCards(entry);
-
-        room.players[socketId].assignment = {
-            id: entry.id,
-            label: entry.label,
-            prompt: entry.prompt,
-            named: entry.named,
-            isPersonal: entry.personal,
-            fact: entry.fact,
-            list: entry.list,
-            tier: entry.tier,
-        };
-        room.players[socketId].cards = cards;
-        room.players[socketId].ranking = null;
-        room.players[socketId].hasRanked = false;
-        room.players[socketId].currentGuess = null;
-        room.players[socketId].draftGuess = null;
-        room.players[socketId].draftRanking = null;
-        room.players[socketId].hasGuessed = false;
-    });
+    playerIds.forEach((id, i) => giveCards(room.players[id], decks[i]));
 }
 
 export { deckData, shuffle };

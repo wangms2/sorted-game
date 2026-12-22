@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
+- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
 - 262 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
@@ -81,6 +81,7 @@ Defined in `shared/socketEvents.js`. Key events:
 - Guessers see `named` ("Where would {name} most want to live?", filled in by `NamedPrompt.jsx`) and each card's `guessText` ("their" instead of "your", made by `scripts/deck-gen/voice.mjs`). The player ranking sees `prompt` and `text`. Awards use `fact`, the same question as a statement, made by `scripts/deck-gen/statement.mjs`, and `list` (`lists.mjs`), which names the whole ranking.
 - **Bonus round** (`server/bonusRound.js`, `server/friendQuestions.js`): with 6+ players in Mix or Close Friends, each round ends with everyone ranking the same five players. The answer is the group's average order, scored like a guess (+2/+1) with no spotlight points. It reuses the `ranking` and `reveal` phases (`room.bonus`, `hotSeat.isBonus`); the host reveals 5th to 1st. It only counts toward the Group Mind award.
 - **Sudden Death** (`server/suddenDeath.js`, `SuddenDeathScreen.jsx`): a tie for 1st when a 3+ player game ends goes to the `sudden_death` phase. The tied players guess a new ranking by someone who isn't tied, and everyone else backs a side (never scored). If everyone is tied, the group's average order is the answer. Ties again go to more exact spots, then the first to lock in. Each player's part is on `player.duel`; the winner is `tiebreakWinnerId`.
+- **Team games** (`server/teams.js`, `TeamRevealScreen.jsx`): the host's choice with 4–10 players, always on with 11+. Two teams (`player.team`). Everyone ranks once, then each turn puts one player per team in the Spotlight (`player.inSpotlight`), both teams guess **their own** player at the same time, and the two orders are revealed one after the other. A team's guess is `groupOrder` of its members' guesses and earns the usual +2/+1; no spotlight points and no bonus round. Length is turns per team (3, 5, 7 or custom), extended until everyone has had one. On a second turn, the player ranks new cards while their team guesses. A tie is one more turn with the same question for both teams (`hotSeat.isDuel`). Own guesses only count toward awards and the MVP. During guessing, each client's `hotSeat` is its own team's player.
 - Each player receives a unique deck per round; a room sees every deck its mood allows before any repeats, including across Play Again.
 - **Do not hand-edit `shared/deck.json`.** It is assembled from `scripts/deck-gen/deck-specs.mjs` (labels/prompts/tiers) and `scripts/deck-gen/decks-*.mjs` (cards) via `npm run deck:build`, which also validates the style guide in `scripts/deck-gen/AUTHORING.md`.
 
@@ -120,7 +121,7 @@ Defined in `shared/socketEvents.js`. Key events:
 - **Capture Lessons**: Update `tasks/lessons.md` after corrections.
 
 ## Additional Context
-- The game is designed for 3–10 players, browser‑based, no sign‑up required.
+- The game is designed for 2–20 players (teams from 4, always teams from 11), browser‑based, no sign‑up required.
 - All state is ephemeral (in‑memory). Rooms are not persisted. The only persisted data is daily stats (`server/stats.js`).
 - Mobile‑friendly touch drag‑and‑drop via dnd‑kit sensors.
 - The client proxies API requests to the server via Vite config.

@@ -388,9 +388,9 @@ async function testRoomCapacity() {
 
     const sockets = [host];
 
-    // Join 14 more players (total 15)
-    console.log('1. Filling room to 15 players...');
-    for (let i = 2; i <= 15; i++) {
+    // Join 19 more players (total 20)
+    console.log('1. Filling room to 20 players...');
+    for (let i = 2; i <= 20; i++) {
         const s = await connect();
         const jp = waitFor(s, 'room_updated');
         s.emit('join_room', { roomCode: room.code, playerName: `P${i}` });
@@ -399,12 +399,12 @@ async function testRoomCapacity() {
     }
     console.log(`   Room has ${sockets.length} players`);
 
-    // 16th player should be rejected
-    console.log('2. Rejecting 16th player...');
+    // 21st player should be rejected
+    console.log('2. Rejecting 21st player...');
     const extra = await connect();
     extra.emit('join_room', { roomCode: room.code, playerName: 'Extra' });
     const capErr = await waitFor(extra, 'error');
-    assert(capErr.message === 'Room is full', '16th player rejected');
+    assert(capErr.message === 'Room is full', '21st player rejected');
     console.log(`   ${capErr.message}`);
 
     extra.disconnect();

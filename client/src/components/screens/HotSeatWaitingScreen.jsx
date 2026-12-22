@@ -2,6 +2,7 @@ import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
 import GuessBadge from '../ui/GuessBadge.jsx';
+import { TEAMS } from '../../utils/teams.js';
 import { playerColor } from '../../utils/playerColors.js';
 
 export default function HotSeatWaitingScreen() {
@@ -24,15 +25,24 @@ export default function HotSeatWaitingScreen() {
     const rankedCardIds = myPlayer.ranking || myPlayer.cards?.map((c) => c.id) || [];
 
     // Guessers: all connected non-hot-seat players, in playerOrder
-    const guessers = (room.playerOrder || [])
+    const people = (room.playerOrder || [])
         .map((id) => room.players[id])
         .filter((p) => p && p.id !== myId && p.connected);
+
+    // In a team game, the player's own team is one guesser: its average order so far
+    const team = room.teamGame ? TEAMS[myPlayer.team] : null;
+    const teammates = people.filter((p) => p.team === myPlayer.team);
+    const locked = teammates.filter((p) => p.hasGuessed).length;
+    const guessers = !team ? people : [{
+        id: `team_${myPlayer.team}`, name: `${team.name} ${locked}/${teammates.length} locked in`, hasGuessed: locked === teammates.length,
+    }];
 
     // Assign colors by playerOrder index (consistent across screens)
     const guesserColors = {};
     (room.playerOrder || []).forEach((id, i) => {
         guesserColors[id] = playerColor(i);
     });
+    if (team) guesserColors[guessers[0].id] = team.color;
 
     const totalGuessers = guessers.length;
     const useTwoRowLayout = totalGuessers >= 5;
@@ -45,7 +55,7 @@ export default function HotSeatWaitingScreen() {
                     <div className="mb-3 short:mb-1.5">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
-                    <h2 className="font-display text-2xl font-normal text-charcoal mb-1">You&apos;re in the Spotlight!</h2>
+                    <h2 className="font-display text-2xl font-normal text-charcoal mb-1">{hotSeat.isDuel ? 'Sudden Death' : 'You\u2019re in the Spotlight!'}</h2>
                     <p className="text-charcoal/65 font-medium">{myPlayer.assignment?.prompt}</p>
                 </div>
 
@@ -120,7 +130,7 @@ export default function HotSeatWaitingScreen() {
                 </div>
 
                 <p className="text-center text-charcoal/65 text-xs">
-                    Numbers show where each person put that card
+                    {room.teamGame ? 'Numbers show where your team puts that card. No hints!' : 'Numbers show where each person put that card'}
                 </p>
             </div>
         </PageLayout>

@@ -10,7 +10,7 @@ const isPlaying = (player) => player.connected && !player.pendingMidGameChoice;
 
 // Whether this round still has a bonus round to come
 export function hasBonusRound(room) {
-    return room.mode === 'competitive'
+    return room.mode === 'competitive' && !room.teamGame
         && room.settings.mood !== 'new_friends'
         && room.lastBonusRound !== room.currentRoundNumber
         && Object.values(room.players).filter(isPlaying).length >= MIN_PLAYERS;

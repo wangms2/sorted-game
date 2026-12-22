@@ -1,13 +1,15 @@
 import { v4 as uuidv4 } from 'uuid';
 import { shuffle } from './deckManager.js';
 import { hasBonusRound } from './bonusRound.js';
-import { isSuddenDeathNext } from './gameEngine.js';
+import { isSuddenDeathNext, carryOnWithout, teamNextUp } from './gameEngine.js';
+import { usesTeams, smallerTeam, guessTarget } from './teams.js';
 import { settleSuddenDeath, filterSuddenDeath } from './suddenDeath.js';
 
 const rooms = new Map();
 const socketToRoom = new Map();
 const disconnectTimers = new Map();
 
+export const MAX_PLAYERS = 20;
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O (avoidable confusion)
 
 // Remap oldId → newId in all gameHistory entries
@@ -49,6 +51,7 @@ function createPlayer(name, socketId, deviceId) {
         currentGuess: null,
         hasGuessed: false,
         connected: true,
+        team: 0,
     };
 }
 
@@ -71,11 +74,14 @@ export function createRoom(playerName, socketId, deviceId = null) {
             rankingTimerSeconds: 60,
             guessingTimerSeconds: 90,
             mood: 'mix',
+            turnsPerTeam: 5,
         },
         pendingSettings: {
             totalRounds: 1,
             timerSeconds: 60,
             mood: 'mix',
+            teams: false,
+            turnsPerTeam: 5,
         },
         timerEndAt: null,
     };
@@ -105,9 +111,11 @@ export function joinRoom(code, playerName, socketId, deviceId = null) {
         // From another device, they can take their seat back on the mid-game join screen
         if (room.phase === 'lobby') return { error: NAME_TAKEN };
     }
-    if (Object.keys(room.players).length >= 15) return { error: 'Room is full' };
+    if (Object.keys(room.players).length >= MAX_PLAYERS) return { error: 'Room is full' };
 
     const player = createPlayer(playerName, socketId, deviceId);
+
+    player.team = smallerTeam(room);
 
     // Mid-game join: mark as pending choice so they don't block current phase
     if (room.phase !== 'lobby') {
@@ -202,7 +210,8 @@ export function joinAsGuesser(room, socketId) {
         player.currentGuess = null;
         room.hotSeat.roundScores[socketId] = 0;
         // Assign a stable shuffle for this new guesser
-        const hotSeatPlayer = room.players[room.hotSeat.playerId];
+        const hotSeatPlayer = guessTarget(room, player);
+        if (!hotSeatPlayer) player.hasGuessed = true; // their team sits this turn out
         if (hotSeatPlayer && !room.hotSeat.playerShuffles) room.hotSeat.playerShuffles = {};
         if (hotSeatPlayer) {
             room.hotSeat.playerShuffles[socketId] = shuffle([...hotSeatPlayer.cards]);
@@ -295,6 +304,9 @@ export function removePlayer(socketId, io) {
         return null;
     }
 
+    // Keep our place in the Spotlight order
+    if (room.phase !== 'lobby' && room.playerOrder.indexOf(socketId) <= room.hotSeatIndex) room.hotSeatIndex--;
+
     delete room.players[socketId];
     room.playerOrder = room.playerOrder.filter((id) => id !== socketId);
     socketToRoom.delete(socketId);
@@ -357,6 +369,7 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
                 updatedRoom.phase = 'game_end';
             }
             settleSuddenDeath(updatedRoom);
+            carryOnWithout(updatedRoom, io, emitRoomUpdate);
         }
 
         emitRoomUpdate(io, updatedRoom);
@@ -386,6 +399,10 @@ export function filterRoomForPlayer(room, socketId) {
         suddenDeathNext: isSuddenDeathNext(room),
         suddenDeath: room.phase === 'sudden_death' ? filterSuddenDeath(room, socketId) : null,
         tiebreakWinnerId: Object.values(room.players).find((p) => p.wonTiebreak)?.id || null,
+        usesTeams: room.phase === 'lobby' ? usesTeams(room) : !!room.teamGame,
+        teamGame: room.teamGame || null,
+        teamNextUp: teamNextUp(room),
+        maxPlayers: MAX_PLAYERS,
         hotSeat: null,
         players: {},
     };
@@ -405,6 +422,7 @@ export function filterRoomForPlayer(room, socketId) {
                 currentGuess: player.currentGuess,
                 hasGuessed: player.hasGuessed,
                 connected: player.connected,
+                team: player.team,
                 sessionToken: player.sessionToken,
                 guesserOnly: player.guesserOnly || false,
                 pendingMidGameChoice: player.pendingMidGameChoice || false,
@@ -429,6 +447,7 @@ export function filterRoomForPlayer(room, socketId) {
                 hasRanked: player.hasRanked,
                 hasGuessed: player.hasGuessed,
                 connected: player.connected,
+                team: player.team,
                 guesserOnly: player.guesserOnly || false,
             };
         }
@@ -437,7 +456,9 @@ export function filterRoomForPlayer(room, socketId) {
     // During guessing/reveal/scores: include hot seat info
     if (room.hotSeat && (room.phase === 'guessing' || room.phase === 'reveal' || room.phase === 'scores')) {
         const isCoop = room.mode === 'coop';
-        const hotSeatPlayer = room.players[room.hotSeat.playerId];
+        // In a team game, everyone sees their own team's player until the reveal
+        const hotSeatPlayer = (room.teamGame && room.phase === 'guessing' && guessTarget(room, room.players[socketId]))
+            || room.players[room.hotSeat.playerId];
 
         if (room.hotSeat.isBonus) {
             const { assignment, cards, ranking } = room.bonus;
@@ -517,11 +538,11 @@ export function filterRoomForPlayer(room, socketId) {
                 }
             }
         } else if (hotSeatPlayer) {
-            const baseCards = room.hotSeat.shuffledCards || hotSeatPlayer.cards;
+            const baseCards = room.hotSeat.shuffledCards || room.hotSeat.teams?.[hotSeatPlayer.team]?.shuffledCards || hotSeatPlayer.cards;
             // Each guesser gets their stable per-player shuffle; non-guessing phases keep stable order
-            const isGuesser = room.phase === 'guessing' && socketId !== room.hotSeat.playerId;
+            const isGuesser = room.phase === 'guessing' && socketId !== hotSeatPlayer.id;
             filtered.hotSeat = {
-                playerId: room.hotSeat.playerId,
+                playerId: hotSeatPlayer.id,
                 revealIndex: room.hotSeat.revealIndex,
                 revealedPositions: room.hotSeat.revealedPositions || [],
                 roundScores: room.hotSeat.roundScores,
@@ -530,6 +551,25 @@ export function filterRoomForPlayer(room, socketId) {
                 assignment: hotSeatPlayer.assignment,
                 cards: isGuesser ? (room.hotSeat.playerShuffles?.[socketId] || baseCards) : baseCards,
             };
+
+            if (room.teamGame) {
+                const { isDuel, order, step, teams, winner, decidedBy, revealedPositions } = room.hotSeat;
+                const { guess } = teams[hotSeatPlayer.team] || {};
+                const shown = guess ? revealedPositions.map((pos) => hotSeatPlayer.ranking[pos]) : [];
+                Object.assign(filtered.hotSeat, {
+                    isDuel,
+                    winner,
+                    decidedBy,
+                    team: hotSeatPlayer.team,
+                    // Which teams are playing this turn, and which have started their reveal
+                    playing: order,
+                    revealing: room.phase === 'reveal' ? order.slice(0, step + 1) : [],
+                    nextId: Object.values(room.players).find((p) => p.inSpotlight && p.team === order[step + 1])?.id || null,
+                    teamPoints: teams.map((t) => t?.points || 0),
+                    // Where the team put the cards revealed so far
+                    teamSpots: Object.fromEntries(shown.map((id) => [id, guess.indexOf(id) + 1])),
+                });
+            }
 
             // During reveal: include revealed cards by position + player's own guess
             if (room.phase === 'reveal' || room.phase === 'scores') {
@@ -544,12 +584,13 @@ export function filterRoomForPlayer(room, socketId) {
 
                 // Include this player's guess so they can see their own accuracy
                 const requestingPlayer = room.players[socketId];
-                if (requestingPlayer && requestingPlayer.currentGuess && socketId !== room.hotSeat.playerId) {
+                if (requestingPlayer && requestingPlayer.currentGuess && socketId !== room.hotSeat.playerId
+                    && (!room.teamGame || requestingPlayer.team === hotSeatPlayer.team)) {
                     filtered.hotSeat.myGuess = requestingPlayer.currentGuess;
                 }
 
                 // Send all guesses to the hot seat player so they can see guesser positions
-                if (socketId === room.hotSeat.playerId) {
+                if (socketId === room.hotSeat.playerId && !room.teamGame) {
                     const allGuesses = {};
                     for (const [id, player] of Object.entries(room.players)) {
                         if (id !== room.hotSeat.playerId && player.currentGuess) {

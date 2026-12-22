@@ -115,7 +115,8 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Timer slider can be dragged, with a bigger touch area. Text on screen can't be highlighted
 - [x] Tapping the room code copies the invite link
 - [x] 10 players on a phone: Start Game stays on screen, and the Spotlight screen fits
-- [ ] Player limit: the lobby shows /10 but the server allows 15. Decide on bigger rooms (cap Spotlight turns per round)
+- [x] Team mode for 4+ players, always on from 11, rooms up to 20. Each team guesses its own player; everyone gets at least one turn
+- [x] Removing the Spotlight player during their reveal no longer crashes the server, and the game moves on
 - [x] Stumped Everyone and Open Book cover the whole ranking
 - [x] No two players with the same name in a room
 - [x] Bonus round at the end of each round: everyone ranks the same five friends, scored against the group's average order. 6+ players, Mix and Close Friends only
