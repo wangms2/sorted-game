@@ -91,3 +91,8 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Name shown in the player's badge color; "Maya's ranking" line removed
 - [x] "Copy invite link" confirms the copy, or shows the link if copying fails
 - [x] One shorter How to Play for any number of players; scoring help on the reveal screen shortened to match
+
+# Card dragging and score card
+
+- [x] Cards keep their shape while dragged, and don't jump on release (shared `RankList.jsx`)
+- [x] Connection score is one line; "How scoring works" is a "?" in the score card
