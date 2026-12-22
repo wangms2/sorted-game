@@ -1,54 +1,10 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { DndContext, closestCenter, PointerSensor, TouchSensor, KeyboardSensor, useSensors, useSensor } from '@dnd-kit/core';
-import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
-
-function SortableCard({ id, text, rank }) {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
-
-    const baseTransform = CSS.Transform.toString(transform);
-    const style = {
-        transform: isDragging
-            ? `${baseTransform} rotate(3deg) scale(1.03)`
-            : baseTransform,
-        transition: isDragging ? transition : `${transition}, transform 150ms cubic-bezier(0.25, 1, 0.5, 1)`,
-        zIndex: isDragging ? 50 : 'auto',
-        boxShadow: isDragging
-            ? 'var(--shadow-chunky-drag)'
-            : 'var(--shadow-chunky)',
-    };
-
-    return (
-        <div
-            ref={setNodeRef}
-            style={style}
-            {...attributes}
-            {...listeners}
-            className={`flex items-center gap-3 bg-card border-3 rounded-2xl px-4 py-2.5 cursor-grab active:cursor-grabbing select-none touch-none
-                ${isDragging ? 'border-brand-dark' : 'border-charcoal'}`}
-        >
-            <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-brand text-charcoal font-display text-lg">
-                {rank}
-            </span>
-            <span className="text-charcoal font-medium text-base">{text}</span>
-            <span className="ml-auto text-charcoal/65">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                    <circle cx="7" cy="5" r="1.5" />
-                    <circle cx="13" cy="5" r="1.5" />
-                    <circle cx="7" cy="10" r="1.5" />
-                    <circle cx="13" cy="10" r="1.5" />
-                    <circle cx="7" cy="15" r="1.5" />
-                    <circle cx="13" cy="15" r="1.5" />
-                </svg>
-            </span>
-        </div>
-    );
-}
+import RankList from '../ui/RankList.jsx';
 
 export default function RankingScreen() {
     const { room, myPlayer, submitRanking, syncRanking, players } = useGameState();
@@ -73,12 +29,6 @@ export default function RankingScreen() {
         }
     }, [room?.phase, submitRanking]);
 
-    const sensors = useSensors(
-        useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-        useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
-        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-    );
-
     const cardMap = {};
     if (myPlayer?.cards) {
         for (const card of myPlayer.cards) {
@@ -86,18 +36,10 @@ export default function RankingScreen() {
         }
     }
 
-    const handleDragEnd = useCallback((event) => {
-        const { active, over } = event;
-        if (over && active.id !== over.id) {
-            setItems((prev) => {
-                const oldIndex = prev.indexOf(active.id);
-                const newIndex = prev.indexOf(over.id);
-                const newItems = arrayMove(prev, oldIndex, newIndex);
-                syncRanking(newItems);
-                return newItems;
-            });
-        }
-    }, [syncRanking]);
+    const handleReorder = (newItems) => {
+        setItems(newItems);
+        syncRanking(newItems);
+    };
 
     const handleLockIn = useCallback(() => {
         setPulsing(true);
@@ -162,20 +104,7 @@ export default function RankingScreen() {
 
                 {/* Sortable list */}
                 <div className="bg-surface rounded-2xl p-3 mb-3">
-                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                        <SortableContext items={items} strategy={verticalListSortingStrategy}>
-                            <div className="space-y-3">
-                                {items.map((id, index) => (
-                                    <SortableCard
-                                        key={id}
-                                        id={id}
-                                        text={cardMap[id]?.text || id}
-                                        rank={index + 1}
-                                    />
-                                ))}
-                            </div>
-                        </SortableContext>
-                    </DndContext>
+                    <RankList items={items} getText={(id) => cardMap[id]?.text || id} onReorder={handleReorder} tilt />
                 </div>
 
                 <div className="flex justify-between text-xs text-charcoal/65 px-2 mb-2 font-medium">

@@ -192,6 +192,31 @@ export default function RevealScreen() {
     const connectedCount = players.filter(p => p.connected).length;
     const readyCount = readyPlayers.size;
 
+    // "?" inside the score card, and the explanation it opens
+    const scoringButton = (
+        <button
+            onClick={() => setScoringOpen(!scoringOpen)}
+            aria-label="How scoring works"
+            aria-expanded={scoringOpen}
+            className="flex-shrink-0 p-1.5 cursor-pointer group"
+        >
+            <span className="w-5 h-5 flex items-center justify-center rounded-full border-2 border-charcoal/65 text-charcoal/65 text-xs font-bold group-hover:text-charcoal group-hover:border-charcoal transition">
+                {scoringOpen ? '✕' : '?'}
+            </span>
+        </button>
+    );
+    const scoringHelp = scoringOpen && (
+        <div className="text-charcoal/65 text-xs leading-relaxed text-center pt-1 pb-1.5">
+            <p>
+                <span className="font-semibold text-brand-dark">+2</span> right spot,{' '}
+                <span className="font-semibold text-brand-dark">+1</span> one spot off
+            </p>
+            {!isCoop && (
+                <p>Spotlight player: <span className="font-semibold text-brand-dark">+1</span> for each guess in the right spot</p>
+            )}
+        </div>
+    );
+
     return (
         <PageLayout>
             <div className="w-full max-w-lg animate-fade-in">
@@ -203,21 +228,6 @@ export default function RevealScreen() {
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">
                         {isMyRanking ? assignment?.prompt : <NamedPrompt assignment={assignment} playerId={targetPlayerId} />}
                     </h2>
-                    <button
-                        onClick={() => setScoringOpen(!scoringOpen)}
-                        className="text-charcoal/65 text-xs mt-2 cursor-pointer hover:text-charcoal transition font-medium"
-                    >
-                        {scoringOpen ? 'Hide scoring' : 'How scoring works'}
-                    </button>
-                    {scoringOpen && (
-                        <div className="mt-2 text-charcoal/65 text-xs leading-relaxed bg-surface rounded-xl px-4 py-3 text-left">
-                            <p><span className="font-semibold text-brand-dark">+2</span> right spot</p>
-                            <p><span className="font-semibold text-brand-dark">+1</span> one spot off</p>
-                            {!isCoop && (
-                                <p className="mt-1">Spotlight player: <span className="font-semibold text-brand-dark">+1</span> every time someone gets a card in the right spot</p>
-                            )}
-                        </div>
-                    )}
                 </div>
 
                 {/* Compact scoreboard bar */}
@@ -350,37 +360,31 @@ export default function RevealScreen() {
                                             counts[slot.pointsEarned]++;
                                         }
                                     }
-                                    const roundPts = Object.values(hotSeat.roundScores || {}).reduce((a, b) => a + b, 0);
                                     return (
-                                        <div className="bg-surface rounded-2xl px-4 py-3">
-                                            <div className="flex justify-center gap-4 mb-2">
-                                                <div className="text-center">
-                                                    <span className="text-brand-dark font-bold text-lg">{counts[2]}</span>
-                                                    <p className="text-charcoal/65 text-[10px] font-medium">Exact</p>
-                                                </div>
-                                                <div className="text-center">
-                                                    <span className="text-brand-dark/60 font-bold text-lg">{counts[1]}</span>
-                                                    <p className="text-charcoal/65 text-[10px] font-medium">Off by 1</p>
-                                                </div>
-                                                <div className="text-center">
-                                                    <span className="text-charcoal/65 font-bold text-lg">{counts[0]}</span>
-                                                    <p className="text-charcoal/65 text-[10px] font-medium">Missed</p>
-                                                </div>
+                                        <div className="bg-surface rounded-2xl px-3 py-1.5">
+                                            <div className="flex items-center justify-center gap-1">
+                                                <p className="text-center text-charcoal/65 text-xs font-medium">
+                                                    <span className="whitespace-nowrap">
+                                                        Connection Score: <span className="text-brand-dark font-bold">
+                                                            <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
+                                                        </span>
+                                                    </span>
+                                                    {' · '}
+                                                    <span className="whitespace-nowrap">{counts[2]} exact · {counts[1]} off by one · {counts[0]} missed</span>
+                                                </p>
+                                                {scoringButton}
                                             </div>
-                                            <div className="text-center text-charcoal/65 text-xs font-medium">
-                                                Connection Score: <span className="text-brand-dark font-bold">
-                                                    <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
-                                                </span>
-                                            </div>
+                                            {scoringHelp}
                                         </div>
                                     );
                                 })()}
                             </>
                         ) : (
-                            <div className="bg-surface rounded-2xl px-3 py-2.5">
-                                <h3 className="text-charcoal/65 text-[10px] uppercase tracking-wide mb-1.5 text-center font-medium">
-                                    Leaderboard
-                                </h3>
+                            <div className="bg-surface rounded-2xl px-3 pt-1 pb-2.5">
+                                <div className="flex items-center justify-center gap-1">
+                                    <h3 className="text-charcoal/65 text-[10px] uppercase tracking-wide font-medium">Leaderboard</h3>
+                                    {scoringButton}
+                                </div>
                                 <div className="flex items-center justify-center gap-x-2 gap-y-1.5 flex-wrap">
                                     {[...scoreEntries].sort((a, b) => b.totalScore - a.totalScore).map((entry) => (
                                         <div key={entry.id} className="flex items-center gap-1">
@@ -396,6 +400,7 @@ export default function RevealScreen() {
                                         </div>
                                     ))}
                                 </div>
+                                {scoringHelp}
                             </div>
                         )}
 

@@ -34,3 +34,7 @@
 
 - Explain the game once. Don't split instructions by mode or name the modes; add one line for what differs.
 - Every tap that does something invisible (like copying) needs visible feedback.
+
+- With dnd-kit, use `CSS.Translate` for lists with mixed heights and never override the `transition` from `useSortable`. Overriding it makes cards jump on release.
+- Check animations by measuring frames during a drag, not only with still screenshots.
+- Keep the reveal page short. New information goes inside an existing card where possible.
