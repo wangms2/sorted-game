@@ -481,6 +481,7 @@ function revealPosition(room, positionIndex) {
             spotlightId: revealPlayerId,
             topic: spotlightPlayer?.assignment?.topic || '',
             fact: spotlightPlayer?.assignment?.fact || '',
+            list: spotlightPlayer?.assignment?.list || '',
             guessScores: historyGuessScores,
             guesses: historyGuesses,
             // Worded for guessers, for the end-of-game awards

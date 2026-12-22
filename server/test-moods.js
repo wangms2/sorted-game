@@ -77,7 +77,7 @@ for (const [mood, size] of [['mix', 6], ['close_friends', 10]]) {
     check(`${mood}, ${size} players: other players still get unique decks`, allUnique(room.usedDeckIds) && room.usedDeckIds.length === 16 * (size - 1));
 }
 check('every question has all its wordings', FRIEND_QUESTIONS.length === 16 && FRIEND_QUESTIONS.every((q) => q.prompt.endsWith('?')
-    && [q.named, q.topic, q.fact].every((t) => t.split('{name}').length === 2)));
+    && [q.named, q.topic, q.fact, q.list].every((t) => !t.includes('undefined') && t.split('{name}').length === 2)));
 
 console.log('play again');
 const noop = () => {};

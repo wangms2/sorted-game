@@ -21,7 +21,29 @@ const PHRASES = {
     raccoon: 'is most likely to adopt a raccoon',
 };
 
-const entry = (id, prompt, named, topic) => ({ id: `friends_${id}`, label: 'Friends', prompt, named, topic, fact: `is ${topic}`, tier: 'light' });
+// The whole list, for awards: "Wasn't even close ranking Maya's picks for ..."
+const PICKS = {
+    zombies: 'surviving a zombie apocalypse',
+    dogs: "befriending a stranger's dog",
+    errand: 'turning an errand into an adventure',
+    phone: 'lasting without a phone',
+    commercial: 'crying at a commercial',
+    game_show: 'game show host',
+    laughing: 'laughing at the worst moment',
+    reality_show: 'winning a reality show',
+    dance_floor: 'starting a dance floor',
+    ticket: 'talking their way out of a ticket',
+    ghost: 'best ghost to be haunted by',
+    legend: 'local legend',
+    board_game: 'taking a board game seriously',
+    raccoon: 'adopting a raccoon',
+    heist: 'heist partner',
+    birthday: 'birthday planner',
+};
+
+const entry = (id, prompt, named, topic) => ({
+    id: `friends_${id}`, label: 'Friends', prompt, named, topic, fact: `is ${topic}`, list: `{name}'s picks for ${PICKS[id]}`, tier: 'light',
+});
 
 export const FRIEND_QUESTIONS = [
     ...Object.entries(PHRASES).map(([id, phrase]) => entry(

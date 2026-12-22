@@ -44,6 +44,7 @@
 - No emoji as icons for new features. They look lazy and generic. Use the game's own cards, colors and type.
 - The user turned down character art on the award cards. Keep them plain: colored strip, name, reason.
 - When an award is about one question, say it as one sentence: Nobody guessed "Seeing the world" would make life feel most complete for Maya. Not a question followed by an answer.
+- Match the wording to what was scored. Total Whiff is about all five cards, so it can't end in "loves most", which is only the top card.
 - Don't put a message in an orange box with a dark edge. It looks like a button.
 
 ## Self-contained tests each need their own port

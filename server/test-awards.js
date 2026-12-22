@@ -25,7 +25,7 @@ function turn(spotlightId, guesses) {
         lists[id] = guess;
     }
     return {
-        spotlightId, topic: 'which food {name} loves most', fact: 'is the food {name} loves most', guessScores, guesses: lists,
+        spotlightId, topic: 'which food {name} loves most', fact: 'is the food {name} loves most', list: "{name}'s favorite foods", guessScores, guesses: lists,
         ranking: CARDS.map((id) => ({ id, text: `Card ${id}` })),
     };
 }
@@ -57,6 +57,10 @@ const quoted = turn('Ann', { Bo: 'edcba', Cy: 'debca' });
 quoted.ranking.forEach((c) => { c.text = '"Hear me out"'; });
 check('quoted cards are not quoted twice', find(all([quoted], trio), 'Plot Twist').includes('guessed "Hear me out" is'));
 
+// A guess where no card is within one spot: zero points
+const whiff = turn('Ann', { Bo: 'cdeab', Cy: 'abcde' });
+check('Total Whiff is about the whole ranking', find(all([whiff], trio), 'Total Whiff') === "Bo: Wasn't even close ranking Ann's favorite foods", find(all([whiff], trio), 'Total Whiff'));
+
 const friends = turn('Ann', { Bo: 'edcba', Cy: 'debca' });
 friends.ranking.forEach((c) => { c.isPlayer = true; });
 check('player names are not quoted', find(all([friends], trio), 'Plot Twist')?.includes('guessed Card '));
@@ -82,7 +86,7 @@ check('Comeback Kid climbs from halfway to the end', /^Di: Climbed from 4th to 1
 awards = all([turn('Gone', { Ann: 'abcde', Bo: 'abcde' }), turn('Ann', { Bo: 'abced', Gone: 'abcde' })], trio);
 check('players who left get no awards', awards.length > 0 && awards.every((a) => !/Gone|undefined|Unknown/.test(a.winner + a.reason)), awards);
 
-// Many random games: always at most six, no repeats, and awards are shared around
+// Many random games: always at most six (3 players can tie on so much that only 2 are left), no repeats, and awards are shared around
 const shuffled = () => CARDS.slice().sort(() => Math.random() - 0.5).join('');
 let sane = true;
 let spread = 0;
@@ -93,12 +97,12 @@ for (let g = 0; g < GAMES; g++) {
     const history = names.map((s) => turn(s, Object.fromEntries(names.filter((n) => n !== s).map((n) => [n, shuffled()]))));
     const picks = pickAwards(history, people(...names));
     const labels = picks.map((a) => a.label);
-    if (picks.length < 3 || picks.length > 6 || new Set(labels).size !== labels.length) sane = false;
+    if (picks.length < (names.length === 3 ? 2 : 3) || picks.length > 6 || new Set(labels).size !== labels.length) sane = false;
     if (picks.some((a) => /undefined|NaN|Infinity|\{name\}/.test(a.winner + a.reason + a.color))) sane = false;
     spread += new Set(picks.flatMap((a) => a.ids)).size;
     labels.forEach((l) => { counts[l] = (counts[l] || 0) + 1; });
 }
-check('3 to 6 different awards in every random game', sane);
+check('a sensible number of different awards in every random game', sane);
 check('awards reach several players', spread / GAMES > 3, spread / GAMES);
 console.log(`  average players with an award: ${(spread / GAMES).toFixed(1)}`);
 console.log('  how often each award shows:', Object.fromEntries(

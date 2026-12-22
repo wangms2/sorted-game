@@ -123,12 +123,13 @@ function plotTwist(history, name) {
     })));
 }
 
+// Zero points: every card was at least two spots off
 function totalWhiff(history, name) {
     return strongest(history.flatMap((turn) => Object.entries(turn.guessScores)
         .filter(([, score]) => score.points === 0)
         .map(([id]) => ({
             label: 'Total Whiff', color: PLUM, ids: [id, turn.spotlightId], strength: 0,
-            winner: name(id), reason: `Had no idea ${turn.topic}`,
+            winner: name(id), reason: `Wasn't even close ranking ${turn.list}`,
         }))));
 }
 
@@ -146,6 +147,7 @@ export function pickAwards(history, players, max = MAX_AWARDS) {
         ...turn,
         topic: (turn.topic || '').replace('{name}', () => players[turn.spotlightId].name),
         fact: (turn.fact || '').replace('{name}', () => players[turn.spotlightId].name),
+        list: (turn.list || '').replace('{name}', () => players[turn.spotlightId].name),
         guessScores: Object.fromEntries(Object.entries(turn.guessScores).filter(([id]) => players[id])),
         guesses: Object.fromEntries(Object.entries(turn.guesses || {}).filter(([id]) => players[id])),
     })).filter((turn) => Object.keys(turn.guessScores).length);

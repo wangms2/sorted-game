@@ -82,6 +82,7 @@ export function dealRound(room) {
             named: entry.named,
             topic: entry.topic,
             fact: entry.fact,
+            list: entry.list,
             tier: entry.tier,
         };
         room.players[socketId].cards = cards;
