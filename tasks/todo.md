@@ -42,10 +42,10 @@ All Phase 7 items complete. Summary:
 
 - [x] Anonymous per-browser ID sent on create/join
 - [x] Record players at game start and on mid-game join
-- [x] Store in Upstash Redis, memory fallback for dev
+- [x] Store in Cloudflare D1 (first version used Upstash Redis), memory fallback for dev
 - [x] `/admin` page and `/api/admin/stats`, gated by `ADMIN_PASSWORD`
 - [x] Tests (`server/test-admin-stats.js`), existing suites, browser check
 
 ## Review
 
-Render's free tier wipes its disk on restart, so counts go to an external store. Recording is fire-and-forget: a database outage does not affect games.
+Render's free tier wipes its disk on restart, so counts go to an external store. D1 was chosen over Upstash because Daily Battle already uses Cloudflare, so no extra account is needed. Recording is fire-and-forget: a database outage does not affect games.
