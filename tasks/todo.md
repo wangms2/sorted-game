@@ -123,5 +123,5 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Sudden Death: a tie for 1st is settled by guessing someone who isn't tied, with everyone else backing a side
 - [x] A player whose connection drops mid-game rejoins by themselves (their screen used to freeze until a reload)
 - [x] Group Mind award for the bonus rounds
-- [x] Save each game: date, players, rounds, mood, length, finished, nicknames, scores. Nicknames deleted after 30 days
-- [ ] Show game stats on the admin page (`peanut-landing`, waiting on repo access)
+- [x] Save each game: date, players, rounds, mood, length, finished, nicknames, scores. Nicknames deleted after a year (first 30 days, changed by request)
+- [x] Show game stats on the admin page (`peanut-landing` PR #5)
