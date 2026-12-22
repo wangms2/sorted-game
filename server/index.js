@@ -64,7 +64,15 @@ app.get('*', (_req, res, next) => {
 function emitGuessPreview(io, room, bypassThrottle) {
     if (room.mode === 'coop' || room.phase !== 'guessing' || !room.hotSeat) return;
     const now = Date.now();
-    if (!bypassThrottle && room._lastPreviewEmit && now - room._lastPreviewEmit < 150) return;
+    const waitMs = bypassThrottle ? 0 : (room._lastPreviewEmit || 0) + 150 - now;
+    if (waitMs > 0) {
+        // Too soon after the last update. Send one when the wait is over, so no move is lost.
+        room._previewTimer ??= setTimeout(() => {
+            room._previewTimer = null;
+            emitGuessPreview(io, room, true);
+        }, waitMs);
+        return;
+    }
     room._lastPreviewEmit = now;
 
     const hotSeatSocketId = room.hotSeat.playerId;

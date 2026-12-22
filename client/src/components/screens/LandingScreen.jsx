@@ -120,7 +120,7 @@ export default function LandingScreen() {
                     rel="noopener noreferrer"
                     className="mt-6 block text-center text-sm text-charcoal/65 hover:text-charcoal transition-colors"
                 >
-                    More from Peanut Builds
+                    more from peanut builds
                 </a>
             </Card>
         </PageLayout>

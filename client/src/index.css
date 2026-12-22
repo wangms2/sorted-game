@@ -219,6 +219,40 @@ body {
     animation: hit 500ms ease-out 200ms both;
 }
 
+/* A guess number changing on the spotlight player's screen, and the name of whoever moved it */
+@keyframes roll {
+    from {
+        transform: translateY(-110%);
+    }
+}
+
+@utility animate-roll {
+    animation: roll 350ms ease-out;
+}
+
+@keyframes bump {
+    40% {
+        transform: scale(1.18);
+    }
+}
+
+@utility animate-bump {
+    animation: bump 450ms ease-out;
+}
+
+/* The cards lighting up top to bottom after a perfect guess. Keeps the flip in the list so
+   the last card still finishes turning over. */
+@keyframes perfect-glow {
+    40% {
+        scale: 1.04;
+        background-color: #FFDDB3;
+    }
+}
+
+@utility animate-perfect {
+    animation: card-flip-in 300ms ease-out both, perfect-glow 550ms ease-in-out var(--glow-delay);
+}
+
 @keyframes confetti {
     to {
         transform: translateY(110vh) rotate(var(--spin));
