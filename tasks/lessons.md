@@ -27,3 +27,7 @@
 ## Visual Design
 - **Orange is part of Sorted's identity.** Tweak its shade, don't replace it
 - Keep colors soft and slightly muted. Bright primary colors feel wrong for this game, name tags included
+
+## Copy
+- Plain, short wording. No three-beat slogans like "Rank it. Guess it. Prove it."
+- Don't label what's already obvious. If a heading repeats the line next to it, cut it

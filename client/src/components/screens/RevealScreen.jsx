@@ -195,11 +195,10 @@ export default function RevealScreen() {
             <div className="w-full max-w-lg animate-fade-in">
                 {/* Header */}
                 <div className="text-center mb-5">
-                    <p className="text-charcoal text-sm uppercase tracking-wide mb-1 font-medium">
+                    <p className="text-charcoal text-sm uppercase tracking-wide mb-1 max-sm:mb-4 font-medium">
                         {targetName}&apos;s Ranking
                         {isCoop && <span className="ml-2 text-brand-dark">({isSecondReveal ? '2/2' : '1/2'})</span>}
                     </p>
-                    <p className="text-charcoal/65 text-xs font-semibold tracking-widest uppercase mb-1">{assignment?.label}</p>
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
                     <button
                         onClick={() => setScoringOpen(!scoringOpen)}
@@ -240,22 +239,6 @@ export default function RevealScreen() {
                     ))}
                 </div>
 
-                {/* Player legend (for spotlight player with allGuesses) */}
-                {allGuesses && (
-                    <div className="flex flex-wrap justify-center gap-1.5 mb-3">
-                        {(room.playerOrder || [])
-                            .filter(id => id !== hotSeat.playerId && room.players[id]?.connected)
-                            .map(id => (
-                                <span
-                                    key={id}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-white"
-                                    style={{ backgroundColor: playerColors[id] }}
-                                >
-                                    {room.players[id]?.name}
-                                </span>
-                            ))}
-                    </div>
-                )}
 
                 {/* Scale label + column legend */}
                 <div className="flex items-center gap-3 px-4 mb-2 text-xs text-charcoal/65 font-medium">

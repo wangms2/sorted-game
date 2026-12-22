@@ -143,7 +143,7 @@ function deriveInsights(gameHistory, playerMap) {
     for (const entry of gameHistory) {
         const scores = Object.values(entry.guessScores);
         if (scores.length >= 2 && scores.every(s => s.points <= 3)) {
-            conditional.push({ emoji: '🤷', label: 'Stumped Everyone', text: `Nobody could figure out ${getName(entry.spotlightId)}'s ${entry.assignmentLabel}` });
+            conditional.push({ emoji: '🤷', label: 'Stumped Everyone', text: `Nobody could figure out ${getName(entry.spotlightId)} (${entry.assignmentLabel})` });
         }
     }
 
@@ -169,7 +169,7 @@ function deriveInsights(gameHistory, playerMap) {
     for (const entry of gameHistory) {
         const scores = Object.values(entry.guessScores);
         if (scores.length >= 2 && scores.every(s => s.points >= 8)) {
-            conditional.push({ emoji: '📖', label: 'Open Book', text: `Everyone could read ${getName(entry.spotlightId)}'s ${entry.assignmentLabel}` });
+            conditional.push({ emoji: '📖', label: 'Open Book', text: `Everyone could read ${getName(entry.spotlightId)} (${entry.assignmentLabel})` });
         }
     }
 
@@ -283,9 +283,6 @@ export default function EndScreen() {
                         </div>
 
                         <Card className="mb-6">
-                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
-                                Final Standings
-                            </h3>
                             <div className="space-y-3">
                                 {leaderboard.map((player) => {
                                     const isWinner = player.score === winner.score;

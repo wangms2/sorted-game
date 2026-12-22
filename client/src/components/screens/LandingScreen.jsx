@@ -45,7 +45,7 @@ export default function LandingScreen() {
             <Card className="w-full max-w-md animate-fade-in">
                 <SortedTitle />
                 <p className="text-center text-charcoal/65 mb-8 font-medium">
-                    Rank it. Guess it. Prove you know your friends.
+                    How well do you know your friends?
                 </p>
 
                 {!mode && (
@@ -120,7 +120,7 @@ export default function LandingScreen() {
                     rel="noopener noreferrer"
                     className="mt-6 block text-center text-sm text-charcoal/65 hover:text-charcoal transition-colors"
                 >
-                    Check out other things I'm building
+                    More from Peanut Builds
                 </a>
             </Card>
         </PageLayout>

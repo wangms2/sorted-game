@@ -82,3 +82,4 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Bounce on an exact guess, confetti at the end
 - [x] Ties share a medal, crown no longer covers the timer or cards, no empty gap for the Spotlight player
 - [x] Each new screen starts at the top
+- [x] Removed repeated text: deck name above the prompt, "Lobby", "Competitive", "Final Standings", extra waiting line, second name-tag row on the reveal

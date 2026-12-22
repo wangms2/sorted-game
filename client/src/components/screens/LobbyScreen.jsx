@@ -54,7 +54,6 @@ export default function LobbyScreen() {
     return (
         <PageLayout>
             <Card className="w-full max-w-md animate-fade-in">
-                <h2 className="font-display text-2xl font-normal text-charcoal mb-1">Lobby</h2>
                 <div className="flex items-center gap-3 mb-2">
                     <span className="text-charcoal/65">Room Code:</span>
                     <span className="font-display text-3xl tracking-widest text-charcoal bg-surface px-4 py-1 rounded-xl select-all font-normal">
@@ -296,9 +295,9 @@ export default function LobbyScreen() {
                             Waiting for host to start the game...
                         </p>
                     )}
-                    {playerCount >= 2 && (
+                    {playerCount === 2 && (
                         <p className="text-charcoal/65 text-xs text-center mt-1 font-medium">
-                            {playerCount === 2 ? '🤝 Duo Mode' : '⚔️ Competitive'}
+                            🤝 Duo Mode
                         </p>
                     )}
                 </div>
