@@ -191,13 +191,13 @@ try {
     saved = game("mode = 'teams'");
     check('team games save turns per team, team scores and sides', saved?.rounds === 7 && saved.team_scores === '[0,0]' && playersIn(saved.id).map((p) => p.team).sort().join() === '0,0,1,1');
 
-    for (const [id, days] of [['old', 31], ['recent', 29]]) {
+    for (const [id, days] of [['old', 366], ['recent', 364]]) {
         db.prepare("INSERT INTO games (id, day, started_at, players, rounds, mood, mode, timer) VALUES (?, '2020-01-01', ?, 1, 1, 'mix', 'solo', 60)").run(id, new Date(Date.now() - days * 86400000).toISOString());
         db.prepare("INSERT INTO game_players (game_id, seat, name, score) VALUES (?, 0, 'Someone', 12)").run(id);
     }
     children.push(await startServer(3189, D1_ENV));
     await sleep(300);
-    check('nicknames are deleted after 30 days and scores are kept', playersIn('old')[0].name === null && playersIn('old')[0].score === 12 && playersIn('recent')[0].name === 'Someone');
+    check('nicknames are deleted after a year and scores are kept', playersIn('old')[0].name === null && playersIn('old')[0].score === 12 && playersIn('recent')[0].name === 'Someone');
     [...g7.sockets, ...g8.sockets, ...team].forEach((s) => s.disconnect());
 
     const before = requests;

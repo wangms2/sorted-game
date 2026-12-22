@@ -6,7 +6,7 @@ import { winningTeam } from './teams.js';
 // shared admin page in the peanut-landing repo. Without credentials, nothing is
 // recorded. Days are calendar days in STATS_TIMEZONE.
 
-const NAME_DAYS = 30; // nicknames are deleted after this many days, the rest is kept
+const NAME_DAYS = 365; // nicknames are deleted after this many days, the rest is kept
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const DATABASE_ID = process.env.CLOUDFLARE_D1_DATABASE_ID;
