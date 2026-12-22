@@ -3,6 +3,8 @@ import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Button from '../ui/Button.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
+import GuessBadge from '../ui/GuessBadge.jsx';
+import Confetti from '../ui/Confetti.jsx';
 import { playerColor } from '../../utils/playerColors.js';
 
 function CountUpNumber({ value, prefix = '' }) {
@@ -51,7 +53,7 @@ export default function RevealScreen() {
     const allRevealed = revealIndex >= 5;
     const myGuess = hotSeat.myGuess || null;
     const guesserId = hotSeat.guesserId || null;
-    const perfectGuessers = new Set(hotSeat.perfectGuessers || []);
+    const perfectIds = (allRevealed && hotSeat.perfectGuessers) || [];
     const readyPlayers = new Set(hotSeat.readyPlayers || []);
     const iAmReady = myId ? readyPlayers.has(myId) : false;
 
@@ -117,19 +119,14 @@ export default function RevealScreen() {
         return guesserIds.map(id => {
             const guessPos = allGuesses[id].indexOf(slot.card?.id);
             if (guessPos === -1) return null;
-            const accuracy = Math.abs((guessPos + 1) - slot.position);
             return (
-                <span
+                <GuessBadge
                     key={id}
-                    className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-white
-                        ${accuracy === 0 ? 'animate-hit ring-1 ring-brand ring-offset-1 ring-offset-white shadow-md' : ''}`}
-                    style={{
-                        backgroundColor: playerColors[id],
-                        opacity: accuracy >= 2 ? 0.35 : 1,
-                    }}
-                >
-                    {guessPos + 1}
-                </span>
+                    position={guessPos + 1}
+                    actual={slot.position}
+                    color={playerColors[id]}
+                    className={guessPos + 1 === slot.position ? 'animate-hit' : ''}
+                />
             );
         });
     }
@@ -146,7 +143,6 @@ export default function RevealScreen() {
                 roundPoints: roundScores[id] ?? 0,
                 totalScore: p.score,
                 isHotSeat: id === hotSeat.playerId,
-                isPerfect: perfectGuessers.has(id),
             };
         })
         .filter(Boolean);
@@ -187,6 +183,16 @@ export default function RevealScreen() {
         if (nextHotSeatName) return `Next Spotlight: ${nextHotSeatName}`;
         if (moreHotSeats) return 'Next Spotlight';
         return `Next Round (${currentRound + 1}/${totalRounds})`;
+    }
+
+    // "Perfect! Theo and Sam got all 5", worded for whoever is looking
+    function perfectMessage() {
+        const names = perfectIds
+            .filter((id) => id !== myId && room.players[id])
+            .map((id) => room.players[id].name);
+        if (perfectIds.includes(myId)) names.unshift('You');
+        const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+        return `Perfect! ${list} got all 5${isMyRanking ? ' of yours' : ''}`;
     }
 
     const connectedCount = players.filter(p => p.connected).length;
@@ -241,9 +247,6 @@ export default function RevealScreen() {
                                 {entry.name}
                             </span>
                             {entry.isHotSeat && <span className="text-brand-dark text-[10px]">&#x2605;</span>}
-                            {allRevealed && entry.isPerfect && (
-                                <span className="text-brand-dark text-[10px]" title="Perfect 5/5!">&#x1F3AF;</span>
-                            )}
                             <span className={`font-bold text-xs ${entry.roundPoints > 0 ? 'text-brand-dark' : 'text-charcoal/65'}`}>
                                 <CountUpNumber value={entry.roundPoints} prefix="+" />
                             </span>
@@ -276,10 +279,11 @@ export default function RevealScreen() {
                         return (
                             <div
                                 key={slot.position}
+                                style={{ '--glow-delay': `${500 + slot.index * 130}ms` }}
                                 onClick={() => canReveal && !slot.revealed && !allRevealed && revealNext(slot.index)}
                                 className={`rounded-2xl transition-all duration-300
                                     ${slot.revealed
-                                        ? `bg-card ${bgAccent} border-3 ${borderColor} ${slot.pointsEarned ? 'shadow-[0_4px_0_currentColor] text-brand-dark' : 'shadow-chunky'} animate-card-flip`
+                                        ? `bg-card ${bgAccent} border-3 ${borderColor} ${slot.pointsEarned ? 'shadow-[0_4px_0_currentColor] text-brand-dark' : 'shadow-chunky'} ${perfectIds.length ? 'animate-perfect' : 'animate-card-flip'}`
                                         : `bg-surface border-3 border-surface ${canReveal && !allRevealed ? 'cursor-pointer hover:border-brand/30 hover:bg-surface/80 active:scale-[0.98]' : ''}`}`}
                             >
                                 <div className={`flex items-center gap-3 px-4 py-3 short:py-2 ${useTwoRowBadges ? 'short:py-1.5' : ''}`}>
@@ -347,7 +351,15 @@ export default function RevealScreen() {
                     </div>
                 )}
 
-                {/* Post-reveal: total scores + perfect guess */}
+                {/* Perfect guess */}
+                {perfectIds.length > 0 && (
+                    <p className="font-display text-2xl leading-tight text-brand-dark text-center text-balance mb-4 short:mb-3 animate-slide-up">
+                        {perfectMessage()}
+                    </p>
+                )}
+                {perfectIds.length > 0 && (isMyRanking || perfectIds.includes(myId)) && <Confetti />}
+
+                {/* Post-reveal: total scores */}
                 {allRevealed && (
                     <div className="space-y-3 mb-2">
                         {isCoop ? (
@@ -401,17 +413,6 @@ export default function RevealScreen() {
                                     ))}
                                 </div>
                                 {scoringHelp}
-                            </div>
-                        )}
-
-                        {perfectGuessers.size > 0 && (
-                            <div className="bg-brand/10 border-2 border-brand/30 rounded-2xl p-3 text-center">
-                                <p className="text-brand-dark font-bold text-sm mb-1">&#x1F3AF; Perfect Guess!</p>
-                                {[...perfectGuessers].map(id => (
-                                    <p key={id} className="text-charcoal text-sm font-medium">
-                                        {room.players[id]?.name} got all 5 right!
-                                    </p>
-                                ))}
                             </div>
                         )}
                     </div>

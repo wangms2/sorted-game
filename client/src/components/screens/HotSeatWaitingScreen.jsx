@@ -1,27 +1,8 @@
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
+import GuessBadge from '../ui/GuessBadge.jsx';
 import { playerColor } from '../../utils/playerColors.js';
-
-function GuesserBadge({ position, color, locked, accuracy }) {
-    // accuracy: 0 = exact, 1 = off-by-one, 2+ = way off
-    const isExact = accuracy === 0;
-    const isFarOff = accuracy >= 2;
-    return (
-        <span
-            className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-white shrink-0
-                ${locked ? 'ring-2 ring-white shadow-md' : ''}
-                ${isExact ? 'ring-1 ring-brand ring-offset-1 ring-offset-white shadow-md' : ''}`}
-            style={{
-                backgroundColor: color,
-                opacity: isFarOff ? 0.35 : 1,
-                transition: 'all 300ms ease',
-            }}
-        >
-            {position}
-        </span>
-    );
-}
 
 export default function HotSeatWaitingScreen() {
     const { room, myPlayer, players, guessPreview } = useGameState();
@@ -53,7 +34,6 @@ export default function HotSeatWaitingScreen() {
         guesserColors[id] = playerColor(i);
     });
 
-    const unguessedCount = guessers.filter((p) => !p.hasGuessed).length;
     const totalGuessers = guessers.length;
     const useTwoRowLayout = totalGuessers >= 5;
 
@@ -73,8 +53,9 @@ export default function HotSeatWaitingScreen() {
                 <div className="flex flex-wrap justify-center gap-1.5 mb-4 short:mb-2.5">
                     {guessers.map((g) => (
                         <span
-                            key={g.id}
-                            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium text-white"
+                            // A new key replays the pulse each time this person moves a card
+                            key={`${g.id}:${guessPreview?.[g.id]?.guess.join()}`}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium text-white animate-bump"
                             style={{ backgroundColor: guesserColors[g.id] }}
                         >
                             {g.name}
@@ -90,17 +71,17 @@ export default function HotSeatWaitingScreen() {
                             const card = cardMap[cardId];
                             const badges = guessers.map((g) => {
                                 const draft = guessPreview?.[g.id];
-                                if (!draft) return null;
+                                // Hold the space, so card text doesn't re-wrap when guesses arrive
+                                if (!draft) return <span key={g.id} className="w-6 h-6 shrink-0" />;
                                 const guessPos = draft.guess.indexOf(cardId);
                                 if (guessPos === -1) return null;
-                                const accuracy = Math.abs((guessPos + 1) - (index + 1));
                                 return (
-                                    <GuesserBadge
+                                    <GuessBadge
                                         key={g.id}
                                         position={guessPos + 1}
+                                        actual={index + 1}
                                         color={guesserColors[g.id]}
                                         locked={draft.locked}
-                                        accuracy={accuracy}
                                     />
                                 );
                             });
@@ -137,11 +118,8 @@ export default function HotSeatWaitingScreen() {
                     </div>
                 </div>
 
-                {/* Progress footer */}
                 <p className="text-center text-charcoal/65 text-xs">
-                    {unguessedCount > 0
-                        ? `${totalGuessers - unguessedCount}/${totalGuessers} locked in`
-                        : 'All guesses locked in!'}
+                    Numbers show where each person put that card
                 </p>
             </div>
         </PageLayout>
