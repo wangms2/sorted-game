@@ -27,6 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
+- `node test-admin-stats.js` is self-contained and starts its own servers.
 - 227 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
@@ -42,6 +43,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `roomManager.js` – Room lifecycle, reconnection logic
   - `gameEngine.js` – Game logic, scoring, timers
   - `deckManager.js` – Card dealing, round assignment
+  - `stats.js` – Daily unique players/games, stored in Upstash Redis (memory fallback for dev)
+  - `adminRoutes.js` – `/api/admin/stats`, gated by `ADMIN_PASSWORD`; UI is `client/src/components/admin/` at `/admin`
 - `shared/` – Shared between client and server
   - `deck.json` – 3,750 cards (150 decks × 25 cards). **Generated** — edit `scripts/deck-gen/` and run `npm run deck:build`.
   - `socketEvents.js` – Event constants (ESM)
@@ -110,6 +113,6 @@ Defined in `shared/socketEvents.js`. Key events:
 
 ## Additional Context
 - The game is designed for 3–10 players, browser‑based, no sign‑up required.
-- All state is ephemeral (in‑memory). Rooms are not persisted.
+- All state is ephemeral (in‑memory). Rooms are not persisted. The only persisted data is daily stats (`server/stats.js`).
 - Mobile‑friendly touch drag‑and‑drop via dnd‑kit sensors.
 - The client proxies API requests to the server via Vite config.

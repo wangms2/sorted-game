@@ -36,3 +36,16 @@ All Phase 7 items complete. Summary:
 4. **Tests**: 14 new tests covering: hot seat disconnect in reveal → auto-reveal after 10s, hot seat disconnect in guessing → auto-reveal after transition, reconnect cancels auto-reveal + manual reveal still works.
 
 5. **Regression**: All 227 tests pass (8 + 61 + 41 + 35 + 37 + 31 + 14). Client builds cleanly (76 modules, 310KB JS).
+
+
+# Admin page: daily players
+
+- [x] Anonymous per-browser ID sent on create/join
+- [x] Record players at game start and on mid-game join
+- [x] Store in Upstash Redis, memory fallback for dev
+- [x] `/admin` page and `/api/admin/stats`, gated by `ADMIN_PASSWORD`
+- [x] Tests (`server/test-admin-stats.js`), existing suites, browser check
+
+## Review
+
+Render's free tier wipes its disk on restart, so counts go to an external store. Recording is fire-and-forget: a database outage does not affect games.

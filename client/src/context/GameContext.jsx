@@ -1,6 +1,7 @@
 import { createContext, useState, useCallback, useEffect, useRef } from 'react';
 import useSocket from '../hooks/useSocket.js';
 import { EVENTS } from '@shared/socketEvents.js';
+import { getDeviceId } from '../utils/deviceId.js';
 
 export const GameContext = createContext(null);
 
@@ -53,12 +54,12 @@ export function GameProvider({ children }) {
     }, [tryReconnect]);
 
     const createRoom = useCallback(
-        (playerName) => emit(EVENTS.CREATE_ROOM, { playerName }),
+        (playerName) => emit(EVENTS.CREATE_ROOM, { playerName, deviceId: getDeviceId() }),
         [emit]
     );
 
     const joinRoom = useCallback(
-        (roomCode, playerName) => emit(EVENTS.JOIN_ROOM, { roomCode, playerName }),
+        (roomCode, playerName) => emit(EVENTS.JOIN_ROOM, { roomCode, playerName, deviceId: getDeviceId() }),
         [emit]
     );
 
