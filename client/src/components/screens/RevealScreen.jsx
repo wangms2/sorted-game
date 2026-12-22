@@ -349,10 +349,7 @@ export default function RevealScreen() {
                                     {allRevealed && <PointsGained points={connectionGained} />}
                                 </span>
                                 {allRevealed && (
-                                    <>
-                                        {' · '}
-                                        <span className="whitespace-nowrap">{countOf(2)} exact · {countOf(1)} off by one · {countOf(0)} missed</span>
-                                    </>
+                                    <span className="block">{countOf(2)} exact · {countOf(1)} off by one · {countOf(0)} missed</span>
                                 )}
                             </p>
                             {scoringButton}
