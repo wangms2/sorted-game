@@ -112,7 +112,7 @@ export default function GuessingScreen() {
 
                 {/* Sortable list */}
                 <div className="bg-surface rounded-2xl p-3 mb-3">
-                    <RankList items={items} getText={(id) => cardMap[id]?.guessText || cardMap[id]?.text || id} onReorder={handleReorder} />
+                    <RankList items={items} renderText={(id) => cardMap[id]?.guessText || cardMap[id]?.text || id} onReorder={handleReorder} />
                 </div>
 
                 <div className="flex justify-between text-xs text-charcoal/65 px-2 mb-2 font-medium">

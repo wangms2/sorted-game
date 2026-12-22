@@ -11,6 +11,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { cardForGuessers, overriddenCards } from './voice.mjs';
 import { toFact, toTopic } from './statement.mjs';
+import { LISTS } from './lists.mjs';
 import { DECK_SPECS } from './deck-specs.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -142,7 +143,9 @@ async function main() {
         for (const text of named ? [topic, fact] : []) {
             if (text.split('{name}').length !== 2 || text.includes('?')) errors.push(`${id}: add an override in statement.mjs for "${text}"`);
         }
-        decks.push({ id, label, prompt, named, topic, fact, tier, personal, cards });
+        const list = LISTS[id] || '';
+        if (list.split('{name}').length !== 2) errors.push(`${id}: add wording with {name} to lists.mjs`);
+        decks.push({ id, label, prompt, named, topic, fact, list, tier, personal, cards });
     }
 
     for (const deckId of cardsByDeck.keys()) {

@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { shuffle } from './deckManager.js';
+import { hasBonusRound } from './bonusRound.js';
 
 const rooms = new Map();
 const socketToRoom = new Map();
@@ -37,7 +38,7 @@ function createPlayer(name, socketId, deviceId) {
         id: socketId,
         name,
         sessionToken: uuidv4(),
-        deviceId, // stats only; never sent to clients
+        deviceId, // for stats and returning to a seat; never sent to clients
         score: 0,
         assignment: null,
         cards: [],
@@ -81,10 +82,27 @@ export function createRoom(playerName, socketId, deviceId = null) {
     return room;
 }
 
+const NAME_TAKEN = 'That name is taken in this room. Pick another.';
+
+// The players using a name, ignoring capitals and extra spaces
+function playersNamed(room, name) {
+    const plain = (text) => text.trim().replace(/\s+/g, ' ').toLowerCase();
+    return Object.values(room.players).filter((p) => plain(p.name) === plain(name));
+}
+
 export function joinRoom(code, playerName, socketId, deviceId = null) {
     const upperCode = code.toUpperCase();
     const room = rooms.get(upperCode);
     if (!room) return { error: 'Room not found' };
+
+    const [sameName] = playersNamed(room, playerName);
+    if (sameName) {
+        if (sameName.connected) return { error: NAME_TAKEN };
+        // Someone who dropped out is back on the same device: give them their seat
+        if (deviceId && sameName.deviceId === deviceId) return reconnectPlayer(sameName.sessionToken, upperCode, socketId);
+        // From another device, they can take their seat back on the mid-game join screen
+        if (room.phase === 'lobby') return { error: NAME_TAKEN };
+    }
     if (Object.keys(room.players).length >= 15) return { error: 'Room is full' };
 
     const player = createPlayer(playerName, socketId, deviceId);
@@ -108,6 +126,7 @@ export function rejoinAsPlayer(room, socketId, targetPlayerId) {
 
     const target = room.players[targetPlayerId];
     if (!target || target.connected) return { error: 'Player not available to take over' };
+    if (playersNamed(room, joiner.name).some((p) => p !== joiner && p !== target)) return { error: NAME_TAKEN };
 
     // Clear disconnect timer for the target
     const timerId = disconnectTimers.get(targetPlayerId);
@@ -167,6 +186,9 @@ export function rejoinAsPlayer(room, socketId, targetPlayerId) {
 export function joinAsGuesser(room, socketId) {
     const player = room.players[socketId];
     if (!player || !player.pendingMidGameChoice) return { error: 'Not pending choice' };
+    if (playersNamed(room, player.name).length > 1) {
+        return { error: `${player.name} dropped out of this game. If that's you, tap their name. If not, leave and pick another name.` };
+    }
 
     player.guesserOnly = true;
     player.pendingMidGameChoice = false;
@@ -355,6 +377,8 @@ export function filterRoomForPlayer(room, socketId) {
         timerEndAt: room.timerEndAt,
         serverNow: Date.now(), // lets each device correct for its own clock being off
         gameHistory: room.gameHistory || [],
+        // Whether a bonus round comes after this round's last spotlight
+        bonusNext: room.phase === 'reveal' && hasBonusRound(room),
         hotSeat: null,
         players: {},
     };
@@ -408,7 +432,17 @@ export function filterRoomForPlayer(room, socketId) {
         const isCoop = room.mode === 'coop';
         const hotSeatPlayer = room.players[room.hotSeat.playerId];
 
-        if (isCoop) {
+        if (room.hotSeat.isBonus) {
+            const { assignment, cards, ranking } = room.bonus;
+            filtered.hotSeat = {
+                ...room.hotSeat,
+                assignment,
+                cards,
+                // Only the spots revealed so far
+                revealedRanking: Object.fromEntries(room.hotSeat.revealedPositions.map((pos) => [pos, ranking[pos]])),
+                myGuess: room.players[socketId]?.currentGuess || null,
+            };
+        } else if (isCoop) {
             const isSecondReveal = room.hotSeat.coopPhase === 'reveal_second';
             // During guessing: each player guesses the OTHER player's ranking
             // During reveal: show whose ranking is being revealed

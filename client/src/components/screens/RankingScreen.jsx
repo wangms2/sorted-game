@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
+import CardText from '../ui/CardText.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
 import RankList from '../ui/RankList.jsx';
@@ -92,8 +93,11 @@ export default function RankingScreen() {
                     <div className="mb-3 short:mb-1.5">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.rankingTimerSeconds} />
                     </div>
+                    {assignment?.isBonus && <p className="font-display text-brand-dark mb-1 short:mb-0.5">Bonus Round</p>}
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
-                    <p className="text-charcoal/65 text-xs mt-2 short:mt-1">Others will try to guess your order</p>
+                    <p className="text-charcoal/65 text-xs mt-2 short:mt-1">
+                        {assignment?.isBonus ? 'Match the group\u2019s average order to score' : 'Others will try to guess your order'}
+                    </p>
                 </div>
 
                 {/* Scale labels */}
@@ -104,7 +108,7 @@ export default function RankingScreen() {
 
                 {/* Sortable list */}
                 <div className="bg-surface rounded-2xl p-3 mb-3">
-                    <RankList items={items} getText={(id) => cardMap[id]?.text || id} onReorder={handleReorder} tilt />
+                    <RankList items={items} renderText={(id) => <CardText card={cardMap[id]} />} onReorder={handleReorder} tilt />
                 </div>
 
                 <div className="flex justify-between text-xs text-charcoal/65 px-2 mb-2 font-medium">

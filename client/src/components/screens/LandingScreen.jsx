@@ -12,7 +12,7 @@ function getRoomFromURL() {
 }
 
 export default function LandingScreen() {
-    const { createRoom, joinRoom, error } = useGameState();
+    const { createRoom, joinRoom, error, clearError } = useGameState();
     const [name, setName] = useState('');
     const urlRoom = getRoomFromURL();
     const [roomCode, setRoomCode] = useState(urlRoom);
@@ -36,6 +36,7 @@ export default function LandingScreen() {
         const code = roomCode.trim().toUpperCase();
         if (trimmed.length < 1 || trimmed.length > 20) return;
         if (code.length !== 4) return;
+        clearError(); // so the same error twice in a row still ends the loading state
         setLoading(true);
         joinRoom(code, trimmed);
     };

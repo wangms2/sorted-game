@@ -24,7 +24,11 @@ export function dealRound(room) {
         (id) => room.players[id] && room.players[id].connected
             && !room.players[id].guesserOnly && !room.players[id].pendingMidGameChoice
     );
-    const numPlayers = playerIds.length;
+
+    // Anyone away or only guessing has nothing to rank this round
+    for (const [id, player] of Object.entries(room.players)) {
+        if (!playerIds.includes(id)) Object.assign(player, { assignment: null, cards: [], ranking: null, hasRanked: true });
+    }
 
     // New Friends never sees personal decks. Mix and Close Friends can draw from everything.
     const mood = room.settings.mood;
@@ -39,10 +43,8 @@ export function dealRound(room) {
         return (lastPlayed.get(a.id) ?? -1) - (lastPlayed.get(b.id) ?? -1);
     });
 
-    const selected = pool.slice(0, numPlayers);
-
-    playerIds.forEach((socketId, i) => {
-        const entry = selected[i];
+    playerIds.forEach((socketId) => {
+        const entry = pool.shift();
         const cards = shuffle(entry.cards).slice(0, 5).sort((a, b) => a.id.localeCompare(b.id));
 
         room.players[socketId].assignment = {
@@ -52,6 +54,7 @@ export function dealRound(room) {
             named: entry.named,
             topic: entry.topic,
             fact: entry.fact,
+            list: entry.list,
             tier: entry.tier,
         };
         room.players[socketId].cards = cards;

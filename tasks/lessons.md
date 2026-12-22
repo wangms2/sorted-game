@@ -44,4 +44,11 @@
 - No emoji as icons for new features. They look lazy and generic. Use the game's own cards, colors and type.
 - The user turned down character art on the award cards. Keep them plain: colored strip, name, reason.
 - When an award is about one question, say it as one sentence: Nobody guessed "Seeing the world" would make life feel most complete for Maya. Not a question followed by an answer.
+- Match the wording to what was scored. Total Whiff is about all five cards, so it can't end in "loves most", which is only the top card.
 - Don't put a message in an orange box with a dark edge. It looks like a button.
+
+## Self-contained tests each need their own port
+`test-names.js` first used a port that `test-stats.js` also starts a server on, so they only failed when run together. Before picking a port, check it with `grep -n "31[0-9][0-9]" server/test-*.js`.
+
+## A player can reach the spotlight without a ranking
+Someone who dropped before ranking and came back before their turn had `ranking: null`, and revealing it crashed the server for every room. Before a turn starts, check the player has cards, and fill in their draft or dealt order.
