@@ -30,8 +30,7 @@ export default function LobbyScreen() {
     const { room, isHost, players, playerCount, startGame, updateSettings, leaveRoom, kickPlayer } = useGameState();
     const pending = room?.pendingSettings || { totalRounds: 1, timerSeconds: 60, mood: 'mix' };
     const [totalRounds, setTotalRounds] = useState(pending.totalRounds);
-    const [customRounds, setCustomRounds] = useState('');
-    const [showCustom, setShowCustom] = useState(false);
+    const [customRounds, setCustomRounds] = useState(null); // text being typed into the # button, null when not typing
     const [timerSeconds, setTimerSeconds] = useState(pending.timerSeconds);
     const [mood, setMood] = useState(pending.mood || 'mix');
     const [rulesOpen, setRulesOpen] = useState(false);
@@ -70,13 +69,13 @@ export default function LobbyScreen() {
     return (
         <PageLayout>
             <Card className="w-full max-w-md animate-fade-in">
-                <div className="flex items-center gap-3 mb-2">
+                <div className="flex items-center gap-3 mb-2 short:mb-1">
                     <span className="text-charcoal/65">Room Code:</span>
                     <span className="font-display text-3xl tracking-widest text-charcoal bg-surface px-4 py-1 rounded-xl select-all font-normal">
                         {room.code}
                     </span>
                 </div>
-                <div className="mb-6">
+                <div className="mb-6 short:mb-3">
                     <button
                         onClick={copyInvite}
                         aria-live="polite"
@@ -93,7 +92,7 @@ export default function LobbyScreen() {
                 </div>
 
                 {/* Collapsible How to Play */}
-                <div className="mb-6">
+                <div className="mb-6 short:mb-3">
                     <button
                         onClick={() => setRulesOpen(!rulesOpen)}
                         className="w-full flex items-center justify-between text-charcoal/65 text-sm uppercase tracking-wide font-medium cursor-pointer hover:text-charcoal/70 transition"
@@ -118,17 +117,17 @@ export default function LobbyScreen() {
                     )}
                 </div>
 
-                <div className="mb-6">
+                <div className="mb-6 short:mb-3">
                     <h3 className="text-charcoal/65 text-sm mb-2 uppercase tracking-wide font-medium">
                         Players ({playerCount}/10)
                     </h3>
-                    <ul className="space-y-2">
+                    <ul className="flex flex-wrap gap-2">
                         {players.map((p) => (
                             <li
                                 key={p.id}
-                                className={`flex items-center gap-2 bg-surface rounded-xl px-4 py-2 ${!p.connected ? 'opacity-40' : ''}`}
+                                className={`flex items-center gap-1.5 max-w-full bg-surface rounded-xl pl-3 h-9 ${isHost && p.id !== room.hostId ? '' : 'pr-3'} ${!p.connected ? 'opacity-40' : ''}`}
                             >
-                                <span className="text-charcoal font-medium flex-1">{p.name}</span>
+                                <span className="text-charcoal font-medium truncate">{p.name}</span>
                                 {!p.connected && (
                                     <span className="text-xs text-charcoal/65 font-medium">offline</span>
                                 )}
@@ -140,7 +139,8 @@ export default function LobbyScreen() {
                                 {isHost && p.id !== room.hostId && (
                                     <button
                                         onClick={() => kickPlayer(p.id)}
-                                        className="text-charcoal/65 hover:text-red-500 transition cursor-pointer text-xs font-medium"
+                                        className="h-full pl-1.5 pr-3 text-charcoal/65 hover:text-red-500 transition cursor-pointer text-xs font-medium"
+                                        aria-label={`Remove ${p.name}`}
                                         title="Kick player"
                                     >
                                         &#x2715;
@@ -152,52 +152,55 @@ export default function LobbyScreen() {
                 </div>
 
                 {/* Settings — interactive for host, read-only for others */}
-                <div className="space-y-4">
+                <div className="space-y-4 short:space-y-2.5">
                     {/* Rounds */}
                     <div>
                         <label className="text-charcoal/65 text-sm block mb-1 font-medium">Rounds</label>
                         {isHost ? (
-                            <>
-                                <div className="flex gap-2">
-                                    {[1, 2, 3].map((n) => (
-                                        <button
-                                            key={n}
-                                            onClick={() => { setTotalRounds(n); setShowCustom(false); }}
-                                            className={`flex-1 py-2 rounded-xl font-semibold transition cursor-pointer ${!showCustom && totalRounds === n
-                                                ? 'bg-brand text-charcoal'
-                                                : 'bg-surface text-charcoal hover:bg-surface/70'
-                                                }`}
-                                        >
-                                            {n}
-                                        </button>
-                                    ))}
+                            <div className="flex gap-2">
+                                {[1, 2, 3].map((n) => (
                                     <button
-                                        onClick={() => setShowCustom(!showCustom)}
-                                        className={`flex-1 py-2 rounded-xl font-semibold transition cursor-pointer ${showCustom
+                                        key={n}
+                                        onClick={() => setTotalRounds(n)}
+                                        className={`flex-1 min-w-0 py-2 rounded-xl font-semibold transition cursor-pointer ${customRounds === null && totalRounds === n
                                             ? 'bg-brand text-charcoal'
                                             : 'bg-surface text-charcoal hover:bg-surface/70'
                                             }`}
                                     >
-                                        #
+                                        {n}
                                     </button>
-                                </div>
-                                {showCustom && (
+                                ))}
+                                {customRounds === null ? (
+                                    <button
+                                        onClick={() => setCustomRounds('')}
+                                        aria-label="Choose another number of rounds"
+                                        className={`flex-1 min-w-0 py-2 rounded-xl font-semibold transition cursor-pointer ${totalRounds > 3
+                                            ? 'bg-brand text-charcoal'
+                                            : 'bg-surface text-charcoal hover:bg-surface/70'
+                                            }`}
+                                    >
+                                        {totalRounds > 3 ? totalRounds : '#'}
+                                    </button>
+                                ) : (
                                     <input
-                                        type="number"
-                                        min="1"
-                                        max="10"
+                                        type="text"
+                                        inputMode="numeric"
+                                        autoFocus
+                                        aria-label="Number of rounds, 1 to 10"
+                                        placeholder="1–10"
                                         value={customRounds}
                                         onChange={(e) => {
-                                            const v = e.target.value;
-                                            setCustomRounds(v);
-                                            const n = parseInt(v, 10);
-                                            if (n >= 1 && n <= 10) setTotalRounds(n);
+                                            const digits = e.target.value.replace(/\D/g, '');
+                                            const n = Math.min(10, parseInt(digits, 10) || 0);
+                                            setCustomRounds(n ? String(n) : '');
+                                            if (n) setTotalRounds(n);
                                         }}
-                                        placeholder="1–10"
-                                        className="mt-2 w-full py-2 px-3 rounded-xl bg-surface text-charcoal text-center font-semibold outline-none focus:ring-2 focus:ring-brand/50"
+                                        onBlur={() => setCustomRounds(null)}
+                                        onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
+                                        className="flex-1 min-w-0 w-0 py-2 rounded-xl bg-brand text-charcoal text-center font-semibold outline-none placeholder:text-charcoal/60"
                                     />
                                 )}
-                            </>
+                            </div>
                         ) : (
                             <div className="flex gap-2">
                                 {[1, 2, 3].map((n) => (
@@ -315,7 +318,7 @@ export default function LobbyScreen() {
 
                 <button
                     onClick={leaveRoom}
-                    className="w-full mt-4 py-2 text-charcoal/65 hover:text-charcoal transition text-sm cursor-pointer"
+                    className="w-full mt-4 py-2 short:mt-2 short:py-1 text-charcoal/65 hover:text-charcoal transition text-sm cursor-pointer"
                 >
                     Leave Room
                 </button>

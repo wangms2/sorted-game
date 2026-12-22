@@ -61,8 +61,8 @@ export default function HotSeatWaitingScreen() {
         <PageLayout className="items-start">
             <div className="w-full max-w-md animate-fade-in">
                 {/* Header */}
-                <div className="text-center mb-4">
-                    <div className="mb-3">
+                <div className="text-center mb-4 short:mb-2">
+                    <div className="mb-3 short:mb-1.5">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
                     <h2 className="font-display text-2xl font-normal text-charcoal mb-1">You&apos;re in the Spotlight!</h2>
@@ -70,7 +70,7 @@ export default function HotSeatWaitingScreen() {
                 </div>
 
                 {/* Player legend */}
-                <div className="flex flex-wrap justify-center gap-1.5 mb-4">
+                <div className="flex flex-wrap justify-center gap-1.5 mb-4 short:mb-2.5">
                     {guessers.map((g) => (
                         <span
                             key={g.id}
@@ -85,7 +85,7 @@ export default function HotSeatWaitingScreen() {
 
                 {/* Ranked cards with guess badges */}
                 <div className="bg-surface rounded-2xl p-3 mb-3">
-                    <div className="space-y-3">
+                    <div className="space-y-3 short:space-y-2.5">
                         {rankedCardIds.map((cardId, index) => {
                             const card = cardMap[cardId];
                             const badges = guessers.map((g) => {
@@ -109,7 +109,7 @@ export default function HotSeatWaitingScreen() {
                                     key={cardId}
                                     className="bg-card border-3 border-charcoal rounded-2xl shadow-chunky"
                                 >
-                                    <div className="flex items-center gap-3 px-4 py-2.5">
+                                    <div className={`flex items-center gap-3 px-4 py-2.5 ${useTwoRowLayout ? 'short:pt-1.5' : ''}`}>
                                         {/* Rank badge */}
                                         <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-brand text-charcoal font-display text-lg">
                                             {index + 1}
@@ -127,7 +127,7 @@ export default function HotSeatWaitingScreen() {
                                     </div>
                                     {/* Below-text badges for 5+ guessers */}
                                     {useTwoRowLayout && (
-                                        <div className="flex flex-wrap gap-1.5 px-4 pb-2.5 -mt-1 ml-11">
+                                        <div className="flex flex-wrap gap-1.5 px-4 pb-2.5 -mt-1 short:pb-1.5 short:-mt-2.5 ml-11">
                                             {badges}
                                         </div>
                                     )}

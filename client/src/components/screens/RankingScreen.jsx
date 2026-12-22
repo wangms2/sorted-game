@@ -88,12 +88,12 @@ export default function RankingScreen() {
         <PageLayout className="items-start">
             <div className="w-full max-w-md animate-fade-in">
                 {/* Header */}
-                <div className="text-center mb-4">
-                    <div className="mb-3">
+                <div className="text-center mb-4 short:mb-2">
+                    <div className="mb-3 short:mb-1.5">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.rankingTimerSeconds} />
                     </div>
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
-                    <p className="text-charcoal/65 text-xs mt-2">Others will try to guess your order</p>
+                    <p className="text-charcoal/65 text-xs mt-2 short:mt-1">Others will try to guess your order</p>
                 </div>
 
                 {/* Scale labels */}
@@ -113,7 +113,7 @@ export default function RankingScreen() {
                 </div>
 
                 {/* Lock In button */}
-                <div className="sticky bottom-0 bg-page pt-2 pb-4">
+                <div className="sticky bottom-0 bg-page pt-2 pb-4 short:pt-1 short:pb-1.5">
                     <Button
                         onClick={handleLockIn}
                         className={pulsing ? 'animate-pulse-brand' : ''}

@@ -96,3 +96,9 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 - [x] Cards keep their shape while dragged, and don't jump on release (shared `RankList.jsx`)
 - [x] Connection score is one line; "How scoring works" is a "?" in the score card
+
+# Less scrolling
+
+- [x] Tighter spacing on short screens (`short:` variant), pages sized to the visible height
+- [x] Lobby players as name chips
+- [x] Rounds "#" button becomes the number field

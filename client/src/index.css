@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Phones with the browser bars showing. Use short: to tighten spacing so pages fit without scrolling. */
+@custom-variant short (@media (max-height: 800px));
+
 @theme {
     --color-page: #FFF8EF;
     --color-charcoal: #1C1C1E;

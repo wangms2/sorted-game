@@ -221,7 +221,7 @@ export default function RevealScreen() {
         <PageLayout>
             <div className="w-full max-w-lg animate-fade-in">
                 {/* Header */}
-                <div className={`text-center mb-5 ${isHost ? 'max-sm:pt-9' : ''}`}>
+                <div className={`text-center mb-5 short:mb-3 ${isHost ? 'max-sm:px-10' : ''}`}>
                     {isCoop && (
                         <p className="text-charcoal/65 text-xs mb-1 font-medium">Reveal {isSecondReveal ? '2' : '1'} of 2</p>
                     )}
@@ -231,7 +231,7 @@ export default function RevealScreen() {
                 </div>
 
                 {/* Compact scoreboard bar */}
-                <div className="bg-surface rounded-2xl px-3 py-2 mb-4 flex items-center justify-center gap-x-2 gap-y-1.5 flex-wrap">
+                <div className="bg-surface rounded-2xl px-3 py-2 mb-4 short:py-1.5 short:mb-2 flex items-center justify-center gap-x-2 gap-y-1.5 flex-wrap">
                     {scoreEntries.map((entry) => (
                         <div key={entry.id} className="flex items-center gap-1 rounded-lg px-1.5">
                             <span
@@ -253,7 +253,7 @@ export default function RevealScreen() {
 
 
                 {/* Scale label + column legend */}
-                <div className="flex items-center gap-3 px-4 mb-2 text-xs text-charcoal/65 font-medium">
+                <div className="flex items-center gap-3 px-4 mb-2 short:mb-1 text-xs text-charcoal/65 font-medium">
                     {showGuessColumn ? <span className="w-8 text-center">{guesserName || 'You'}</span> : null}
                     <span className="w-8 text-center">&#x2B06;</span>
                     <span>Most</span>
@@ -282,7 +282,7 @@ export default function RevealScreen() {
                                         ? `bg-card ${bgAccent} border-3 ${borderColor} ${slot.pointsEarned ? 'shadow-[0_4px_0_currentColor] text-brand-dark' : 'shadow-chunky'} animate-card-flip`
                                         : `bg-surface border-3 border-surface ${canReveal && !allRevealed ? 'cursor-pointer hover:border-brand/30 hover:bg-surface/80 active:scale-[0.98]' : ''}`}`}
                             >
-                                <div className="flex items-center gap-3 px-4 py-3">
+                                <div className={`flex items-center gap-3 px-4 py-3 short:py-2 ${useTwoRowBadges ? 'short:py-1.5' : ''}`}>
                                     {slot.revealed && slot.myGuessedPos !== null ? (
                                         <span title="Your guessed position" className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg font-bold text-xs
                                             ${slot.pointsEarned === 2 ? 'bg-brand/20 text-brand-dark' : slot.pointsEarned === 1 ? 'bg-brand/10 text-brand-dark/60' : 'bg-charcoal/5 text-charcoal/65'}`}>
@@ -297,11 +297,11 @@ export default function RevealScreen() {
                                         {slot.position}
                                     </span>
                                     {slot.revealed ? (
-                                        <span className="text-charcoal font-medium text-lg flex-1 min-w-0">
+                                        <span className="text-charcoal font-medium text-lg short:text-base flex-1 min-w-0">
                                             {(!isMyRanking && slot.card?.guessText) || slot.card?.text}
                                         </span>
                                     ) : (
-                                        <span className="text-charcoal/20 italic text-lg flex-1">???</span>
+                                        <span className="text-charcoal/20 italic text-lg short:text-base flex-1">???</span>
                                     )}
 
                                     {/* Inline guesser badges for ≤4 guessers */}
@@ -320,7 +320,7 @@ export default function RevealScreen() {
                                 </div>
                                 {/* Below-text guesser badges for 5+ guessers */}
                                 {useTwoRowBadges && slot.revealed && allGuesses && (
-                                    <div className="flex flex-wrap gap-1.5 px-4 pb-3 -mt-1 ml-11">
+                                    <div className="flex flex-wrap gap-1.5 px-4 pb-3 -mt-1 short:pb-1.5 short:-mt-2 ml-11">
                                         {guesserBadgesFor(slot)}
                                     </div>
                                 )}
@@ -330,7 +330,7 @@ export default function RevealScreen() {
                 </div>
 
                 {/* Scale label bottom */}
-                <div className="flex items-center gap-3 px-4 mb-4 text-xs text-charcoal/65 font-medium">
+                <div className="flex items-center gap-3 px-4 mb-4 short:mb-2 text-xs text-charcoal/65 font-medium">
                     {showGuessColumn && <span className="w-8" />}
                     <span className="w-8 text-center">&#x2B07;</span>
                     <span>Least</span>
@@ -419,7 +419,7 @@ export default function RevealScreen() {
 
                 {/* Next button — shown when all revealed */}
                 {allRevealed && (
-                    <div className="mt-5">
+                    <div className="mt-5 short:mt-3">
                         {iAmReady ? (
                             <div className="text-center">
                                 <p className="text-charcoal/65 text-sm font-medium">

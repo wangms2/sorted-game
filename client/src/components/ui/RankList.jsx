@@ -104,7 +104,7 @@ export default function RankList({ items, getText, onReorder, tilt = false }) {
             onDragCancel={() => setActiveId(null)}
         >
             <SortableContext items={items} strategy={verticalListSortingStrategy}>
-                <div className="space-y-3">
+                <div className="space-y-3 short:space-y-2.5">
                     {items.map((id, index) => (
                         <SortableCard key={id} id={id} text={getText(id)} rank={index + 1} />
                     ))}
