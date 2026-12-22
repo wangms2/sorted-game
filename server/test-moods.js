@@ -1,9 +1,10 @@
-// Checks the lobby's mood setting. Starts its own server.
+// Checks how decks are dealt and the lobby's mood setting. Starts its own server.
 //   node test-moods.js
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
 import { dealRound, deckData } from './deckManager.js';
+import { startGame, playAgain } from './gameEngine.js';
 
 const PORT = 3197;
 let passed = 0;
@@ -40,6 +41,33 @@ check('Close Friends deals personal decks until they run out',
 check('Close Friends then borrows without repeating', allUnique(close) && close.some((id) => !isPersonal.get(id)));
 const mix = deal('mix', 10, 10);
 check('Mix deals both kinds', mix.some((id) => isPersonal.get(id)) && mix.some((id) => !isPersonal.get(id)));
+
+console.log('play again');
+const noop = () => {};
+function playGames(mood, count) {
+    const ids = Array.from({ length: 5 }, (_, i) => `p${i}`);
+    const room = {
+        code: 'TEST',
+        settings: { mood, rankingTimerSeconds: 0, guessingTimerSeconds: 0 },
+        usedDeckIds: [],
+        playerOrder: ids,
+        players: Object.fromEntries(ids.map((id) => [id, { id, connected: true }])),
+    };
+    for (let i = 0; i < count; i++) {
+        startGame(room, 1, null, noop);
+        room.phase = 'game_end';
+        playAgain(room, null, noop);
+    }
+    return room.usedDeckIds;
+}
+const total = deckData.decks.length; // 165, so 33 games of 5 players
+const everyDeck = playGames('mix', total / 5 + 1);
+check('every deck is dealt once before any repeats', new Set(everyDeck.slice(0, total)).size === total);
+check('then the oldest come back first',
+    everyDeck.slice(total).sort().join() === everyDeck.slice(0, 5).sort().join());
+const closeGames = playGames('close_friends', personalCount / 5);
+check('Close Friends gets through every personal deck across games',
+    allUnique(closeGames) && closeGames.every((id) => isPersonal.get(id)));
 
 console.log('lobby');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

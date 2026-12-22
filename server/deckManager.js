@@ -30,18 +30,14 @@ export function dealRound(room) {
     const mood = room.settings.mood;
     const allowed = mood === 'new_friends' ? deckData.decks.filter((d) => !d.personal) : deckData.decks;
 
-    // Draw from the decks not yet used in this game
-    let pool = shuffle(allowed.filter((d) => !room.usedDeckIds.includes(d.id)));
-
-    // Fallback: if not enough unused, allow reuse
-    if (pool.length < numPlayers) {
-        pool = shuffle(allowed);
-    }
-
-    // Close Friends takes personal decks first, then borrows from the rest
-    if (mood === 'close_friends') {
-        pool.sort((a, b) => b.personal - a.personal);
-    }
+    // Decks this room hasn't seen come first (personal ones first in Close Friends),
+    // then the ones played longest ago
+    const lastPlayed = new Map(room.usedDeckIds.map((id, i) => [id, i]));
+    const isUnseen = (d) => !lastPlayed.has(d.id);
+    const pool = shuffle(allowed).sort((a, b) => {
+        if (isUnseen(a) && isUnseen(b)) return mood === 'close_friends' ? b.personal - a.personal : 0;
+        return (lastPlayed.get(a.id) ?? -1) - (lastPlayed.get(b.id) ?? -1);
+    });
 
     const selected = pool.slice(0, numPlayers);
 

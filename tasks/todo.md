@@ -66,3 +66,5 @@ Update: the three games now share one admin page (`peanut-landing` repo, `/admin
 ## Review
 
 Cards are now plain strings and the build generates their ids. Whether people disagree on a deck can only be judged by playing it.
+
+Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any repeats, then the oldest first.

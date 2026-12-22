@@ -116,12 +116,12 @@ export default function LandingScreen() {
                 )}
 
                 <a
-                    href="https://ko-fi.com/sortedgame"
+                    href="https://peanutbuilds.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-6 block text-center text-sm text-charcoal/25 hover:text-charcoal/50 transition-colors"
+                    className="mt-6 block text-center text-sm text-charcoal/50 hover:text-charcoal transition-colors"
                 >
-                    ♡ Support Sorted!
+                    Check out other things I'm building
                 </a>
             </Card>
         </PageLayout>
