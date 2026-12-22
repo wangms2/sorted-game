@@ -34,7 +34,6 @@ export function startGame(room, totalRounds, io, emitRoomUpdate) {
     room.totalRounds = totalRounds;
     room.currentRoundNumber = 1;
     room.hotSeatIndex = 0;
-    room.usedDeckIds = [];
     room.coopStats = { exact: 0, offByOne: 0, missed: 0 };
     room.gameHistory = [];
 
@@ -679,12 +678,11 @@ export function playAgain(room, io, emitRoomUpdate) {
 
     clearRoomTimer(room.code);
 
-    // Reset game state, keep players
+    // Reset game state, keep players and usedDeckIds (so the next game deals new decks)
     room.phase = 'lobby';
     room.mode = null;
     room.currentRoundNumber = 0;
     room.hotSeatIndex = 0;
-    room.usedDeckIds = [];
     room.hotSeat = null;
     room.timerEndAt = null;
     room.coopStats = { exact: 0, offByOne: 0, missed: 0 };
