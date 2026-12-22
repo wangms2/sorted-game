@@ -68,6 +68,7 @@ async function until(fn) {
 }
 
 async function playGame(port, deviceIds) {
+    const requestsBefore = requests;
     const sockets = deviceIds.map(() => player(port));
     sockets[0].emit('create_room', { playerName: 'P0', deviceId: deviceIds[0] });
     await until(() => sockets[0].room);
@@ -76,7 +77,7 @@ async function playGame(port, deviceIds) {
         sockets[i].emit('join_room', { roomCode, playerName: `P${i}`, deviceId: deviceIds[i] });
         await until(() => sockets[i].room);
     }
-    const requestsInLobby = requests;
+    const requestsInLobby = requests - requestsBefore;
     sockets[0].emit('start_game', { totalRounds: 1, timerSeconds: 0 });
     await until(() => sockets.every((s) => s.room.phase === 'ranking'));
     await sleep(100);
@@ -96,6 +97,7 @@ try {
 
     const port = 3193;
     children.push(await startServer(port, D1_ENV));
+    await sleep(300); // it clears old nicknames first
 
     const g1 = await playGame(port, [A, B, C]);
     check('sitting in a lobby is not counted', g1.requestsInLobby === 0);
@@ -133,6 +135,70 @@ try {
     d1Down = false;
     const g5 = await playGame(3195, [A, B]);
     check('counting resumes without a restart, on top of earlier counts', counted(7, 4));
+
+    // Each game is saved when it starts, and again when it ends
+    const game = (where) => db.prepare(`SELECT * FROM games WHERE ${where} ORDER BY started_at DESC LIMIT 1`).get();
+    const playersIn = (id) => db.prepare('SELECT * FROM game_players WHERE game_id = ? ORDER BY seat').all(id);
+    const g7 = await playGame(port, [A, B, C]);
+    let saved = game('1 = 1');
+    check('a game is saved when it starts, as unfinished', saved.players === 3 && saved.rounds === 1 && saved.mood === 'mix' && saved.mode === 'solo' && saved.finished === 0 && saved.seconds === null);
+    check('with nicknames and no scores yet', playersIn(saved.id).map((p) => `${p.name}${p.score}`).sort().join() === 'P0null,P1null,P2null');
+    const everyone = g7.sockets;
+    const gamesBefore = db.prepare('SELECT COUNT(*) AS n FROM games').get().n;
+    let isTie = false;
+    for (let turn = 0; everyone[0].room.phase !== 'game_end' && turn < 20; turn++) {
+        const { phase, hotSeat } = everyone[0].room;
+        const key = () => [everyone[0].room.phase, everyone[0].room.hotSeat?.playerId].join();
+        const was = key();
+        if (phase === 'ranking') everyone.forEach((s) => s.emit('submit_ranking', { ranking: s.room.players[s.id].cards.map((c) => c.id) }));
+        if (phase === 'guessing') everyone.filter((s) => s.id !== hotSeat.playerId).forEach((s) => s.emit('submit_guess', { guess: s.room.hotSeat.cards.map((c) => c.id) }));
+        if (phase === 'reveal') {
+            for (let i = 0; i < 5; i++) everyone.find((s) => s.id === hotSeat.playerId).emit('reveal_next', { positionIndex: i });
+            await until(() => everyone.every((s) => s.room.hotSeat?.revealIndex === 5));
+            everyone.forEach((s) => s.emit('advance_round'));
+        }
+        if (phase === 'sudden_death') { isTie = true; everyone[0].emit('end_game'); }
+        await until(() => key() !== was);
+    }
+    await sleep(200);
+    saved = game(`id = '${saved.id}'`);
+    const byName = Object.fromEntries(playersIn(saved.id).map((p) => [p.name, p]));
+    const scores = Object.values(everyone[0].room.players);
+    const top = Math.max(...scores.map((p) => p.score));
+    check('the end adds scores, length and winner', saved.seconds !== null && saved.finished === Number(!isTie)
+        && scores.every((p) => byName[p.name].score === p.score && byName[p.name].won === Number(!isTie && p.score === top)));
+    check('one record per game', db.prepare('SELECT COUNT(*) AS n FROM games').get().n === gamesBefore);
+
+    const g8 = await playGame(port, [A, B, C, D]);
+    g8.sockets[0].emit('end_game');
+    await sleep(200);
+    saved = game('players = 4 AND seconds IS NOT NULL');
+    check('a game the host ends early is unfinished, with a length and no winner', saved?.finished === 0 && playersIn(saved.id).every((p) => p.score === 0 && p.won === 0));
+
+    const team = [];
+    for (let i = 0; i < 4; i++) {
+        const s = player(port);
+        if (i) s.emit('join_room', { roomCode: team[0].room.code, playerName: `T${i}` });
+        else s.emit('create_room', { playerName: 'T0' });
+        await until(() => s.room);
+        team.push(s);
+    }
+    team[0].emit('update_settings', { teams: true, turnsPerTeam: 7 });
+    team[0].emit('start_game', { totalRounds: 1, timerSeconds: 0 });
+    await until(() => team[0].room.phase === 'ranking');
+    team[0].emit('end_game');
+    await sleep(200);
+    saved = game("mode = 'teams'");
+    check('team games save turns per team, team scores and sides', saved?.rounds === 7 && saved.team_scores === '[0,0]' && playersIn(saved.id).map((p) => p.team).sort().join() === '0,0,1,1');
+
+    for (const [id, days] of [['old', 31], ['recent', 29]]) {
+        db.prepare("INSERT INTO games (id, day, started_at, players, rounds, mood, mode, timer) VALUES (?, '2020-01-01', ?, 1, 1, 'mix', 'solo', 60)").run(id, new Date(Date.now() - days * 86400000).toISOString());
+        db.prepare("INSERT INTO game_players (game_id, seat, name, score) VALUES (?, 0, 'Someone', 12)").run(id);
+    }
+    children.push(await startServer(3189, D1_ENV));
+    await sleep(300);
+    check('nicknames are deleted after 30 days and scores are kept', playersIn('old')[0].name === null && playersIn('old')[0].score === 12 && playersIn('recent')[0].name === 'Someone');
+    [...g7.sockets, ...g8.sockets, ...team].forEach((s) => s.disconnect());
 
     const before = requests;
     children.push(await startServer(3194, {}));

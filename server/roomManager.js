@@ -3,6 +3,7 @@ import { shuffle } from './deckManager.js';
 import { hasBonusRound } from './bonusRound.js';
 import { isSuddenDeathNext, carryOnWithout, teamNextUp } from './gameEngine.js';
 import { usesTeams, smallerTeam, guessTarget } from './teams.js';
+import { recordIfOver } from './stats.js';
 import { settleSuddenDeath, filterSuddenDeath } from './suddenDeath.js';
 
 const rooms = new Map();
@@ -355,6 +356,7 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
 
     // Lobby: short grace period for refreshes; Mid-game: longer window
     const timeout = room.phase === 'lobby' ? 15000 : 600000;
+    const leftAt = Date.now();
 
     const timerId = setTimeout(() => {
         disconnectTimers.delete(socketId);
@@ -366,6 +368,7 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
                 (p) => p.connected
             ).length;
             if (connectedCount < 2) {
+                if (updatedRoom.phase !== 'game_end') Object.assign(updatedRoom, { endedEarly: true, endedAt: leftAt });
                 updatedRoom.phase = 'game_end';
             }
             settleSuddenDeath(updatedRoom);
@@ -608,6 +611,7 @@ export function filterRoomForPlayer(room, socketId) {
 }
 
 export function emitRoomUpdate(io, room) {
+    recordIfOver(room);
     for (const socketId of Object.keys(room.players)) {
         const socket = io.sockets.sockets.get(socketId);
         if (socket) {

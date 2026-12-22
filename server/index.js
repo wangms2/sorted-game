@@ -365,6 +365,7 @@ io.on('connection', (socket) => {
         const connectedCount = Object.values(updatedRoom.players).filter(p => p.connected).length;
         if (connectedCount < 2 && updatedRoom.phase !== 'lobby') {
             updatedRoom.phase = 'game_end';
+            updatedRoom.endedEarly = true;
         }
 
         settleSuddenDeath(updatedRoom);
@@ -383,6 +384,7 @@ io.on('connection', (socket) => {
         room.timerEndAt = null;
         if (room.phase === 'sudden_death') finishSuddenDeath(room); // keeps the winner if it's already decided
         room.phase = 'game_end';
+        room.endedEarly = true;
         emitRoomUpdate(io, room);
     });
 
