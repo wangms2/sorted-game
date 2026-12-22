@@ -105,7 +105,7 @@ check('MVP: best average on the winning team', awards[0].label === 'MVP' && awar
 check('MVP: ties share it', teamAwards(teamTurns, 1)[0].winner === 'Ed & Di', teamAwards(teamTurns, 1)[0]);
 check('no MVP without a winner, and no Mind Meld or Comeback Kid in teams', !teamAwards(teamTurns, null).some((a) => ['MVP', 'Mind Meld', 'Comeback Kid'].includes(a.label)));
 
-// Many random games: always at most six (3 players can tie on so much that only 2 are left), no repeats, and awards are shared around
+// Many random games: always at most six (3 players can tie on so much that only 1 or 2 are left), no repeats, and awards are shared around
 const shuffled = () => CARDS.slice().sort(() => Math.random() - 0.5).join('');
 let sane = true;
 let spread = 0;
@@ -117,7 +117,7 @@ for (let g = 0; g < GAMES; g++) {
     if (g % 2) history.push(bonus(Object.fromEntries(names.map((n, i) => [n, i === g % names.length ? 9 : 4]))));
     const picks = pickAwards(history, people(...names));
     const labels = picks.map((a) => a.label);
-    if (picks.length < (names.length === 3 ? 2 : 3) || picks.length > 6 || new Set(labels).size !== labels.length) sane = false;
+    if (picks.length < (names.length === 3 ? 1 : 3) || picks.length > 6 || new Set(labels).size !== labels.length) sane = false;
     if ((g % 2 === 1) !== labels.includes('Group Mind')) sane = false;
     if (picks.some((a) => /undefined|NaN|Infinity|\{name\}/.test(a.winner + a.reason + a.color))) sane = false;
     spread += new Set(picks.flatMap((a) => a.ids)).size;

@@ -1,18 +1,19 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
 import CardText from '../ui/CardText.jsx';
 import Card from '../ui/Card.jsx';
-import Button from '../ui/Button.jsx';
+import LockInButton from '../ui/LockInButton.jsx';
+import UnlockButton from '../ui/UnlockButton.jsx';
 import RankList from '../ui/RankList.jsx';
 
 export default function RankingScreen() {
     const { room, myPlayer, submitRanking, syncRanking, players } = useGameState();
-    const [items, setItems] = useState(() => myPlayer?.cards?.map((c) => c.id) || []);
+    const [items, setItems] = useState(() => (myPlayer?.hasRanked && myPlayer.ranking) || myPlayer?.cards?.map((c) => c.id) || []);
     const isTeamTurn = room?.phase === 'guessing' && !!room.teamGame; // new cards, ranked while their team guesses
     const isRankingTime = room?.phase === 'ranking' || isTeamTurn;
-    const [pulsing, setPulsing] = useState(false);
+    const [hasMoved, setHasMoved] = useState(false);
     const itemsRef = useRef(items);
     itemsRef.current = items;
 
@@ -41,13 +42,9 @@ export default function RankingScreen() {
 
     const handleReorder = (newItems) => {
         setItems(newItems);
+        setHasMoved(true);
         syncRanking(newItems);
     };
-
-    const handleLockIn = useCallback(() => {
-        setPulsing(true);
-        setTimeout(() => submitRanking(items), 200);
-    }, [items, submitRanking]);
 
     if (!room || !myPlayer) return null;
 
@@ -81,6 +78,8 @@ export default function RankingScreen() {
                             </div>
                         </div>
                     )}
+
+                    {myPlayer.ranking && <div className="mt-6 short:mt-4"><UnlockButton /></div>}
                 </Card>
             </PageLayout>
         );
@@ -121,12 +120,7 @@ export default function RankingScreen() {
 
                 {/* Lock In button */}
                 <div className="sticky bottom-0 bg-page pt-2 pb-4 short:pt-1 short:pb-1.5">
-                    <Button
-                        onClick={handleLockIn}
-                        className={pulsing ? 'animate-pulse-brand' : ''}
-                    >
-                        Lock In Ranking
-                    </Button>
+                    <LockInButton hasMoved={hasMoved} onLockIn={() => submitRanking(items)}>Lock In Ranking</LockInButton>
                 </div>
             </div>
         </PageLayout>

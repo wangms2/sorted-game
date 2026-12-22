@@ -5,6 +5,13 @@ import { getDeviceId } from '../utils/deviceId.js';
 
 export const GameContext = createContext(null);
 
+// A lock-in that landed just after the game moved on, or twice. The order on screen already
+// counted, so there's nothing to tell anyone.
+const LATE_LOCK_IN = [
+    'Not in ranking phase', 'Not in guessing phase', 'Already submitted ranking', 'Already submitted guess',
+    'Sudden Death has moved on', 'Already locked in',
+];
+
 export function GameProvider({ children }) {
     const [room, setRoom] = useState(null);
     const [error, setError] = useState(null);
@@ -47,6 +54,7 @@ export function GameProvider({ children }) {
             window.history.replaceState({}, '', url.pathname);
             setRoom(null); // away too long: back to the title screen, not a frozen game
         }
+        if (LATE_LOCK_IN.includes(message)) return;
         setError(message);
         clearTimeout(errorTimerRef.current);
         errorTimerRef.current = setTimeout(() => setError(null), 4000);
@@ -106,6 +114,8 @@ export function GameProvider({ children }) {
         (guess) => emit(EVENTS.SYNC_GUESS, { guess }),
         [emit]
     );
+
+    const unlock = useCallback(() => emit(EVENTS.UNLOCK), [emit]);
 
     const revealNext = useCallback((positionIndex) => emit(EVENTS.REVEAL_NEXT, { positionIndex }), [emit]);
 
@@ -169,6 +179,7 @@ export function GameProvider({ children }) {
                 submitRanking,
                 syncRanking,
                 submitGuess,
+                unlock,
                 syncGuess,
                 revealNext,
                 backFinalist,

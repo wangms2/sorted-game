@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js`, `node test-rounds.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
+- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js`, `node test-rounds.js`, `node test-lock-in.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
 - 262 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
@@ -57,6 +57,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 4. **Hot Seat Cycle** – For each player:
    - **Guessing Phase** – Other players see hot seat's cards + scale, guess ranking.
    - **Reveal Phase** – Hot seat reveals cards one at a time, scores awarded incrementally.
+   - **Locking in** (`LockInButton.jsx`, `UnlockButton.jsx`, `unlock` in `gameEngine.js`): if no card was moved, the button asks "Keep this order?" first. "Change my order" takes a lock-in back until everyone has locked in. Not for a team's Spotlight player on a second turn, who can see their team's guess once locked in.
 5. **Between rounds** (`scores` phase, `ScoresScreen.jsx`) – Leaderboard with places moved this round, until the host starts the next round. Not after the last round, and not in team games, which have turns instead of rounds.
 6. **Game End** – After all rounds, final scoreboard, option to Play Again.
 
@@ -71,7 +72,7 @@ Phases: `"lobby"` | `"ranking"` | `"guessing"` | `"reveal"` | `"scores"` | `"sud
 
 ### Socket Events
 Defined in `shared/socketEvents.js`. Key events:
-- **Client → Server**: `CREATE_ROOM`, `JOIN_ROOM`, `RECONNECT`, `START_GAME`, `SUBMIT_RANKING`, `SUBMIT_GUESS`, `REVEAL_NEXT`, `ADVANCE_ROUND`, `PLAY_AGAIN`
+- **Client → Server**: `CREATE_ROOM`, `JOIN_ROOM`, `RECONNECT`, `START_GAME`, `SUBMIT_RANKING`, `SUBMIT_GUESS`, `UNLOCK`, `REVEAL_NEXT`, `ADVANCE_ROUND`, `PLAY_AGAIN`
 - **Server → Client**: `ROOM_UPDATED` (filtered room), `TIMER_SYNC`, `ERROR`
 
 ### Deck Structure

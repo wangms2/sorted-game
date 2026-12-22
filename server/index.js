@@ -20,6 +20,7 @@ import {
     startGame,
     submitRanking,
     checkAllRanked,
+    unlock,
     submitGuess,
     checkAllGuessed,
     revealNext,
@@ -35,7 +36,7 @@ import {
 } from './gameEngine.js';
 import { MOODS } from './deckManager.js';
 import { shuffleTeams, teamPreview, guessTarget } from './teams.js';
-import { draftOrder, lockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, readyAfterSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
+import { draftOrder, lockOrder, unlockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, readyAfterSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
 
 const app = express();
@@ -264,6 +265,16 @@ io.on('connection', (socket) => {
         emitGuessPreview(io, room, true);
         const transitioned = checkAllGuessed(room, io, emitRoomUpdate);
         if (!transitioned) emitRoomUpdate(io, room);
+    });
+
+    // Silent when it's too late: everyone has locked in and the game has moved on
+    socket.on(EVENTS.UNLOCK, () => {
+        const room = getRoomBySocketId(socket.id);
+        if (!room) return;
+        const unlocked = room.phase === 'sudden_death' ? unlockOrder(room, room.players[socket.id]) : unlock(room, socket.id);
+        if (!unlocked) return;
+        emitGuessPreview(io, room, true);
+        emitRoomUpdate(io, room);
     });
 
     socket.on(EVENTS.SYNC_RANKING, (data) => {
