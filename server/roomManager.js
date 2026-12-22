@@ -449,6 +449,7 @@ export function filterRoomForPlayer(room, socketId) {
                 connected: player.connected,
                 team: player.team,
                 guesserOnly: player.guesserOnly || false,
+                pendingMidGameChoice: player.pendingMidGameChoice || false, // nobody waits for them
             };
         }
     }

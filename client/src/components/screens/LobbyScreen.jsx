@@ -216,6 +216,7 @@ export default function LobbyScreen() {
                                 ))}
                             </div>
                         )}
+                        {playerCount >= 11 && <span className="text-charcoal/65 text-xs font-medium">Always teams with 11+</span>}
                     </div>
                     {usesTeams ? (
                         <>

@@ -16,8 +16,9 @@ import HostSidebar from './components/ui/HostSidebar.jsx';
 export default function App() {
     const { room, currentPhase, isHotSeat, myPlayer, error, clearError } = useGameState();
 
-    // Start every new screen at the top
-    useEffect(() => { window.scrollTo(0, 0); }, [currentPhase]);
+    // Start every new screen at the top. A team turn has two reveals in a row.
+    const revealingTeam = currentPhase === 'reveal' ? room.hotSeat?.team : null;
+    useEffect(() => { window.scrollTo(0, 0); }, [currentPhase, revealingTeam]);
 
     const screen = (() => {
         if (!room) return <LandingScreen />;
@@ -31,7 +32,7 @@ export default function App() {
                 if (room.teamGame && isHotSeat && !myPlayer.hasRanked) return <RankingScreen key="new cards" />; // while their team guesses
                 return (isHotSeat && room.mode !== 'coop') ? <HotSeatWaitingScreen /> : <GuessingScreen key={room.hotSeat?.playerId} />;
             case 'reveal':
-                return room.teamGame ? <TeamRevealScreen /> : <RevealScreen />;
+                return room.teamGame ? <TeamRevealScreen key={room.hotSeat?.playerId} /> : <RevealScreen />;
             case 'scores':
                 return <ScoresScreen />;
             case 'sudden_death':

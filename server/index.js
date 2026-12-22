@@ -31,6 +31,7 @@ import {
     clearRoomTimer,
     isRankingTime,
     carryOnWithout,
+    continueIfReady,
 } from './gameEngine.js';
 import { MOODS } from './deckManager.js';
 import { shuffleTeams, teamPreview, guessTarget } from './teams.js';
@@ -306,7 +307,7 @@ io.on('connection', (socket) => {
         // emitRoomUpdate already called inside revealNext
     });
 
-    socket.on(EVENTS.ADVANCE_ROUND, () => {
+    socket.on(EVENTS.ADVANCE_ROUND, (data) => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
 
@@ -317,8 +318,11 @@ io.on('connection', (socket) => {
         }
 
         // During reveal phase (all revealed), use playerReady
-        if (room.phase === 'reveal' && room.hotSeat && room.hotSeat.revealIndex >= 5) {
-            const result = playerReady(room, socket.id, io, emitRoomUpdate);
+        if (room.phase === 'reveal' && room.hotSeat) {
+            // A second tap that lands after the next reveal has started
+            if (room.hotSeat.revealIndex < 5) return;
+            const force = data?.force === true && !!room.teamGame && room.hostId === socket.id;
+            const result = playerReady(room, socket.id, io, emitRoomUpdate, force);
             if (result && result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
             return;
         }
@@ -423,8 +427,9 @@ io.on('connection', (socket) => {
         console.log(`Disconnected: ${socket.id}`);
         const room = getRoomBySocketId(socket.id);
         const wasHotSeatInReveal = room && room.phase === 'reveal' &&
-            room.hotSeat && room.hotSeat.playerId === socket.id;
+            room.hotSeat && room.hotSeat.playerId === socket.id && room.hotSeat.revealIndex < 5;
         handleDisconnect(socket.id, io, emitRoomUpdate);
+        if (room && room.mode !== 'coop') continueIfReady(room, io, emitRoomUpdate); // they may have been the last one
         if (wasHotSeatInReveal) {
             scheduleAutoReveal(room, io, emitRoomUpdate);
         }

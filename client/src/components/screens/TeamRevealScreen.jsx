@@ -15,7 +15,7 @@ function TeamScores({ points, prefix = '', className = '' }) {
     return (
         <div className={`grid grid-cols-2 gap-3 ${className}`}>
             {TEAMS.map((team, i) => (
-                <div key={team.name} className="flex items-center justify-center gap-2 rounded-xl text-white font-display text-lg px-2 py-1" style={{ backgroundColor: team.color }}>
+                <div key={team.name} className="flex items-center justify-center gap-2 rounded-xl overflow-hidden text-white font-display text-lg px-2 py-1" style={{ backgroundColor: team.color }}>
                     {team.name}
                     {points[i] !== null && <span key={points[i]} className="animate-roll">{prefix}{points[i]}</span>}
                 </div>
@@ -35,7 +35,7 @@ function Points({ value }) {
 
 // Each team's Spotlight player reveals 5th to 1st, next to where their team put the cards
 export default function TeamRevealScreen() {
-    const { room, myPlayer, isHost, isHotSeat, players, revealNext, advanceRound } = useGameState();
+    const { room, myPlayer, isHost, isHotSeat, players, revealNext, advanceRound, continueWithoutWaiting } = useGameState();
     const { hotSeat, teamGame } = room || {};
     if (!hotSeat || !teamGame || !myPlayer) return null;
 
@@ -49,13 +49,15 @@ export default function TeamRevealScreen() {
     const turnsLeft = room.teamNextUp?.turnsLeft || 0;
     const nextButton = nextId ? `Next: ${room.players[nextId]?.name}\u2019s Reveal` : NEXT[room.teamNextUp?.step] || 'Next';
     const ready = hotSeat.readyPlayers || [];
+    const waitingFor = players.filter((p) => p.connected && !p.pendingMidGameChoice && !ready.includes(p.id)).map((p) => p.name);
 
     const mine = hotSeat.myGuess && isDone
         ? Object.entries(hotSeat.revealedRanking).reduce((sum, [spot, id]) => sum + Math.max(0, 2 - Math.abs(hotSeat.myGuess.indexOf(id) - spot)), 0)
         : null;
 
     return (
-        <PageLayout>
+        // Starts at the top, so nothing moves when the results appear below
+        <PageLayout className="items-start">
             <div className="w-full max-w-md animate-fade-in">
                 <div className={`text-center mb-4 short:mb-2.5 ${isHost ? 'max-sm:px-10' : ''}`}>
                     {isDuel && <p className="font-display text-2xl text-brand-dark leading-tight">Sudden Death</p>}
@@ -119,7 +121,7 @@ export default function TeamRevealScreen() {
                                 <p className="font-display text-2xl leading-tight text-brand-dark">{TEAMS[winner].name} wins!</p>
                                 {decidedBy !== 'points' && (
                                     <p className="text-charcoal/65 text-sm font-medium">
-                                        Tied again, but {TEAMS[winner].name} {decidedBy === 'exact' ? 'had more exact spots' : 'locked in first'}
+                                        Tied again, but {TEAMS[winner].name} {{ exact: 'had more exact spots', lockedAt: 'locked in first', coin: 'won a coin flip' }[decidedBy]}
                                     </p>
                                 )}
                             </div>
@@ -135,9 +137,14 @@ export default function TeamRevealScreen() {
                         {(hasWon ? winner === myPlayer.team : isPerfect && team === myPlayer.team) && <Confetti />}
                         <div className="mt-4 short:mt-3">
                             {ready.includes(myPlayer.id) ? (
-                                <p className="text-center text-charcoal/65 text-sm font-medium">
-                                    Waiting for others... ({ready.length}/{players.filter((p) => p.connected).length})
-                                </p>
+                                <div className="text-center text-charcoal/65 text-sm font-medium">
+                                    <p>Waiting for {waitingFor.length > 3 ? `${waitingFor.length} others` : waitingFor.join(', ')}</p>
+                                    {isHost && (
+                                        <button onClick={continueWithoutWaiting} className="text-brand-dark underline cursor-pointer py-1.5 px-3">
+                                            Continue without them
+                                        </button>
+                                    )}
+                                </div>
                             ) : (
                                 <Button onClick={advanceRound}>{nextButton}</Button>
                             )}

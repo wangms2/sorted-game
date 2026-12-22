@@ -626,7 +626,7 @@ export function revealNext(room, socketId, io, emitRoomUpdate, positionIndex) {
 
 export function autoRevealRemaining(room, io, emitRoomUpdate) {
     if (room.phase !== 'reveal') return;
-    if (!room.hotSeat) return;
+    if (!room.hotSeat || room.hotSeat.revealIndex >= 5) return;
 
     // Reveal all remaining positions
     while (room.hotSeat.revealIndex < 5) {
@@ -647,7 +647,8 @@ export function scheduleAutoReveal(room, io, emitRoomUpdate) {
     });
 }
 
-export function playerReady(room, socketId, io, emitRoomUpdate) {
+// force: the host moves everyone on (team games, where one of 20 people can hold things up)
+export function playerReady(room, socketId, io, emitRoomUpdate, force = false) {
     if (room.phase !== 'reveal' || !room.hotSeat || room.hotSeat.revealIndex < 5) {
         return { error: 'Cannot proceed yet' };
     }
@@ -655,11 +656,22 @@ export function playerReady(room, socketId, io, emitRoomUpdate) {
         room.hotSeat.readyPlayers.push(socketId);
     }
 
+    if (continueIfReady(room, io, emitRoomUpdate, force)) return {};
+
+    emitRoomUpdate(io, room);
+    return {};
+}
+
+// Moves on from a finished reveal once everyone has tapped Next. Also checked when someone
+// drops out or is removed, in case they were the last one. Returns true if it moved on.
+export function continueIfReady(room, io, emitRoomUpdate, force = false) {
+    if (room.phase !== 'reveal' || !room.hotSeat || room.hotSeat.revealIndex < 5) return false;
+
     // Check if all connected players are ready (exclude pending mid-game joiners)
     const connectedIds = Object.entries(room.players)
         .filter(([, p]) => p.connected && !p.pendingMidGameChoice)
         .map(([id]) => id);
-    const allReady = connectedIds.every(id => room.hotSeat.readyPlayers.includes(id));
+    const allReady = force || (connectedIds.length > 0 && connectedIds.every(id => room.hotSeat.readyPlayers.includes(id)));
 
     if (allReady) {
         // Coop: transition from reveal_first → reveal_second
@@ -673,22 +685,23 @@ export function playerReady(room, socketId, io, emitRoomUpdate) {
             // Swap guesses: now the second player's ranking is revealed,
             // and the first player is the guesser
             emitRoomUpdate(io, room);
-            return {};
+            return true;
         }
 
         if (room.teamGame && showNextReveal(room)) {
             startNextReveal(room, io, emitRoomUpdate);
-            return {};
+            return true;
         }
 
-        return advanceFromScores(room, io, emitRoomUpdate);
+        advanceFromScores(room, io, emitRoomUpdate);
+        return true;
     }
-
-    emitRoomUpdate(io, room);
-    return {};
+    return false;
 }
 
 function startNextReveal(room, io, emitRoomUpdate) {
+    clearRoomTimer(room.code);
+    room.timerEndAt = null;
     if (!room.players[room.hotSeat.playerId].connected) scheduleAutoReveal(room, io, emitRoomUpdate);
     emitRoomUpdate(io, room);
 }
@@ -759,6 +772,8 @@ export function carryOnWithout(room, io, emitRoomUpdate) {
         checkAllRanked(room, io, emitRoomUpdate);
     } else if (room.phase === 'guessing' && room.mode !== 'coop') {
         checkAllGuessed(room, io, emitRoomUpdate);
+    } else if (room.mode !== 'coop') {
+        continueIfReady(room, io, emitRoomUpdate);
     }
 }
 

@@ -205,11 +205,13 @@ export function showNextReveal(room) {
     return false;
 }
 
-// Sudden Death: more points, then more exact spots, then whichever team was all locked in first
+// Sudden Death: more points, then more exact spots, then whichever team was all locked in first, then a coin flip
 export function settleTeamDuel(room) {
     const [a, b] = room.hotSeat.teams;
     const [key, sign] = a.points !== b.points ? ['points', 1] : a.exact !== b.exact ? ['exact', 1] : ['lockedAt', -1];
-    room.hotSeat.winner = (a[key] - b[key]) * sign > 0 || a[key] === b[key] ? 0 : 1;
-    room.hotSeat.decidedBy = key;
+    // Only level here if both teams ran out of time
+    const isLevel = a[key] === b[key];
+    room.hotSeat.winner = isLevel ? Math.round(Math.random()) : (a[key] - b[key]) * sign > 0 ? 0 : 1;
+    room.hotSeat.decidedBy = isLevel ? 'coin' : key;
     room.teamGame.winner = room.hotSeat.winner;
 }
