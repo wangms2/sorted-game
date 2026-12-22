@@ -1,6 +1,8 @@
 import { v4 as uuidv4 } from 'uuid';
 import { shuffle } from './deckManager.js';
 import { hasBonusRound } from './bonusRound.js';
+import { isSuddenDeathNext } from './gameEngine.js';
+import { settleSuddenDeath, filterSuddenDeath } from './suddenDeath.js';
 
 const rooms = new Map();
 const socketToRoom = new Map();
@@ -328,6 +330,7 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
 
     // Mark disconnected and temporarily reassign host
     player.connected = false;
+    settleSuddenDeath(room);
 
     if (room.hostId === socketId) {
         const nextHost = room.playerOrder.find(
@@ -353,6 +356,7 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
             if (connectedCount < 2) {
                 updatedRoom.phase = 'game_end';
             }
+            settleSuddenDeath(updatedRoom);
         }
 
         emitRoomUpdate(io, updatedRoom);
@@ -379,6 +383,9 @@ export function filterRoomForPlayer(room, socketId) {
         gameHistory: room.gameHistory || [],
         // Whether a bonus round comes after this round's last spotlight
         bonusNext: room.phase === 'reveal' && hasBonusRound(room),
+        suddenDeathNext: isSuddenDeathNext(room),
+        suddenDeath: room.phase === 'sudden_death' ? filterSuddenDeath(room, socketId) : null,
+        tiebreakWinnerId: Object.values(room.players).find((p) => p.wonTiebreak)?.id || null,
         hotSeat: null,
         players: {},
     };

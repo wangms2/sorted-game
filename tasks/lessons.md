@@ -52,3 +52,6 @@
 
 ## A player can reach the spotlight without a ranking
 Someone who dropped before ranking and came back before their turn had `ranking: null`, and revealing it crashed the server for every room. Before a turn starts, check the player has cards, and fill in their draft or dealt order.
+
+## Checking the real app
+- Browser checks must cover a dropped connection, not just a page reload. Reloading rejoined the room, so nobody noticed that a dropped connection left the screen frozen.

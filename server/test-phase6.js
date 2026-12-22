@@ -219,7 +219,7 @@ async function testFullSingleRoundLoop() {
     await doRevealPhase(sockets, hotSeatSocket);
 
     advUpdates = await allPlayersProceed(sockets);
-    assert(advUpdates[0].room.phase === 'game_end', 'After all hot seats → game_end');
+    assert(isOver(advUpdates[0].room), 'After all hot seats → game_end');
 
     console.log('4. Game end data...');
     const endRoom = advUpdates[0].room;
@@ -287,13 +287,20 @@ async function testMultiRoundLoop() {
                 if (hs2 < 2) {
                     guessingUpdates = advUpdates2;
                 } else {
-                    assert(advUpdates2[0].room.phase === 'game_end', 'After round 2 → game_end');
+                    assert(isOver(advUpdates2[0].room), 'After round 2 → game_end');
                 }
             }
         }
     }
 
     sockets.forEach(s => s.disconnect());
+}
+
+// A tie for 1st goes to Sudden Death instead (see test-sudden-death.js)
+function isOver(room) {
+    const scores = Object.values(room.players).map((p) => p.score);
+    const tied = scores.filter((n) => n === Math.max(...scores)).length > 1;
+    return room.phase === (tied ? 'sudden_death' : 'game_end');
 }
 
 async function testPlayAgain() {
@@ -311,7 +318,7 @@ async function testPlayAgain() {
         const advUpdates = await allPlayersProceed(sockets);
 
         if (hs < 2) guessingUpdates = advUpdates;
-        else assert(advUpdates[0].room.phase === 'game_end', 'Game ended');
+        else assert(isOver(advUpdates[0].room), 'Game ended');
     }
 
     // Play again

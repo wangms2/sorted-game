@@ -16,6 +16,12 @@ function getSocket() {
     return socket;
 }
 
+function savedSeat() {
+    const sessionToken = sessionStorage.getItem('rankit_sessionToken');
+    const roomCode = sessionStorage.getItem('rankit_roomCode');
+    return sessionToken && roomCode ? { sessionToken, roomCode } : null;
+}
+
 export default function useSocket(onRoomUpdate, onError, onGuessPreview) {
     const onRoomUpdateRef = useRef(onRoomUpdate);
     const onErrorRef = useRef(onError);
@@ -29,6 +35,12 @@ export default function useSocket(onRoomUpdate, onError, onGuessPreview) {
         s.on(EVENTS.ROOM_UPDATED, (data) => onRoomUpdateRef.current?.(data));
         s.on(EVENTS.ERROR, (data) => onErrorRef.current?.(data));
         s.on(EVENTS.GUESS_PREVIEW, (data) => onGuessPreviewRef.current?.(data));
+        // A new connection is a stranger to the server, so ask for our seat back. Queued the moment
+        // the old one drops, so it is sent before anything tapped while offline.
+        s.on('disconnect', (reason) => {
+            const seat = savedSeat();
+            if (seat && !reason.startsWith('io ')) s.emit(EVENTS.RECONNECT, seat); // 'io ...' = left or kicked
+        });
         listenersAttached = true;
     }, []);
 
@@ -46,13 +58,9 @@ export default function useSocket(onRoomUpdate, onError, onGuessPreview) {
     }, [ensureListeners]);
 
     const tryReconnect = useCallback(() => {
-        const sessionToken = sessionStorage.getItem('rankit_sessionToken');
-        const roomCode = sessionStorage.getItem('rankit_roomCode');
-        if (sessionToken && roomCode) {
-            emit(EVENTS.RECONNECT, { sessionToken, roomCode });
-            return true;
-        }
-        return false;
+        const seat = savedSeat();
+        if (seat) emit(EVENTS.RECONNECT, seat);
+        return !!seat;
     }, [emit]);
 
     const disconnect = useCallback(() => {

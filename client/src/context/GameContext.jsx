@@ -45,6 +45,7 @@ export function GameProvider({ children }) {
             const url = new URL(window.location);
             url.searchParams.delete('room');
             window.history.replaceState({}, '', url.pathname);
+            setRoom(null); // away too long: back to the title screen, not a frozen game
         }
         setError(message);
         clearTimeout(errorTimerRef.current);
@@ -104,6 +105,8 @@ export function GameProvider({ children }) {
 
     const revealNext = useCallback((positionIndex) => emit(EVENTS.REVEAL_NEXT, { positionIndex }), [emit]);
 
+    const backFinalist = useCallback((finalistId) => emit(EVENTS.BACK_FINALIST, { finalistId }), [emit]);
+
     const advanceRound = useCallback(() => emit(EVENTS.ADVANCE_ROUND), [emit]);
 
     const playAgain = useCallback(() => emit(EVENTS.PLAY_AGAIN), [emit]);
@@ -156,6 +159,7 @@ export function GameProvider({ children }) {
                 submitGuess,
                 syncGuess,
                 revealNext,
+                backFinalist,
                 advanceRound,
                 playAgain,
                 kickPlayer,

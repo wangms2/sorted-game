@@ -27,8 +27,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
-- 227 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
+- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
+- 262 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
 
@@ -60,7 +60,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
    - **Scores Phase** – Round scores displayed, auto‑advance or host continues.
 5. **Game End** – After all rounds, final scoreboard, option to Play Again.
 
-Phases: `"lobby"` | `"ranking"` | `"guessing"` | `"reveal"` | `"scores"` | `"game_end"`
+Phases: `"lobby"` | `"ranking"` | `"guessing"` | `"reveal"` | `"scores"` | `"sudden_death"` | `"game_end"`
 
 ### State Management
 - **Room Object** – Server‑side in‑memory state (no database). Contains players, phase, round tracking, hot seat state, timers.
@@ -80,6 +80,7 @@ Defined in `shared/socketEvents.js`. Key events:
 - `label` is a short deck name; `prompt` is a short, direct question (60 characters max, never "Rank these by...") that says what goes at the top. Players never see the label.
 - Guessers see `named` ("Where would {name} most want to live?", filled in by `NamedPrompt.jsx`) and each card's `guessText` ("their" instead of "your", made by `scripts/deck-gen/voice.mjs`). The player ranking sees `prompt` and `text`. Awards use `topic` and `fact`, the same question as a statement, made by `scripts/deck-gen/statement.mjs`, and `list` (`lists.mjs`), which names the whole ranking.
 - **Bonus round** (`server/bonusRound.js`, `server/friendQuestions.js`): with 6+ players in Mix or Close Friends, each round ends with everyone ranking the same five players. The answer is the group's average order, scored like a guess (+2/+1) with no spotlight points. It reuses the `ranking` and `reveal` phases (`room.bonus`, `hotSeat.isBonus`); the host reveals 5th to 1st. It only counts toward the Group Mind award.
+- **Sudden Death** (`server/suddenDeath.js`, `SuddenDeathScreen.jsx`): a tie for 1st when a 3+ player game ends goes to the `sudden_death` phase. The tied players guess a new ranking by someone who isn't tied, and everyone else backs a side (never scored). If everyone is tied, the group's average order is the answer. Ties again go to more exact spots, then the first to lock in. Each player's part is on `player.duel`; the winner is `tiebreakWinnerId`.
 - Each player receives a unique deck per round; a room sees every deck its mood allows before any repeats, including across Play Again.
 - **Do not hand-edit `shared/deck.json`.** It is assembled from `scripts/deck-gen/deck-specs.mjs` (labels/prompts/tiers) and `scripts/deck-gen/decks-*.mjs` (cards) via `npm run deck:build`, which also validates the style guide in `scripts/deck-gen/AUTHORING.md`.
 
