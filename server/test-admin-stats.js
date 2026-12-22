@@ -1,7 +1,9 @@
-// Self-contained: starts its own server(s) and a fake Upstash endpoint.
+// Self-contained: starts its own server(s) and a fake D1 endpoint (needs Node 22.13+
+// for node:sqlite; the server itself does not).
 // Run: node test-admin-stats.js
 import { spawn } from 'child_process';
 import { createServer } from 'http';
+import { DatabaseSync } from 'node:sqlite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
@@ -16,29 +18,30 @@ function check(label, ok) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Minimal Upstash REST /pipeline implementation
-const db = new Map();
-let redisDown = false;
-const fakeRedis = createServer(async (req, res) => {
+// Fake of D1's REST /query endpoint, running the real SQL in SQLite
+const db = new DatabaseSync(':memory:');
+let d1Down = false;
+const fakeD1 = createServer(async (req, res) => {
     let raw = '';
     for await (const chunk of req) raw += chunk;
-    if (redisDown || req.url !== '/pipeline' || req.headers.authorization !== 'Bearer tok') {
-        res.writeHead(500).end('{}');
-        return;
+    const reply = (status, body) => res.writeHead(status).end(JSON.stringify(body));
+    if (req.url !== '/accounts/acct/d1/database/dbid/query' || req.headers.authorization !== 'Bearer tok') {
+        return reply(403, { success: false, errors: [{ message: 'Authentication error' }] });
     }
-    const run = ([cmd, key, ...args]) => {
-        if (cmd === 'SADD') { db.set(key, new Set([...(db.get(key) || []), ...args])); return args.length; }
-        if (cmd === 'INCRBY') { db.set(key, (db.get(key) || 0) + args[0]); return db.get(key); }
-        if (cmd === 'SCARD') return db.get(key)?.size || 0;
-        if (cmd === 'MGET') return [key, ...args].map((k) => (db.has(k) ? String(db.get(k)) : null));
-        throw new Error(`Unexpected command ${cmd}`);
-    };
-    res.end(JSON.stringify(JSON.parse(raw).map((c) => ({ result: run(c) }))));
+    if (d1Down) return reply(500, { success: false, errors: [{ message: 'down' }] });
+    try {
+        const result = JSON.parse(raw).batch.map(({ sql, params = [] }) => ({
+            success: true, results: db.prepare(sql).all(...params),
+        }));
+        reply(200, { success: true, errors: [], result });
+    } catch (err) {
+        reply(400, { success: false, errors: [{ message: err.message }] });
+    }
 });
 
 async function startServer(port, env) {
     const base = { ...process.env };
-    for (const k of ['ADMIN_PASSWORD', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'STATS_TIMEZONE']) delete base[k];
+    for (const k of ['ADMIN_PASSWORD', 'CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_D1_DATABASE_ID', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_API_BASE', 'STATS_TIMEZONE']) delete base[k];
     const child = spawn('node', ['index.js'], { cwd, env: { ...base, PORT: port, ...env }, stdio: ['ignore', 'ignore', 'pipe'] });
     for (let i = 0; i < 50; i++) {
         try { await fetch(`http://localhost:${port}/health`); return child; } catch { await sleep(100); }
@@ -80,14 +83,20 @@ async function playGame(port, deviceIds) {
     return { sockets, roomCode, lobby };
 }
 
+const D1_ENV = {
+    CLOUDFLARE_API_BASE: 'http://localhost:3191',
+    CLOUDFLARE_ACCOUNT_ID: 'acct',
+    CLOUDFLARE_D1_DATABASE_ID: 'dbid',
+    CLOUDFLARE_API_TOKEN: 'tok',
+};
 const children = [];
 try {
-    await new Promise((r) => fakeRedis.listen(3191, r));
+    await new Promise((r) => fakeD1.listen(3191, r));
     const A = 'device-aaaa', B = 'device-bbbb', C = 'device-cccc', D = 'device-dddd';
 
     for (const [name, port, env] of [
         ['memory', 3192, {}],
-        ['redis', 3193, { UPSTASH_REDIS_REST_URL: 'http://localhost:3191/', UPSTASH_REDIS_REST_TOKEN: 'tok' }],
+        ['d1', 3193, D1_ENV],
     ]) {
         console.log(`\n${name} storage`);
         children.push(await startServer(port, { ADMIN_PASSWORD: PASSWORD, ...env }));
@@ -96,7 +105,7 @@ try {
         check('missing password is rejected', (await fetch(`http://localhost:${port}/api/admin/stats`)).status === 401);
         const empty = await getStats(port);
         check('returns 7 zero-filled days', empty.body.days.length === 7 && empty.body.days.every((d) => d.players === 0 && d.games === 0));
-        check('reports whether storage is persistent', empty.body.persistent === (name === 'redis'));
+        check('reports whether storage is persistent', empty.body.persistent === (name === 'd1'));
         check('unknown range falls back to 30 days', (await getStats(port, PASSWORD, 9999)).body.days.length === 30);
 
         const g1 = await playGame(port, [A, B, C]);
@@ -127,8 +136,13 @@ try {
         const g3 = await playGame(port, [undefined, { bad: true }]);
         check('missing or invalid device IDs fall back to the session', last(await getStats(port)).players === 7);
 
-        if (name === 'redis') {
-            redisDown = true;
+        if (name === 'd1') {
+            // A second server sees the same data, i.e. counts survive a restart
+            children.push(await startServer(3195, { ADMIN_PASSWORD: PASSWORD, ...D1_ENV }));
+            const restarted = last(await getStats(3195));
+            check('counts survive a restart', restarted.players === 7 && restarted.games === 3);
+
+            d1Down = true;
             const { sockets } = await (async () => {
                 const s = [player(port), player(port)];
                 s[0].emit('create_room', { playerName: 'X', deviceId: A });
@@ -141,6 +155,10 @@ try {
             })();
             check('games still start when the database is down', true);
             check('stats endpoint reports the outage', (await getStats(port)).status === 502);
+            children.push(await startServer(3196, { ADMIN_PASSWORD: PASSWORD, ...D1_ENV }));
+            check('server starts while the database is down', (await getStats(3196)).status === 502);
+            d1Down = false;
+            check('and recovers without a restart', last(await getStats(3196)).players === 7);
             sockets.forEach((s) => s.disconnect());
         }
         [...g1.sockets, ...g2.sockets, ...g3.sockets, late, sub].forEach((s) => s.disconnect());
@@ -154,7 +172,7 @@ try {
     console.error(err);
 } finally {
     children.forEach((c) => c.kill());
-    fakeRedis.close();
+    fakeD1.close();
 }
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

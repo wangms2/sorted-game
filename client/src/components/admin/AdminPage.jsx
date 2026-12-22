@@ -112,7 +112,7 @@ export default function AdminPage() {
                 {!persistent && (
                     <p role="alert" className="border-2 border-amber rounded-xl p-4 bg-card">
                         No database is connected, so these counts reset whenever the server restarts.
-                        Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN to keep them.
+                        Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_API_TOKEN to keep them.
                     </p>
                 )}
                 {error && <p role="alert" className="border-2 border-amber rounded-xl p-4 bg-card">{error}</p>}

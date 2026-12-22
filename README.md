@@ -59,7 +59,7 @@ Set these environment variables on the server:
 | Variable | Purpose |
 |---|---|
 | `ADMIN_PASSWORD` | Password for `/admin`. The page is disabled without it. Use a long random value. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST credentials. Without them, counts are kept in memory and reset on every restart. |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN` | The Cloudflare D1 database that stores the counts. The token needs the D1 Edit permission. Tables are created automatically. Without all three, counts are kept in memory and reset on every restart. |
 | `STATS_TIMEZONE` | Optional. Where a "day" starts and ends, e.g. `America/New_York`. Default `UTC`. |
 
 ## Project Structure
@@ -76,7 +76,7 @@ Set these environment variables on the server:
 │   ├── roomManager.js # Room lifecycle, reconnection
 │   ├── gameEngine.js  # Game logic, scoring, timers
 │   ├── deckManager.js # Card dealing
-│   ├── stats.js       # Daily player counts (Upstash Redis or memory)
+│   ├── stats.js       # Daily player counts (Cloudflare D1 or memory)
 │   └── adminRoutes.js # Password-protected /api/admin
 ├── shared/
 │   ├── deck.json      # 3,750 cards (150 decks x 25 cards), generated
