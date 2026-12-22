@@ -97,6 +97,14 @@ function parseDeviceId(value) {
 io.on('connection', (socket) => {
     console.log(`Connected: ${socket.id}`);
 
+    // For anyone joining, including players returning to their seat
+    function seatPlayer(room) {
+        socket.join(room.code);
+        // Cancel auto-reveal if hot seat player reconnected during reveal
+        if (room.phase === 'reveal' && room.hotSeat && room.hotSeat.playerId === socket.id) cancelAutoReveal(room);
+        emitRoomUpdate(io, room);
+    }
+
     socket.on(EVENTS.CREATE_ROOM, (data) => {
         const { playerName, deviceId } = data || {};
         if (!playerName || typeof playerName !== 'string' || playerName.trim().length === 0 || playerName.trim().length > 20) {
@@ -123,8 +131,7 @@ io.on('connection', (socket) => {
             socket.emit(EVENTS.ERROR, { message: result.error });
             return;
         }
-        socket.join(result.room.code);
-        emitRoomUpdate(io, result.room);
+        seatPlayer(result.room);
     });
 
     socket.on(EVENTS.RECONNECT, (data) => {
@@ -138,13 +145,7 @@ io.on('connection', (socket) => {
             socket.emit(EVENTS.ERROR, { message: result.error });
             return;
         }
-        socket.join(result.room.code);
-        // Cancel auto-reveal if hot seat player reconnected during reveal
-        if (result.room.phase === 'reveal' && result.room.hotSeat &&
-            result.room.hotSeat.playerId === socket.id) {
-            cancelAutoReveal(result.room);
-        }
-        emitRoomUpdate(io, result.room);
+        seatPlayer(result.room);
     });
 
     socket.on(EVENTS.START_GAME, (data) => {

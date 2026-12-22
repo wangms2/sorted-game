@@ -112,5 +112,6 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] "more from peanut builds" in lowercase on the title screen
 - [x] Perfect guess celebration for the guesser and the person they guessed, no emoji
 - [ ] Share image on the game over screen: show a sample before building the button. Leave out `personal` questions
-- [ ] Friend-ranking questions: 6+ players, Mix and Close Friends only, one per round
+- [x] No two players with the same name in a room
+- [x] Friend-ranking questions: 6+ players, Mix and Close Friends only, one per round
 - [ ] Game stats on the admin page, nicknames deleted after 30 days

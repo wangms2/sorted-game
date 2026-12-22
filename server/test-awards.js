@@ -57,6 +57,10 @@ const quoted = turn('Ann', { Bo: 'edcba', Cy: 'debca' });
 quoted.ranking.forEach((c) => { c.text = '"Hear me out"'; });
 check('quoted cards are not quoted twice', find(all([quoted], trio), 'Plot Twist').includes('guessed "Hear me out" is'));
 
+const friends = turn('Ann', { Bo: 'edcba', Cy: 'debca' });
+friends.ranking.forEach((c) => { c.isPlayer = true; });
+check('player names are not quoted', find(all([friends], trio), 'Plot Twist')?.includes('guessed Card '));
+
 awards = all([turn('Ann', { Bo: 'abcde' }), turn('Bo', { Ann: 'bcdea' })], trio);
 check('two tied players share an award', !find(all([turn('Cy', { Ann: 'abcde', Bo: 'abcde' })], trio), 'Mind Reader').includes('Cy')
     && find(all([turn('Cy', { Ann: 'abcde', Bo: 'abcde' })], trio), 'Mind Reader') === 'Ann & Bo: 5 exact guesses', awards);

@@ -118,7 +118,7 @@ function plotTwist(history, name) {
         if (misses.length < 2 || misses.some((m) => m < 2)) return [];
         return {
             label: 'Plot Twist', color: OLIVE, ids: [turn.spotlightId], strength: average(misses),
-            winner: name(turn.spotlightId), reason: `Nobody guessed ${quote(card.text)} ${turn.fact}`,
+            winner: name(turn.spotlightId), reason: `Nobody guessed ${card.isPlayer ? card.text : quote(card.text)} ${turn.fact}`,
         };
     })));
 }

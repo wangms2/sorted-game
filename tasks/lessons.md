@@ -45,3 +45,6 @@
 - The user turned down character art on the award cards. Keep them plain: colored strip, name, reason.
 - When an award is about one question, say it as one sentence: Nobody guessed "Seeing the world" would make life feel most complete for Maya. Not a question followed by an answer.
 - Don't put a message in an orange box with a dark edge. It looks like a button.
+
+## Self-contained tests each need their own port
+`test-names.js` first used a port that `test-stats.js` also starts a server on, so they only failed when run together. Before picking a port, check it with `grep -n "31[0-9][0-9]" server/test-*.js`.

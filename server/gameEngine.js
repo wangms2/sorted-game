@@ -486,7 +486,7 @@ function revealPosition(room, positionIndex) {
             // Worded for guessers, for the end-of-game awards
             ranking: actualRanking.map((id) => {
                 const card = revealPlayer.cards.find((c) => c.id === id);
-                return { id, text: card?.guessText || card?.text || '' };
+                return { id, text: card?.guessText || card?.text || '', isPlayer: card?.isPlayer };
             }),
         });
     }
