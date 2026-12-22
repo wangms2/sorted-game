@@ -125,3 +125,17 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Group Mind award for the bonus rounds
 - [x] Save each game: date, players, rounds, mood, length, finished, nicknames, scores. Nicknames deleted after a year (first 30 days, changed by request)
 - [x] Show game stats on the admin page (`peanut-landing` PR #5)
+
+# Same question for both Spotlight players, and the friends round from 5 players
+
+- [x] Team games: pairs across the teams rank the same cards, then share the Spotlight
+- [x] No partner, a second turn or a replacement: they rank the other player's cards during the turn
+- [x] Friends round starts at 5 players (solo games only)
+- [x] Tests, and full games in the browser
+
+# Leaderboard between rounds
+
+- [x] After each round except the last: "Round 1 Complete", the leaderboard, and places moved from round 2 on
+- [x] One tap by the host starts the next round. The timer starts then
+- [x] A second tap on the last reveal can't skip it
+- [x] Tests, and browser games with 2, 3 and 10 players

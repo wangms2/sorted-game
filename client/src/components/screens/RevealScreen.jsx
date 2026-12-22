@@ -180,14 +180,14 @@ export default function RevealScreen() {
                 return `Next: ${secondPlayerName || 'Partner'}'s Reveal`;
             }
             if (currentRound >= totalRounds) return 'See Final Results';
-            return `Next Round (${currentRound + 1}/${totalRounds})`;
+            return `Round ${currentRound} Results`;
         }
         if (!moreHotSeats && room.bonusNext) return 'Bonus Round';
         if (room.suddenDeathNext) return 'Sudden Death';
         if (isLastSpotlightLastRound) return 'See Final Results';
         if (nextHotSeatName) return `Next Spotlight: ${nextHotSeatName}`;
         if (moreHotSeats) return 'Next Spotlight';
-        return `Next Round (${currentRound + 1}/${totalRounds})`;
+        return `Round ${currentRound} Results`;
     }
 
     // "Perfect! Theo and Sam got all 5", worded for whoever is looking

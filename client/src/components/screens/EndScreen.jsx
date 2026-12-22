@@ -1,30 +1,15 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
 import Confetti from '../ui/Confetti.jsx';
+import CountUpNumber from '../ui/CountUpNumber.jsx';
+import Leaderboard from '../ui/Leaderboard.jsx';
 import ShareButton from '../ui/ShareButton.jsx';
 import { shareDetails } from '../../utils/shareImage.js';
-import { medalFor } from '../../utils/medal.js';
 import { TEAMS, winningTeam } from '../../utils/teams.js';
 import { pickAwards } from '../../utils/awards.js';
-
-function CountUpNumber({ value }) {
-    const [display, setDisplay] = useState(0);
-    useEffect(() => {
-        if (value === 0) { setDisplay(0); return; }
-        let start = 0;
-        const step = Math.max(1, Math.ceil(value / 20));
-        const interval = setInterval(() => {
-            start = Math.min(start + step, value);
-            setDisplay(start);
-            if (start >= value) clearInterval(interval);
-        }, 30);
-        return () => clearInterval(interval);
-    }, [value]);
-    return <span className="animate-count-pop inline-block">{display}</span>;
-}
 
 export default function EndScreen() {
     const { room, players, playAgain, leaveRoom } = useGameState();
@@ -36,7 +21,6 @@ export default function EndScreen() {
     const rankScore = (p) => p.score + (p.id === room.tiebreakWinnerId ? 0.5 : 0);
     const leaderboard = [...players].sort((a, b) => rankScore(b) - rankScore(a));
     const winner = leaderboard[0];
-    const twoColumns = leaderboard.length >= 6; // reads down the left column, then the right
     const isTie = leaderboard.length > 1 && rankScore(leaderboard[0]) === rankScore(leaderboard[1]);
     const wonTiebreak = winner?.id === room.tiebreakWinnerId;
 
@@ -171,36 +155,7 @@ export default function EndScreen() {
                                 ))}
                             </div>
                         ) : (
-                        <Card className="mb-6 short:mb-4">
-                            <div
-                                className={twoColumns ? 'grid grid-flow-col grid-cols-2 gap-x-2 gap-y-2 short:gap-y-1' : 'space-y-3 short:space-y-1'}
-                                style={twoColumns ? { gridTemplateRows: `repeat(${Math.ceil(leaderboard.length / 2)}, auto)` } : undefined}
-                            >
-                                {leaderboard.map((player) => {
-                                    const isWinner = rankScore(player) === rankScore(winner);
-                                    return (
-                                        <div
-                                            key={player.id}
-                                            className={`flex items-center min-w-0 py-2 short:py-1 rounded-xl ${twoColumns ? 'gap-1.5 px-1.5' : 'gap-3 px-3'}
-                                                ${isWinner ? 'bg-brand-light border-2 border-brand' : twoColumns ? 'border-2 border-transparent' : ''}`}
-                                        >
-                                            <span className={`text-brand-dark font-bold text-right flex-shrink-0 ${twoColumns ? 'w-6' : 'w-8'}`}>
-                                                {medalFor(rankScore(player), leaderboard.map(rankScore))}
-                                            </span>
-                                            <span className={`flex-1 min-w-0 truncate font-medium text-charcoal ${isWinner && !twoColumns ? 'text-lg' : ''}`}>
-                                                {player.name}
-                                                {player.guesserOnly && (
-                                                    <span className="ml-2 text-xs text-charcoal/65 font-normal">guesser</span>
-                                                )}
-                                            </span>
-                                            <span className={`font-bold flex-shrink-0 ${isWinner ? 'text-brand-dark' : 'text-charcoal'} ${twoColumns ? '' : isWinner ? 'text-xl' : 'text-lg'}`}>
-                                                <CountUpNumber value={player.score} />
-                                            </span>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </Card>
+                        <Leaderboard players={leaderboard} rankScore={rankScore} className="mb-6 short:mb-4" />
                         )}
 
                         {awards.length > 0 && (

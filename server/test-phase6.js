@@ -249,14 +249,18 @@ async function testMultiRoundLoop() {
         const { hotSeatSocket } = await doGuessingPhase(sockets, ids, guessingUpdates);
         await doRevealPhase(sockets, hotSeatSocket);
 
-        const advUpdates = await allPlayersProceed(sockets);
+        let advUpdates = await allPlayersProceed(sockets);
 
         if (hs < 2) {
             assert(advUpdates[0].room.phase === 'guessing', `Hot seat ${hs + 1} → next guessing`);
             guessingUpdates = advUpdates;
         } else {
-            // After last hot seat of round 1 → should start round 2 (ranking)
-            assert(advUpdates[0].room.phase === 'ranking', 'After round 1 → ranking (round 2)');
+            // After last hot seat of round 1 → leaderboard, then the host starts round 2
+            assert(advUpdates[0].room.phase === 'scores', 'After round 1 → leaderboard');
+            const startP = sockets.map(s => waitFor(s, 'room_updated'));
+            alice.emit('advance_round', { startRound: 2 });
+            advUpdates = await Promise.all(startP);
+            assert(advUpdates[0].room.phase === 'ranking', 'Host starts round 2 → ranking');
             assert(advUpdates[0].room.currentRoundNumber === 2, 'Current round is 2');
 
             // Get round 2 cards

@@ -59,6 +59,7 @@ export function startGame(room, totalRounds, io, emitRoomUpdate) {
     // Reset all scores
     for (const player of Object.values(room.players)) {
         player.score = 0;
+        player.scoreBefore = 0; // at the start of the round
         player.wonTiebreak = false;
     }
 
@@ -694,7 +695,7 @@ export function continueIfReady(room, io, emitRoomUpdate, force = false) {
             return true;
         }
 
-        advanceFromScores(room, io, emitRoomUpdate);
+        advanceFromReveal(room, io, emitRoomUpdate);
         return true;
     }
     return false;
@@ -714,8 +715,8 @@ export function cancelAutoReveal(room) {
     }
 }
 
-export function advanceFromScores(room, io, emitRoomUpdate) {
-    if (room.phase !== 'scores' && room.phase !== 'reveal') return { error: 'Not in scores/reveal phase' };
+function advanceFromReveal(room, io, emitRoomUpdate) {
+    if (room.phase !== 'reveal') return { error: 'Not in reveal phase' };
     clearRoomTimer(room.code);
     room.timerEndAt = null;
 
@@ -747,12 +748,13 @@ export function teamNextUp(room) {
 // Someone was removed from the room for good, so don't wait for them
 export function carryOnWithout(room, io, emitRoomUpdate) {
     if (room.teamGame && room.hotSeat && room.phase === 'guessing') {
-        replaceSpotlights(room);
+        const isReplaced = replaceSpotlights(room);
         if (!room.hotSeat.order.length) {
             clearRoomTimer(room.code);
             startTeamTurn(room, io, emitRoomUpdate);
             return;
         }
+        if (isReplaced) startGuessingTimer(room, io, emitRoomUpdate); // they have cards to rank
     }
     if (room.teamGame && room.phase === 'reveal' && !room.players[room.hotSeat.playerId]) {
         clearRoomTimer(room.code);
@@ -778,23 +780,33 @@ export function carryOnWithout(room, io, emitRoomUpdate) {
     }
 }
 
+// Between rounds: the leaderboard, until the host starts the next one
+function showRoundScores(room, io, emitRoomUpdate) {
+    room.phase = 'scores';
+    room.hotSeat = null;
+    emitRoomUpdate(io, room);
+}
+
+export function startNextRound(room, io, emitRoomUpdate) {
+    room.currentRoundNumber++;
+    room.hotSeatIndex = 0;
+    for (const player of Object.values(room.players)) player.scoreBefore = player.score;
+    dealRound(room);
+    room.phase = 'ranking';
+    if (room.settings.rankingTimerSeconds > 0) {
+        setRoomTimer(room, room.settings.rankingTimerSeconds, () => {
+            handleRankingTimeout(room, io, emitRoomUpdate);
+        });
+    }
+    emitRoomUpdate(io, room);
+}
+
 // Returns true if it handled the transition (emitted update), false otherwise
 function advanceHotSeat(room, io, emitRoomUpdate) {
     // In coop mode, both players already guessed each other — skip hot seat rotation
     if (room.mode === 'coop') {
         if (room.currentRoundNumber < room.totalRounds) {
-            room.currentRoundNumber++;
-            room.hotSeatIndex = 0;
-            dealRound(room);
-            room.phase = 'ranking';
-
-            if (room.settings.rankingTimerSeconds > 0) {
-                setRoomTimer(room, room.settings.rankingTimerSeconds, () => {
-                    handleRankingTimeout(room, io, emitRoomUpdate);
-                });
-            }
-
-            emitRoomUpdate(io, room);
+            showRoundScores(room, io, emitRoomUpdate);
             return true;
         }
 
@@ -841,19 +853,7 @@ function advanceHotSeat(room, io, emitRoomUpdate) {
     }
 
     if (room.currentRoundNumber < room.totalRounds) {
-        // Start next round
-        room.currentRoundNumber++;
-        room.hotSeatIndex = 0;
-        dealRound(room);
-        room.phase = 'ranking';
-
-        if (room.settings.rankingTimerSeconds > 0) {
-            setRoomTimer(room, room.settings.rankingTimerSeconds, () => {
-                handleRankingTimeout(room, io, emitRoomUpdate);
-            });
-        }
-
-        emitRoomUpdate(io, room);
+        showRoundScores(room, io, emitRoomUpdate);
         return true;
     }
 

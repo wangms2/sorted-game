@@ -122,11 +122,21 @@ try {
         await until('reveal', () => all.every((s) => s.room.phase === 'reveal'));
         for (let i = 0; i < 5; i++) spot.emit('reveal_next', { positionIndex: i });
         await until('revealed', () => all.every((s) => s.room.hotSeat.revealIndex === 5));
-        check(`turn ${turn + 1}: ${turn < 4 ? 'not announced yet' : 'Sudden Death is announced'}`, ann.room.suddenDeathNext === (turn === 4));
+        check(`turn ${turn + 1}: not announced yet`, !ann.room.suddenDeathNext && ann.room.bonusNext);
         all.forEach((s) => s.emit('advance_round'));
         await until('next', () => all.every((s) => s.room.phase !== 'reveal'));
     }
-    check('it starts after the last turn', all.every((s) => s.room.phase === 'sudden_death'));
+    // The bonus round comes first. Ann and Bo rank it the same way, so they stay tied.
+    await until('bonus', () => all.every((s) => s.room.phase === 'ranking' && s.room.players[s.id].assignment.isBonus));
+    const friends = ann.room.players[ann.id].cards.map((c) => c.id);
+    all.forEach((s) => s.emit('submit_ranking', { ranking: friends }));
+    await until('bonus reveal', () => all.every((s) => s.room.phase === 'reveal'));
+    for (let i = 0; i < 5; i++) ann.emit('reveal_next', {});
+    await until('bonus revealed', () => all.every((s) => s.room.hotSeat.revealIndex === 5));
+    check('Sudden Death is announced after the bonus round', ann.room.suddenDeathNext);
+    all.forEach((s) => s.emit('advance_round'));
+    await until('next', () => all.every((s) => s.room.phase !== 'reveal'));
+    check('it starts after the bonus round', all.every((s) => s.room.phase === 'sudden_death'));
     check('Ann and Bo are the finalists', duel(ann).finalists.map((f) => f.id).sort().join() === [ann.id, bo.id].sort().join());
 
     const subject = all.find((s) => s.id === duel(s).subjectId);
