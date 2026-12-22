@@ -81,4 +81,5 @@ The player ranking their own cards sees "you". Guessers see the same question ab
 
 - **`prompt`:** "Where would you most want to live?"
 - **`named`:** "Where would {name} most want to live?" Use `{name}` once. No "you", "he" or "she".
+- **Awards:** the build also turns `named` into two sentence parts for the end-of-game awards, using `statement.mjs`: `topic` ("Nobody could guess *where Maya would most want to live*") and `fact` ("Nobody guessed \"Paris\" *is where Maya would most want to live*"). Read both in `shared/deck.json` after adding a deck, and add an override if one reads badly.
 - **Cards:** write them to the player ("Your travels"). The build makes the guesser version ("Their travels") with `voice.mjs`. After adding cards that say "you", check `guessText` in `shared/deck.json`, and add an entry to `OVERRIDES` if it reads badly. This mostly happens when the card already says "they" or "them".

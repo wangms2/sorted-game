@@ -353,6 +353,7 @@ export function filterRoomForPlayer(room, socketId) {
         settings: room.settings,
         pendingSettings: room.pendingSettings || null,
         timerEndAt: room.timerEndAt,
+        serverNow: Date.now(), // lets each device correct for its own clock being off
         gameHistory: room.gameHistory || [],
         hotSeat: null,
         players: {},

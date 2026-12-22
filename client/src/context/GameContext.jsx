@@ -10,8 +10,17 @@ export function GameProvider({ children }) {
     const [error, setError] = useState(null);
     const [guessPreview, setGuessPreview] = useState(null);
     const errorTimerRef = useRef(null);
+    // How far this device's clock is ahead of the server's. The smallest reading is the
+    // most accurate one, because network delay only ever adds to it.
+    const clockAheadRef = useRef(Infinity);
 
-    const handleRoomUpdate = useCallback(({ room: roomData }) => {
+    const handleRoomUpdate = useCallback(({ room: update }) => {
+        clockAheadRef.current = Math.min(clockAheadRef.current, Date.now() - update.serverNow);
+        const roomData = {
+            ...update,
+            // Server time converted to this device's time, so every countdown matches
+            timerEndAt: update.timerEndAt && update.timerEndAt + clockAheadRef.current,
+        };
         setRoom(roomData);
         if (roomData.phase !== 'guessing') setGuessPreview(null);
         // Persist session info for reconnection

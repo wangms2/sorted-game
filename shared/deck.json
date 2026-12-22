@@ -5,6 +5,8 @@
       "label": "Love Languages",
       "prompt": "What makes you feel most loved?",
       "named": "What makes {name} feel most loved?",
+      "topic": "what makes {name} feel most loved",
+      "fact": "is what makes {name} feel most loved",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -124,6 +126,8 @@
       "label": "Apologies",
       "prompt": "Which apology would win you over most?",
       "named": "Which apology would win {name} over most?",
+      "topic": "which apology would win {name} over most",
+      "fact": "is the apology that would win {name} over most",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -242,6 +246,8 @@
       "label": "Support",
       "prompt": "What helps you most when life gets hard?",
       "named": "What helps {name} most when life gets hard?",
+      "topic": "what helps {name} most when life gets hard",
+      "fact": "is what helps {name} most when life gets hard",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -365,6 +371,8 @@
       "label": "Values",
       "prompt": "Which value matters most to you?",
       "named": "Which value matters most to {name}?",
+      "topic": "which value matters most to {name}",
+      "fact": "is the value that matters most to {name}",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -475,6 +483,8 @@
       "label": "Pride",
       "prompt": "What would you be proudest to have done?",
       "named": "What would {name} be proudest to have done?",
+      "topic": "what {name} would be proudest to have done",
+      "fact": "is what {name} would be proudest to have done",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -586,6 +596,8 @@
       "label": "Fears",
       "prompt": "What scares you most?",
       "named": "What scares {name} most?",
+      "topic": "what scares {name} most",
+      "fact": "is what scares {name} most",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -696,6 +708,8 @@
       "label": "Regrets",
       "prompt": "What would you most regret never doing?",
       "named": "What would {name} most regret never doing?",
+      "topic": "what {name} would most regret never doing",
+      "fact": "is what {name} would most regret never doing",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -811,6 +825,8 @@
       "label": "What Gets You",
       "prompt": "What's most likely to make you tear up?",
       "named": "What's most likely to make {name} tear up?",
+      "topic": "what's most likely to make {name} tear up",
+      "fact": "is what's most likely to make {name} tear up",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -922,6 +938,8 @@
       "label": "Trust",
       "prompt": "What would make you lose trust in someone fastest?",
       "named": "What would make {name} lose trust in someone fastest?",
+      "topic": "what would make {name} lose trust in someone fastest",
+      "fact": "would make {name} lose trust in someone fastest",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1044,6 +1062,8 @@
       "label": "Forgiveness",
       "prompt": "What's hardest for you to forgive?",
       "named": "What's hardest for {name} to forgive?",
+      "topic": "what's hardest for {name} to forgive",
+      "fact": "is what's hardest for {name} to forgive",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1174,6 +1194,8 @@
       "label": "Legacy",
       "prompt": "How would you most like to be remembered?",
       "named": "How would {name} most like to be remembered?",
+      "topic": "how {name} would most like to be remembered",
+      "fact": "is how {name} would most like to be remembered",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -1284,6 +1306,8 @@
       "label": "Hard Conversations",
       "prompt": "Which conversation would you dread most?",
       "named": "Which conversation would {name} dread most?",
+      "topic": "which conversation {name} would dread most",
+      "fact": "is the conversation {name} would dread most",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1401,6 +1425,8 @@
       "label": "In a Friend",
       "prompt": "What do you need most in a close friend?",
       "named": "What does {name} need most in a close friend?",
+      "topic": "what {name} needs most in a close friend",
+      "fact": "is what {name} needs most in a close friend",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1516,6 +1542,8 @@
       "label": "In a Partner",
       "prompt": "What would matter most to you in a partner?",
       "named": "What would matter most to {name} in a partner?",
+      "topic": "what would matter most to {name} in a partner",
+      "fact": "would matter most to {name} in a partner",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1629,6 +1657,8 @@
       "label": "Dealbreakers",
       "prompt": "What would make you end a relationship fastest?",
       "named": "What would make {name} end a relationship fastest?",
+      "topic": "what would make {name} end a relationship fastest",
+      "fact": "would make {name} end a relationship fastest",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1744,6 +1774,8 @@
       "label": "Green Flags",
       "prompt": "What makes you trust someone fastest?",
       "named": "What makes {name} trust someone fastest?",
+      "topic": "what makes {name} trust someone fastest",
+      "fact": "is what makes {name} trust someone fastest",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -1855,6 +1887,8 @@
       "label": "Compliments",
       "prompt": "Which compliment would mean the most to you?",
       "named": "Which compliment would mean the most to {name}?",
+      "topic": "which compliment would mean the most to {name}",
+      "fact": "is the compliment that would mean the most to {name}",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -1965,6 +1999,8 @@
       "label": "Insecurities",
       "prompt": "What are you most insecure about?",
       "named": "What is {name} most insecure about?",
+      "topic": "what {name} is most insecure about",
+      "fact": "is what {name} is most insecure about",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -2089,6 +2125,8 @@
       "label": "Success",
       "prompt": "What would make you feel most successful?",
       "named": "What would make {name} feel most successful?",
+      "topic": "what would make {name} feel most successful",
+      "fact": "would make {name} feel most successful",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -2208,6 +2246,8 @@
       "label": "Family",
       "prompt": "What matters most to you about family?",
       "named": "What matters most to {name} about family?",
+      "topic": "what matters most to {name} about family",
+      "fact": "is what matters most to {name} about family",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -2321,6 +2361,8 @@
       "label": "Loneliness",
       "prompt": "What makes you feel loneliest?",
       "named": "What makes {name} feel loneliest?",
+      "topic": "what makes {name} feel loneliest",
+      "fact": "is what makes {name} feel loneliest",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -2432,6 +2474,8 @@
       "label": "Feeling Safe",
       "prompt": "What makes you feel most at ease?",
       "named": "What makes {name} feel most at ease?",
+      "topic": "what makes {name} feel most at ease",
+      "fact": "is what makes {name} feel most at ease",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -2546,6 +2590,8 @@
       "label": "Hard to Admit",
       "prompt": "What's hardest for you to say out loud?",
       "named": "What's hardest for {name} to say out loud?",
+      "topic": "what's hardest for {name} to say out loud",
+      "fact": "is what's hardest for {name} to say out loud",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -2656,6 +2702,8 @@
       "label": "Recharging",
       "prompt": "What recharges you most?",
       "named": "What recharges {name} most?",
+      "topic": "what recharges {name} most",
+      "fact": "is what recharges {name} most",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -2768,6 +2816,8 @@
       "label": "What Drives You",
       "prompt": "What motivates you most?",
       "named": "What motivates {name} most?",
+      "topic": "what motivates {name} most",
+      "fact": "is what motivates {name} most",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -2879,6 +2929,8 @@
       "label": "Change",
       "prompt": "What would you most want to change about yourself?",
       "named": "What would {name} most want to change personally?",
+      "topic": "what {name} would most want to change personally",
+      "fact": "is what {name} would most want to change personally",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3014,6 +3066,8 @@
       "label": "Advice",
       "prompt": "Which advice do you need to hear most?",
       "named": "Which advice does {name} need to hear most?",
+      "topic": "which advice {name} needs to hear most",
+      "fact": "is the advice {name} needs to hear most",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3124,6 +3178,8 @@
       "label": "Growing Up",
       "prompt": "What shaped you most growing up?",
       "named": "What shaped {name} most growing up?",
+      "topic": "what shaped {name} most growing up",
+      "fact": "is what shaped {name} most growing up",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3248,6 +3304,8 @@
       "label": "Saying No",
       "prompt": "What's hardest for you to say no to?",
       "named": "What's hardest for {name} to say no to?",
+      "topic": "what's hardest for {name} to say no to",
+      "fact": "is what's hardest for {name} to say no to",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -3360,6 +3418,8 @@
       "label": "Asking for Help",
       "prompt": "What's hardest for you to ask for help with?",
       "named": "What's hardest for {name} to ask for help with?",
+      "topic": "what's hardest for {name} to ask for help with",
+      "fact": "is what's hardest for {name} to ask for help with",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3472,6 +3532,8 @@
       "label": "Conflict",
       "prompt": "What are you most likely to do in an argument?",
       "named": "What is {name} most likely to do in an argument?",
+      "topic": "what {name} is most likely to do in an argument",
+      "fact": "is what {name} is most likely to do in an argument",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3584,6 +3646,8 @@
       "label": "Gifts",
       "prompt": "Which gift would mean the most to you?",
       "named": "Which gift would mean the most to {name}?",
+      "topic": "which gift would mean the most to {name}",
+      "fact": "is the gift that would mean the most to {name}",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -3696,6 +3760,8 @@
       "label": "Being Wrong",
       "prompt": "When is it hardest for you to admit you're wrong?",
       "named": "When is it hardest for {name} to admit being wrong?",
+      "topic": "when it's hardest for {name} to admit being wrong",
+      "fact": "is when it's hardest for {name} to admit being wrong",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3810,6 +3876,8 @@
       "label": "What You Hide",
       "prompt": "What do you keep to yourself the most?",
       "named": "What does {name} keep private the most?",
+      "topic": "what {name} keeps private the most",
+      "fact": "is what {name} keeps private the most",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -3945,6 +4013,8 @@
       "label": "A Good Life",
       "prompt": "What would make your life feel most complete?",
       "named": "What would make life feel most complete for {name}?",
+      "topic": "what would make life feel most complete for {name}",
+      "fact": "would make life feel most complete for {name}",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -4059,6 +4129,8 @@
       "label": "Courage",
       "prompt": "What would take the most courage for you?",
       "named": "What would take the most courage for {name}?",
+      "topic": "what would take the most courage for {name}",
+      "fact": "would take the most courage for {name}",
       "tier": "deep",
       "personal": true,
       "cards": [
@@ -4171,6 +4243,8 @@
       "label": "Home",
       "prompt": "What makes a place feel most like home to you?",
       "named": "What makes a place feel most like home to {name}?",
+      "topic": "what makes a place feel most like home to {name}",
+      "fact": "is what makes a place feel most like home to {name}",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -4291,6 +4365,8 @@
       "label": "Getting Older",
       "prompt": "What do you look forward to most about getting older?",
       "named": "What does {name} look forward to most about getting older?",
+      "topic": "what {name} looks forward to most about getting older",
+      "fact": "is what {name} looks forward to most about getting older",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -4403,6 +4479,8 @@
       "label": "Raising Kids",
       "prompt": "What would you most want to teach a kid?",
       "named": "What would {name} most want to teach a kid?",
+      "topic": "what {name} would most want to teach a kid",
+      "fact": "is what {name} would most want to teach a kid",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -4514,6 +4592,8 @@
       "label": "Meaningful Work",
       "prompt": "What would matter most to you in a job?",
       "named": "What would matter most to {name} in a job?",
+      "topic": "what would matter most to {name} in a job",
+      "fact": "would matter most to {name} in a job",
       "tier": "deep",
       "personal": false,
       "cards": [
@@ -4626,6 +4706,8 @@
       "label": "Pet Peeves",
       "prompt": "What annoys you most?",
       "named": "What annoys {name} most?",
+      "topic": "what annoys {name} most",
+      "fact": "is what annoys {name} most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -4736,6 +4818,8 @@
       "label": "Awkward Moments",
       "prompt": "Which awkward moment would you dread most?",
       "named": "Which awkward moment would {name} dread most?",
+      "topic": "which awkward moment {name} would dread most",
+      "fact": "is the awkward moment {name} would dread most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -4850,6 +4934,8 @@
       "label": "Texting",
       "prompt": "Which texting habit bugs you most?",
       "named": "Which texting habit bugs {name} most?",
+      "topic": "which texting habit bugs {name} most",
+      "fact": "is the texting habit that bugs {name} most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -4960,6 +5046,8 @@
       "label": "Group Chats",
       "prompt": "Which group chat habit bugs you most?",
       "named": "Which group chat habit bugs {name} most?",
+      "topic": "which group chat habit bugs {name} most",
+      "fact": "is the group chat habit that bugs {name} most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5071,6 +5159,8 @@
       "label": "Roommates",
       "prompt": "Which roommate habit would bug you most?",
       "named": "Which roommate habit would bug {name} most?",
+      "topic": "which roommate habit would bug {name} most",
+      "fact": "is the roommate habit that would bug {name} most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5183,6 +5273,8 @@
       "label": "Bad Habits",
       "prompt": "Which habit would be hardest for you to quit?",
       "named": "Which habit would be hardest for {name} to quit?",
+      "topic": "which habit would be hardest for {name} to quit",
+      "fact": "is the habit that would be hardest for {name} to quit",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -5295,6 +5387,8 @@
       "label": "Procrastination",
       "prompt": "How do you procrastinate most?",
       "named": "How does {name} procrastinate most?",
+      "topic": "how {name} procrastinates most",
+      "fact": "is how {name} procrastinates most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5406,6 +5500,8 @@
       "label": "Mornings",
       "prompt": "What do you need most in the morning?",
       "named": "What does {name} need most in the morning?",
+      "topic": "what {name} needs most in the morning",
+      "fact": "is what {name} needs most in the morning",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5518,6 +5614,8 @@
       "label": "Winding Down",
       "prompt": "What helps you wind down most?",
       "named": "What helps {name} wind down most?",
+      "topic": "what helps {name} wind down most",
+      "fact": "is what helps {name} wind down most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5629,6 +5727,8 @@
       "label": "Guilty Pleasures",
       "prompt": "What do you secretly enjoy most?",
       "named": "What does {name} secretly enjoy most?",
+      "topic": "what {name} secretly enjoys most",
+      "fact": "is what {name} secretly enjoys most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5739,6 +5839,8 @@
       "label": "Small Wins",
       "prompt": "Which small win would make you happiest?",
       "named": "Which small win would make {name} happiest?",
+      "topic": "which small win would make {name} happiest",
+      "fact": "is the small win that would make {name} happiest",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5853,6 +5955,8 @@
       "label": "Date Ideas",
       "prompt": "Which date would you enjoy most?",
       "named": "Which date would {name} enjoy most?",
+      "topic": "which date {name} would enjoy most",
+      "fact": "is the date {name} would enjoy most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -5963,6 +6067,8 @@
       "label": "At a Party",
       "prompt": "What are you most likely to do at a party?",
       "named": "What is {name} most likely to do at a party?",
+      "topic": "what {name} is most likely to do at a party",
+      "fact": "is what {name} is most likely to do at a party",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6075,6 +6181,8 @@
       "label": "Travel Style",
       "prompt": "Which travel style fits you best?",
       "named": "Which travel style fits {name} best?",
+      "topic": "which travel style fits {name} best",
+      "fact": "is the travel style that fits {name} best",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6185,6 +6293,8 @@
       "label": "Airports",
       "prompt": "What are you most likely to do at an airport?",
       "named": "What is {name} most likely to do at an airport?",
+      "topic": "what {name} is most likely to do at an airport",
+      "fact": "is what {name} is most likely to do at an airport",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6298,6 +6408,8 @@
       "label": "Splurging",
       "prompt": "What would you most happily splurge on?",
       "named": "What would {name} most happily splurge on?",
+      "topic": "what {name} would most happily splurge on",
+      "fact": "is what {name} would most happily splurge on",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6408,6 +6520,8 @@
       "label": "Weekends",
       "prompt": "Which weekend plan would you enjoy most?",
       "named": "Which weekend plan would {name} enjoy most?",
+      "topic": "which weekend plan {name} would enjoy most",
+      "fact": "is the weekend plan {name} would enjoy most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6518,6 +6632,8 @@
       "label": "How You Work",
       "prompt": "How do you work best?",
       "named": "How does {name} work best?",
+      "topic": "how {name} works best",
+      "fact": "is how {name} works best",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6630,6 +6746,8 @@
       "label": "Dream Jobs",
       "prompt": "Which job would you love most?",
       "named": "Which job would {name} love most?",
+      "topic": "which job {name} would love most",
+      "fact": "is the job {name} would love most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6740,6 +6858,8 @@
       "label": "Talents",
       "prompt": "What do you most wish you could do?",
       "named": "What does {name} most wish to be able to do?",
+      "topic": "what {name} most wishes to be able to do",
+      "fact": "is what {name} most wishes to be able to do",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6853,6 +6973,8 @@
       "label": "Hobbies at 70",
       "prompt": "Which hobby would you enjoy most at 70?",
       "named": "Which hobby would {name} enjoy most at 70?",
+      "topic": "which hobby {name} would enjoy most at 70",
+      "fact": "is the hobby {name} would enjoy most at 70",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -6963,6 +7085,8 @@
       "label": "Collecting",
       "prompt": "What would you most enjoy collecting?",
       "named": "What would {name} most enjoy collecting?",
+      "topic": "what {name} would most enjoy collecting",
+      "fact": "is what {name} would most enjoy collecting",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7073,6 +7197,8 @@
       "label": "Conversation",
       "prompt": "What could you talk about the longest?",
       "named": "What could {name} talk about the longest?",
+      "topic": "what {name} could talk about the longest",
+      "fact": "is what {name} could talk about the longest",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7184,6 +7310,8 @@
       "label": "Icebreakers",
       "prompt": "Which question would you most like to be asked?",
       "named": "Which question would {name} most like to be asked?",
+      "topic": "which question {name} would most like to be asked",
+      "fact": "is the question {name} would most like to be asked",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7294,6 +7422,8 @@
       "label": "Humor",
       "prompt": "What makes you laugh hardest?",
       "named": "What makes {name} laugh hardest?",
+      "topic": "what makes {name} laugh hardest",
+      "fact": "is what makes {name} laugh hardest",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7404,6 +7534,8 @@
       "label": "Excuses",
       "prompt": "Which excuse are you most likely to use?",
       "named": "Which excuse is {name} most likely to use?",
+      "topic": "which excuse {name} is most likely to use",
+      "fact": "is the excuse {name} is most likely to use",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7514,6 +7646,8 @@
       "label": "White Lies",
       "prompt": "What do you fib about most?",
       "named": "What does {name} fib about most?",
+      "topic": "what {name} fibs about most",
+      "fact": "is what {name} fibs about most",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -7629,6 +7763,8 @@
       "label": "Unwritten Rules",
       "prompt": "Which unwritten rule do you follow most strictly?",
       "named": "Which unwritten rule does {name} follow most strictly?",
+      "topic": "which unwritten rule {name} follows most strictly",
+      "fact": "is the unwritten rule {name} follows most strictly",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7743,6 +7879,8 @@
       "label": "Phone Habits",
       "prompt": "Which phone habit is most like you?",
       "named": "Which phone habit is most like {name}?",
+      "topic": "which phone habit is most like {name}",
+      "fact": "is the phone habit that is most like {name}",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7854,6 +7992,8 @@
       "label": "Rabbit Holes",
       "prompt": "Which internet rabbit hole would trap you longest?",
       "named": "Which internet rabbit hole would trap {name} longest?",
+      "topic": "which internet rabbit hole would trap {name} longest",
+      "fact": "is the internet rabbit hole that would trap {name} longest",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -7964,6 +8104,8 @@
       "label": "Apps",
       "prompt": "Which app would you miss most?",
       "named": "Which app would {name} miss most?",
+      "topic": "which app {name} would miss most",
+      "fact": "is the app {name} would miss most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8074,6 +8216,8 @@
       "label": "Chores",
       "prompt": "Which chore do you hate most?",
       "named": "Which chore does {name} hate most?",
+      "topic": "which chore {name} hates most",
+      "fact": "is the chore {name} hates most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8184,6 +8328,8 @@
       "label": "Minor Inconveniences",
       "prompt": "Which small problem would annoy you most?",
       "named": "Which small problem would annoy {name} most?",
+      "topic": "which small problem would annoy {name} most",
+      "fact": "is the small problem that would annoy {name} most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8305,6 +8451,8 @@
       "label": "In the Car",
       "prompt": "What are you most likely to do in a car?",
       "named": "What is {name} most likely to do in a car?",
+      "topic": "what {name} is most likely to do in a car",
+      "fact": "is what {name} is most likely to do in a car",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8416,6 +8564,8 @@
       "label": "Eating Out",
       "prompt": "What matters most to you at a restaurant?",
       "named": "What matters most to {name} at a restaurant?",
+      "topic": "what matters most to {name} at a restaurant",
+      "fact": "is what matters most to {name} at a restaurant",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8526,6 +8676,8 @@
       "label": "Giving Gifts",
       "prompt": "Which gift-giving habit is most like you?",
       "named": "Which gift-giving habit is most like {name}?",
+      "topic": "which gift-giving habit is most like {name}",
+      "fact": "is the gift-giving habit that is most like {name}",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8636,6 +8788,8 @@
       "label": "Decisions",
       "prompt": "How do you make decisions most often?",
       "named": "How does {name} make decisions most often?",
+      "topic": "how {name} makes decisions most often",
+      "fact": "is how {name} makes decisions most often",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8750,6 +8904,8 @@
       "label": "Taking Compliments",
       "prompt": "What would make you squirm the most?",
       "named": "What would make {name} squirm the most?",
+      "topic": "what would make {name} squirm the most",
+      "fact": "would make {name} squirm the most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8864,6 +9020,8 @@
       "label": "Road Trips",
       "prompt": "What matters most to you on a road trip?",
       "named": "What matters most to {name} on a road trip?",
+      "topic": "what matters most to {name} on a road trip",
+      "fact": "is what matters most to {name} on a road trip",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -8974,6 +9132,8 @@
       "label": "Foods",
       "prompt": "Which food do you love most?",
       "named": "Which food does {name} love most?",
+      "topic": "which food {name} loves most",
+      "fact": "is the food {name} loves most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9084,6 +9244,8 @@
       "label": "Cuisines",
       "prompt": "Which cuisine do you love most?",
       "named": "Which cuisine does {name} love most?",
+      "topic": "which cuisine {name} loves most",
+      "fact": "is the cuisine {name} loves most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9194,6 +9356,8 @@
       "label": "Childhood Snacks",
       "prompt": "Which snack did you love most as a kid?",
       "named": "Which snack did {name} love most as a kid?",
+      "topic": "which snack {name} loved most as a kid",
+      "fact": "is the snack {name} loved most as a kid",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9304,6 +9468,8 @@
       "label": "Desserts",
       "prompt": "Which dessert do you love most?",
       "named": "Which dessert does {name} love most?",
+      "topic": "which dessert {name} loves most",
+      "fact": "is the dessert {name} loves most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9414,6 +9580,8 @@
       "label": "Breakfast",
       "prompt": "Which breakfast do you love most?",
       "named": "Which breakfast does {name} love most?",
+      "topic": "which breakfast {name} loves most",
+      "fact": "is the breakfast {name} loves most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9524,6 +9692,8 @@
       "label": "Pizza Toppings",
       "prompt": "Which pizza topping do you like most?",
       "named": "Which pizza topping does {name} like most?",
+      "topic": "which pizza topping {name} likes most",
+      "fact": "is the pizza topping {name} likes most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9634,6 +9804,8 @@
       "label": "Condiments",
       "prompt": "Which condiment do you love most?",
       "named": "Which condiment does {name} love most?",
+      "topic": "which condiment {name} loves most",
+      "fact": "is the condiment {name} loves most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9744,6 +9916,8 @@
       "label": "Café Order",
       "prompt": "Which café order sounds best to you?",
       "named": "Which café order sounds best to {name}?",
+      "topic": "which café order sounds best to {name}",
+      "fact": "is the café order that sounds best to {name}",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9854,6 +10028,8 @@
       "label": "Candy",
       "prompt": "Which candy do you like most?",
       "named": "Which candy does {name} like most?",
+      "topic": "which candy {name} likes most",
+      "fact": "is the candy {name} likes most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -9964,6 +10140,8 @@
       "label": "Smells",
       "prompt": "Which smell do you love most?",
       "named": "Which smell does {name} love most?",
+      "topic": "which smell {name} loves most",
+      "fact": "is the smell {name} loves most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10074,6 +10252,8 @@
       "label": "Sounds",
       "prompt": "Which sound do you enjoy most?",
       "named": "Which sound does {name} enjoy most?",
+      "topic": "which sound {name} enjoys most",
+      "fact": "is the sound {name} enjoys most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10184,6 +10364,8 @@
       "label": "Weather",
       "prompt": "Which weather do you like most?",
       "named": "Which weather does {name} like most?",
+      "topic": "which weather {name} likes most",
+      "fact": "is the weather {name} likes most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10296,6 +10478,8 @@
       "label": "Destinations",
       "prompt": "Which place do you most want to visit?",
       "named": "Which place does {name} most want to visit?",
+      "topic": "which place {name} most wants to visit",
+      "fact": "is the place {name} most wants to visit",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10406,6 +10590,8 @@
       "label": "Places to Live",
       "prompt": "Where would you most want to live?",
       "named": "Where would {name} most want to live?",
+      "topic": "where {name} would most want to live",
+      "fact": "is where {name} would most want to live",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10516,6 +10702,8 @@
       "label": "Animals",
       "prompt": "Which animal would you most want to meet?",
       "named": "Which animal would {name} most want to meet?",
+      "topic": "which animal {name} would most want to meet",
+      "fact": "is the animal {name} would most want to meet",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10626,6 +10814,8 @@
       "label": "Pets",
       "prompt": "Which pet would you want most?",
       "named": "Which pet would {name} want most?",
+      "topic": "which pet {name} would want most",
+      "fact": "is the pet {name} would want most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10736,6 +10926,8 @@
       "label": "Superpowers",
       "prompt": "Which superpower would you want most?",
       "named": "Which superpower would {name} want most?",
+      "topic": "which superpower {name} would want most",
+      "fact": "is the superpower {name} would want most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10847,6 +11039,8 @@
       "label": "Fictional Worlds",
       "prompt": "Which fictional world would you most want to live in?",
       "named": "Which fictional world would {name} most want to live in?",
+      "topic": "which fictional world {name} would most want to live in",
+      "fact": "is the fictional world {name} would most want to live in",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -10957,6 +11151,8 @@
       "label": "Movie Night",
       "prompt": "What would you most want to watch tonight?",
       "named": "What would {name} most want to watch tonight?",
+      "topic": "what {name} would most want to watch tonight",
+      "fact": "is what {name} would most want to watch tonight",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11067,6 +11263,8 @@
       "label": "Music",
       "prompt": "Which music do you love most?",
       "named": "Which music does {name} love most?",
+      "topic": "which music {name} loves most",
+      "fact": "is the music {name} loves most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11177,6 +11375,8 @@
       "label": "Karaoke",
       "prompt": "Which song would you most want to sing at karaoke?",
       "named": "Which song would {name} most want to sing at karaoke?",
+      "topic": "which song {name} would most want to sing at karaoke",
+      "fact": "is the song {name} would most want to sing at karaoke",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11287,6 +11487,8 @@
       "label": "Game Night",
       "prompt": "Which game would you most want to play tonight?",
       "named": "Which game would {name} most want to play tonight?",
+      "topic": "which game {name} would most want to play tonight",
+      "fact": "is the game {name} would most want to play tonight",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11397,6 +11599,8 @@
       "label": "Childhood Games",
       "prompt": "Which kids' game would you most want to play again?",
       "named": "Which kids' game would {name} most want to play again?",
+      "topic": "which kids' game {name} would most want to play again",
+      "fact": "is the kids' game {name} would most want to play again",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11507,6 +11711,8 @@
       "label": "Nostalgia",
       "prompt": "What do you miss most about being a kid?",
       "named": "What does {name} miss most about being a kid?",
+      "topic": "what {name} misses most about being a kid",
+      "fact": "is what {name} misses most about being a kid",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11617,6 +11823,8 @@
       "label": "School Subjects",
       "prompt": "Which class would you most enjoy taking now?",
       "named": "Which class would {name} most enjoy taking now?",
+      "topic": "which class {name} would most enjoy taking now",
+      "fact": "is the class {name} would most enjoy taking now",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11727,6 +11935,8 @@
       "label": "Holiday Traditions",
       "prompt": "Which holiday tradition do you love most?",
       "named": "Which holiday tradition does {name} love most?",
+      "topic": "which holiday tradition {name} loves most",
+      "fact": "is the holiday tradition {name} loves most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11837,6 +12047,8 @@
       "label": "Birthdays",
       "prompt": "Which birthday plan would you enjoy most?",
       "named": "Which birthday plan would {name} enjoy most?",
+      "topic": "which birthday plan {name} would enjoy most",
+      "fact": "is the birthday plan {name} would enjoy most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -11948,6 +12160,8 @@
       "label": "Style",
       "prompt": "Which look would you feel most confident in?",
       "named": "Which look would {name} feel most confident in?",
+      "topic": "which look {name} would feel most confident in",
+      "fact": "is the look {name} would feel most confident in",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12058,6 +12272,8 @@
       "label": "Sports",
       "prompt": "Which sport would you most enjoy watching?",
       "named": "Which sport would {name} most enjoy watching?",
+      "topic": "which sport {name} would most enjoy watching",
+      "fact": "is the sport {name} would most enjoy watching",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12168,6 +12384,8 @@
       "label": "Theme Parks",
       "prompt": "What would you run to first at a theme park?",
       "named": "What would {name} run to first at a theme park?",
+      "topic": "what {name} would run to first at a theme park",
+      "fact": "is what {name} would run to first at a theme park",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12278,6 +12496,8 @@
       "label": "Dinner Guests",
       "prompt": "Who would you most want at your dinner table?",
       "named": "Who would {name} most want as a dinner guest?",
+      "topic": "who {name} would most want as a dinner guest",
+      "fact": "is who {name} would most want as a dinner guest",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12393,6 +12613,8 @@
       "label": "Time Travel",
       "prompt": "Where in time would you most want to go?",
       "named": "Where in time would {name} most want to go?",
+      "topic": "where in time {name} would most want to go",
+      "fact": "is the time {name} would most want to visit",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12505,6 +12727,8 @@
       "label": "Ten Thousand Dollars",
       "prompt": "What would you spend a surprise $10,000 on first?",
       "named": "What would {name} spend a surprise $10,000 on first?",
+      "topic": "what {name} would spend a surprise $10,000 on first",
+      "fact": "is what {name} would spend a surprise $10,000 on first",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12616,6 +12840,8 @@
       "label": "Talent Show",
       "prompt": "What would you most happily perform on stage?",
       "named": "What would {name} most happily perform on stage?",
+      "topic": "what {name} would most happily perform on stage",
+      "fact": "is what {name} would most happily perform on stage",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12726,6 +12952,8 @@
       "label": "Dream Home",
       "prompt": "What would you want most in your dream home?",
       "named": "What would {name} want most in a dream home?",
+      "topic": "what {name} would want most in a dream home",
+      "fact": "is what {name} would want most in a dream home",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12836,6 +13064,8 @@
       "label": "Long Flight",
       "prompt": "What would you want most on a 12-hour flight?",
       "named": "What would {name} want most on a 12-hour flight?",
+      "topic": "what {name} would want most on a 12-hour flight",
+      "fact": "is what {name} would want most on a 12-hour flight",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -12948,6 +13178,8 @@
       "label": "How Long You'd Last",
       "prompt": "Which could you survive the longest?",
       "named": "Which could {name} survive the longest?",
+      "topic": "what {name} could survive the longest",
+      "fact": "is what {name} could survive the longest",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13060,6 +13292,8 @@
       "label": "Minor Curses",
       "prompt": "Which curse could you live with most easily?",
       "named": "Which curse could {name} live with most easily?",
+      "topic": "which curse {name} could live with most easily",
+      "fact": "is the curse {name} could live with most easily",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13188,6 +13422,8 @@
       "label": "Useless Superpowers",
       "prompt": "Which useless power would you want most?",
       "named": "Which useless power would {name} want most?",
+      "topic": "which useless power {name} would want most",
+      "fact": "is the useless power {name} would want most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13301,6 +13537,8 @@
       "label": "Zombie Jobs",
       "prompt": "Which zombie apocalypse job would you want most?",
       "named": "Which zombie apocalypse job would {name} want most?",
+      "topic": "which zombie apocalypse job {name} would want most",
+      "fact": "is the zombie apocalypse job {name} would want most",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13411,6 +13649,8 @@
       "label": "Villain Origin",
       "prompt": "What's most likely to turn you into a villain?",
       "named": "What's most likely to turn {name} into a villain?",
+      "topic": "what's most likely to turn {name} into a villain",
+      "fact": "is what's most likely to turn {name} into a villain",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13527,6 +13767,8 @@
       "label": "Reality Shows",
       "prompt": "Which reality show would you most want to be on?",
       "named": "Which reality show would {name} most want to be on?",
+      "topic": "which reality show {name} would most want to be on",
+      "fact": "is the reality show {name} would most want to be on",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13638,6 +13880,8 @@
       "label": "Your Own Museum",
       "prompt": "What most deserves a room in a museum about you?",
       "named": "What most deserves a room in a museum about {name}?",
+      "topic": "what most deserves a room in a museum about {name}",
+      "fact": "is what most deserves a room in a museum about {name}",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13773,6 +14017,8 @@
       "label": "Laws You'd Pass",
       "prompt": "Which law would you most want to pass?",
       "named": "Which law would {name} most want to pass?",
+      "topic": "which law {name} would most want to pass",
+      "fact": "is the law {name} would most want to pass",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13883,6 +14129,8 @@
       "label": "If You Were a Ghost",
       "prompt": "What would you most enjoy doing as a ghost?",
       "named": "What would {name} most enjoy doing as a ghost?",
+      "topic": "what {name} would most enjoy doing as a ghost",
+      "fact": "is what {name} would most enjoy doing as a ghost",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -13996,6 +14244,8 @@
       "label": "Time Loop",
       "prompt": "What would you do first if today kept repeating?",
       "named": "What would {name} do first if today kept repeating?",
+      "topic": "what {name} would do first if today kept repeating",
+      "fact": "is what {name} would do first if today kept repeating",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -14112,6 +14362,8 @@
       "label": "Ghost Roommates",
       "prompt": "Which ghost could you live with most easily?",
       "named": "Which ghost could {name} live with most easily?",
+      "topic": "which ghost {name} could live with most easily",
+      "fact": "is the ghost {name} could live with most easily",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -14231,6 +14483,8 @@
       "label": "Going Viral",
       "prompt": "What would you most like to go viral for?",
       "named": "What would {name} most like to go viral for?",
+      "topic": "what {name} would most like to go viral for",
+      "fact": "is what {name} would most like to go viral for",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -14345,6 +14599,8 @@
       "label": "Animal Coworkers",
       "prompt": "Which animal would you most want as a coworker?",
       "named": "Which animal would {name} most want as a coworker?",
+      "topic": "which animal {name} would most want as a coworker",
+      "fact": "is the animal {name} would most want as a coworker",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -14457,6 +14713,8 @@
       "label": "Suspicious Club",
       "prompt": "Which perk would most tempt you to join a shady club?",
       "named": "Which perk would most tempt {name} to join a shady club?",
+      "topic": "which perk would most tempt {name} to join a shady club",
+      "fact": "is the perk that would most tempt {name} to join a shady club",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -14573,6 +14831,8 @@
       "label": "Alien Tour Guide",
       "prompt": "What would you most want to show an alien?",
       "named": "What would {name} most want to show an alien?",
+      "topic": "what {name} would most want to show an alien",
+      "fact": "is what {name} would most want to show an alien",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -14685,6 +14945,8 @@
       "label": "Lottery Secrets",
       "prompt": "What would give away your lottery win fastest?",
       "named": "What would give away {name}'s lottery win fastest?",
+      "topic": "what would give away {name}'s lottery win fastest",
+      "fact": "would give away {name}'s lottery win fastest",
       "tier": "light",
       "personal": false,
       "cards": [
@@ -14800,6 +15062,8 @@
       "label": "Group Job",
       "prompt": "What does your group count on you for most?",
       "named": "What does the group count on {name} for most?",
+      "topic": "what the group counts on {name} for most",
+      "fact": "is what the group counts on {name} for most",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -14910,6 +15174,8 @@
       "label": "Group Trip",
       "prompt": "What are you most likely to do on a group trip?",
       "named": "What is {name} most likely to do on a group trip?",
+      "topic": "what {name} is most likely to do on a group trip",
+      "fact": "is what {name} is most likely to do on a group trip",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15020,6 +15286,8 @@
       "label": "Not in Charge",
       "prompt": "What would go worst with you in charge?",
       "named": "What would go worst with {name} in charge?",
+      "topic": "what would go worst with {name} in charge",
+      "fact": "would go worst with {name} in charge",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15130,6 +15398,8 @@
       "label": "Your Reputation",
       "prompt": "What are you best known for?",
       "named": "What is {name} best known for?",
+      "topic": "what {name} is best known for",
+      "fact": "is what {name} is best known for",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15240,6 +15510,8 @@
       "label": "Arrest Report",
       "prompt": "What would you most likely get arrested for?",
       "named": "What would {name} most likely get arrested for?",
+      "topic": "what {name} would most likely get arrested for",
+      "fact": "is what {name} would most likely get arrested for",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15352,6 +15624,8 @@
       "label": "Famous Last Words",
       "prompt": "What would you most likely say before a disaster?",
       "named": "What would {name} most likely say before a disaster?",
+      "topic": "what {name} would most likely say before a disaster",
+      "fact": "is what {name} would most likely say before a disaster",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15462,6 +15736,8 @@
       "label": "Heist Crew",
       "prompt": "Which heist job would you be best at?",
       "named": "Which heist job would {name} be best at?",
+      "topic": "which heist job {name} would be best at",
+      "fact": "is the heist job {name} would be best at",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15572,6 +15848,8 @@
       "label": "Warning Label",
       "prompt": "Which warning label fits you best?",
       "named": "Which warning label fits {name} best?",
+      "topic": "which warning label fits {name} best",
+      "fact": "is the warning label that fits {name} best",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15682,6 +15960,8 @@
       "label": "Your Catchphrase",
       "prompt": "What do you say most often?",
       "named": "What does {name} say most often?",
+      "topic": "what {name} says most often",
+      "fact": "is what {name} says most often",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15792,6 +16072,8 @@
       "label": "Who to Call",
       "prompt": "Which crisis should your group call you for first?",
       "named": "Which crisis should the group call {name} for first?",
+      "topic": "which crisis the group should call {name} for first",
+      "fact": "is the crisis the group should call {name} for first",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -15902,6 +16184,8 @@
       "label": "Movie of Your Life",
       "prompt": "Which title best fits the movie of your life?",
       "named": "Which title best fits the movie of {name}'s life?",
+      "topic": "which title best fits the movie of {name}'s life",
+      "fact": "is the title that best fits the movie of {name}'s life",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -16012,6 +16296,8 @@
       "label": "Caught in the Act",
       "prompt": "What are you most likely to get caught doing?",
       "named": "What is {name} most likely to get caught doing?",
+      "topic": "what {name} is most likely to get caught doing",
+      "fact": "is what {name} is most likely to get caught doing",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -16126,6 +16412,8 @@
       "label": "Grudges",
       "prompt": "What would you hold a grudge over longest?",
       "named": "What would {name} hold a grudge over longest?",
+      "topic": "what {name} would hold a grudge over longest",
+      "fact": "is what {name} would hold a grudge over longest",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -16256,6 +16544,8 @@
       "label": "Hills to Die On",
       "prompt": "What would you argue about the hardest?",
       "named": "What would {name} argue about the hardest?",
+      "topic": "what {name} would argue about the hardest",
+      "fact": "is what {name} would argue about the hardest",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16366,6 +16656,8 @@
       "label": "Tiny Betrayals",
       "prompt": "What would feel like the biggest betrayal to you?",
       "named": "What would feel like the biggest betrayal to {name}?",
+      "topic": "what would feel like the biggest betrayal to {name}",
+      "fact": "would feel like the biggest betrayal to {name}",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -16495,6 +16787,8 @@
       "label": "Silent Judgments",
       "prompt": "What do you secretly judge the most?",
       "named": "What does {name} secretly judge the most?",
+      "topic": "what {name} secretly judges the most",
+      "fact": "is what {name} secretly judges the most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16605,6 +16899,8 @@
       "label": "Smug Moments",
       "prompt": "What makes you feel the most smug?",
       "named": "What makes {name} feel the most smug?",
+      "topic": "what makes {name} feel the most smug",
+      "fact": "is what makes {name} feel the most smug",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16716,6 +17012,8 @@
       "label": "Petty Revenge",
       "prompt": "Which petty revenge would tempt you most?",
       "named": "Which petty revenge would tempt {name} most?",
+      "topic": "which petty revenge would tempt {name} most",
+      "fact": "is the petty revenge that would tempt {name} most",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -16826,6 +17124,8 @@
       "label": "Irrational Rage",
       "prompt": "Which small thing makes you angriest?",
       "named": "Which small thing makes {name} angriest?",
+      "topic": "which small thing makes {name} angriest",
+      "fact": "is the small thing that makes {name} angriest",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -16941,6 +17241,8 @@
       "label": "No Sharing",
       "prompt": "What would you hate sharing most?",
       "named": "What would {name} hate sharing most?",
+      "topic": "what {name} would hate sharing most",
+      "fact": "is what {name} would hate sharing most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17066,6 +17368,8 @@
       "label": "Secretly Competitive",
       "prompt": "What do you get most competitive about?",
       "named": "What does {name} get most competitive about?",
+      "topic": "what {name} gets most competitive about",
+      "fact": "is what {name} gets most competitive about",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17178,6 +17482,8 @@
       "label": "Faking It",
       "prompt": "What do you fake most often?",
       "named": "What does {name} fake most often?",
+      "topic": "what {name} fakes most often",
+      "fact": "is what {name} fakes most often",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17290,6 +17596,8 @@
       "label": "Table Manners",
       "prompt": "Which table habit bugs you most?",
       "named": "Which table habit bugs {name} most?",
+      "topic": "which table habit bugs {name} most",
+      "fact": "is the table habit that bugs {name} most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17402,6 +17710,8 @@
       "label": "Quiet Flexes",
       "prompt": "What would you brag about most?",
       "named": "What would {name} brag about most?",
+      "topic": "what {name} would brag about most",
+      "fact": "is what {name} would brag about most",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -17522,6 +17832,8 @@
       "label": "The Long Goodbye",
       "prompt": "What do you do most after saying \"I'm leaving\"?",
       "named": "What does {name} do most after saying \"I'm leaving\"?",
+      "topic": "what {name} does most after saying \"I'm leaving\"",
+      "fact": "is what {name} does most after saying \"I'm leaving\"",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17634,6 +17946,8 @@
       "label": "Canceled Plans",
       "prompt": "Which canceled plan would relieve you most?",
       "named": "Which canceled plan would relieve {name} most?",
+      "topic": "which canceled plan would relieve {name} most",
+      "fact": "is the canceled plan that would relieve {name} most",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17746,6 +18060,8 @@
       "label": "Home Alone",
       "prompt": "What do you do most when nobody's watching you?",
       "named": "What does {name} do most when nobody's watching?",
+      "topic": "what {name} does most when nobody's watching",
+      "fact": "is what {name} does most when nobody's watching",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17857,6 +18173,8 @@
       "label": "New in Town",
       "prompt": "How would you most likely make new friends?",
       "named": "How would {name} most likely make new friends?",
+      "topic": "how {name} would most likely make new friends",
+      "fact": "is how {name} would most likely make new friends",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -17969,6 +18287,8 @@
       "label": "Unread Message",
       "prompt": "What's your most likely reason for not texting back?",
       "named": "What's {name}'s most likely reason for not texting back?",
+      "topic": "why {name} most likely didn't text back",
+      "fact": "is why {name} most likely didn't text back",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -18100,6 +18420,8 @@
       "label": "Wrong Order",
       "prompt": "What would you most likely do if your order was wrong?",
       "named": "What would {name} most likely do about a wrong order?",
+      "topic": "what {name} would most likely do about a wrong order",
+      "fact": "is what {name} would most likely do about a wrong order",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -18213,6 +18535,8 @@
       "label": "First Impressions",
       "prompt": "What makes you like someone fastest?",
       "named": "What makes {name} like someone fastest?",
+      "topic": "what makes {name} like someone fastest",
+      "fact": "is what makes {name} like someone fastest",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -18330,6 +18654,8 @@
       "label": "Main Character",
       "prompt": "What makes you feel most like a movie star?",
       "named": "What makes {name} feel most like a movie star?",
+      "topic": "what makes {name} feel most like a movie star",
+      "fact": "is what makes {name} feel most like a movie star",
       "tier": "mid",
       "personal": false,
       "cards": [
@@ -18442,6 +18768,8 @@
       "label": "Overthinking",
       "prompt": "What do you overthink the most?",
       "named": "What does {name} overthink the most?",
+      "topic": "what {name} overthinks the most",
+      "fact": "is what {name} overthinks the most",
       "tier": "mid",
       "personal": true,
       "cards": [
@@ -18567,6 +18895,8 @@
       "label": "Bad Haircut",
       "prompt": "How would you most likely react to a bad haircut?",
       "named": "How would {name} most likely react to a bad haircut?",
+      "topic": "how {name} would most likely react to a bad haircut",
+      "fact": "is how {name} would most likely react to a bad haircut",
       "tier": "mid",
       "personal": false,
       "cards": [
