@@ -9,36 +9,44 @@ Sorted is about **learning about your friends**. A player ranks their own five c
 everyone else tries to guess that exact ranking. A deck only works if a friend's ranking
 would actually **teach you something about them**.
 
+## Prompt rules
+
+A player should know what to rank after one read.
+
+1. **Ask a short, direct question.** Never "Rank these by...". The screen already shows Most and Least.
+2. **About 10 words or fewer**, 60 characters at most.
+3. **Say what goes at the top**, with a word like most, first, longest or best.
+4. **Everyday words, one idea.** No double negatives, no setup to explain.
+5. **Clear without the label.** If it needs a second read, rewrite it or cut the deck.
+
+| Bad | Good |
+|---|---|
+| `Rank these by how much they help you when you are going through something hard.` | `What helps you most when life gets hard?` |
+| `Rank these by how long you would hold a grudge over them.` | `What would you hold a grudge over longest?` |
+
 ## Hard constraints (enforced by `assemble.mjs`)
 
-- Exactly 25 cards per deck.
-- Card text is **≤ 40 characters**. Target 2–5 words.
-- Card ids are `<deck_id>_01` … `<deck_id>_25`, zero-padded, globally unique.
-- No duplicate card text within a deck.
-- No card text repeated in more than two decks across the whole set.
+- Prompts: 60 characters at most, second person, one sentence, not starting with "Rank".
+- Exactly 25 cards per deck, each **40 characters or fewer**. Target 2-5 words.
+- No duplicate card text within a deck, and no card text in more than two decks.
+- At least 40 decks marked `personal`, since the Close Friends mood deals those first.
 
 ## Card writing rules
 
-1. **Concise and concrete.** A player reads five cards and ranks them in under a minute.
-   "Tacos" beats "A really good taco from that place downtown." Simplicity wins.
-2. **Spread, not consensus.** Every card must be plausibly someone's #1 *and* plausibly
-   someone's #5. If a card is obviously the best or obviously the worst for everyone,
-   the deck teaches nothing and the guessing is trivial. This is the single most
-   important rule.
-3. **No objectively correct answer.** Never write cards that reward trivia, recall, or
-   exposure ("how much you heard this one"). Rank preference, never fact.
-4. **Answer the prompt.** Every card must be a grammatical, sensible completion of that
-   deck's prompt. Read the prompt, then read the card, and check it parses.
-5. **Same grammatical shape within a deck.** All noun phrases, or all verb phrases — not
-   a mix. Ranking is much harder when cards don't read in parallel.
-6. **Friend-and-family safe.** No sex, no drugs, no heavy trauma, no politics or religion
-   as a wedge. Deep is fine; distressing is not. "What you'd want people to say about you"
-   is deep. Grief and abuse are out of scope.
-7. **Second person implied.** Cards are about the player. Avoid "people" and "society".
-8. **No brand-heavy or dated references** unless the deck is explicitly about them
-   (e.g. Nostalgia, Apps). Avoid anything that will read as stale in two years.
-9. **Distinct within the deck.** Twenty-five cards should cover meaningfully different
-   ground, not twenty-five rewordings of three ideas.
+1. **Swap test.** For any two cards, you can describe a believable person who ranks them either way. This is the most important rule.
+2. **Same weight.** Similar severity, cost and effort, so no card is the obvious first or last. Cheating next to Being messy fails.
+3. **Story test.** The top or bottom pick should make someone ask "wait, why?"
+4. **Rank attitude, never fact.** No trivia or recall. Absurd decks ask what you'd enjoy or put up with, not "could you beat it in a fight", since size settles that.
+5. **Answer the prompt.** Read the prompt, then the card, and check it parses. Keep one grammatical shape within a deck.
+6. **Roast behavior, never** looks, money, intelligence or relationships.
+7. **Friend-and-family safe.** No sex, drugs, heavy trauma, or politics or religion as a wedge. Say "your group", not "your friends", and don't assume a partner, kids, a job or a car.
+8. **Second person.** "Your fears", not "My fears", except in quoted lines.
+9. **Few brands or dated references** unless the deck is about them (Nostalgia, Apps).
+10. **Distinct.** Twenty-five different ideas, not three ideas reworded.
+
+## Personal decks
+
+Set `personal: true` in `deck-specs.mjs` when a deck is too revealing or teasing for people who just met. The New Friends mood skips these.
 
 ## Bad vs. good
 
@@ -51,18 +59,14 @@ would actually **teach you something about them**.
 
 ## Module format
 
-Write one file, `scripts/deck-gen/decks-NN.mjs`, default-exporting an object keyed by deck id:
+Cards live in `scripts/deck-gen/decks-NN.mjs`, keyed by deck id. Card ids are generated.
 
 ```js
 export default {
-  foods: [
-    { id: 'foods_01', text: 'Tacos' },
-    // ... 25 total
-  ],
-  cuisines: [
-    { id: 'cuisines_01', text: 'Italian' },
-    // ... 25 total
-  ],
+    foods: [
+        'Tacos',
+        // ... 25 total
+    ],
 };
 ```
 

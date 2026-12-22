@@ -77,7 +77,7 @@ Set these environment variables on the server:
 │   ├── deckManager.js # Card dealing
 │   └── stats.js       # Daily player counts, written to Cloudflare D1
 ├── shared/
-│   ├── deck.json      # 3,750 cards (150 decks x 25 cards), generated
+│   ├── deck.json      # 4,125 cards (165 decks x 25 cards), generated
 │   └── socketEvents.js
 ├── PLAN.md           # Full technical plan
 └── Procfile          # Deployment

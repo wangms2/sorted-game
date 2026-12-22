@@ -8,6 +8,8 @@ const __dirname = dirname(__filename);
 const deckPath = join(__dirname, '..', 'shared', 'deck.json');
 const deckData = JSON.parse(readFileSync(deckPath, 'utf8'));
 
+export const MOODS = ['new_friends', 'mix', 'close_friends'];
+
 function shuffle(array) {
     const arr = [...array];
     for (let i = arr.length - 1; i > 0; i--) {
@@ -24,12 +26,21 @@ export function dealRound(room) {
     );
     const numPlayers = playerIds.length;
 
-    // Draw from the decks not yet used in this game
-    let pool = shuffle(deckData.decks.filter((d) => !room.usedDeckIds.includes(d.id)));
+    // New Friends never sees personal decks. Mix and Close Friends can draw from everything.
+    const mood = room.settings.mood;
+    const allowed = mood === 'new_friends' ? deckData.decks.filter((d) => !d.personal) : deckData.decks;
 
-    // Fallback: if not enough unused, allow reuse from the full deck
+    // Draw from the decks not yet used in this game
+    let pool = shuffle(allowed.filter((d) => !room.usedDeckIds.includes(d.id)));
+
+    // Fallback: if not enough unused, allow reuse
     if (pool.length < numPlayers) {
-        pool = shuffle([...deckData.decks]);
+        pool = shuffle(allowed);
+    }
+
+    // Close Friends takes personal decks first, then borrows from the rest
+    if (mood === 'close_friends') {
+        pool.sort((a, b) => b.personal - a.personal);
     }
 
     const selected = pool.slice(0, numPlayers);

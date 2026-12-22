@@ -69,7 +69,7 @@ export function GameProvider({ children }) {
     );
 
     const updateSettings = useCallback(
-        (totalRounds, timerSeconds) => emit(EVENTS.UPDATE_SETTINGS, { totalRounds, timerSeconds }),
+        (totalRounds, timerSeconds, mood) => emit(EVENTS.UPDATE_SETTINGS, { totalRounds, timerSeconds, mood }),
         [emit]
     );
 

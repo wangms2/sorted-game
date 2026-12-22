@@ -13,6 +13,12 @@ const TIMER_OPTIONS = [
     { val: 0, label: '∞' },
 ];
 
+const MOOD_OPTIONS = [
+    { val: 'new_friends', label: 'New Friends', hint: 'Fun and easy, nothing too personal' },
+    { val: 'mix', label: 'Mix', hint: 'A bit of everything' },
+    { val: 'close_friends', label: 'Close Friends', hint: 'More personal, more teasing' },
+];
+
 function estimateMinutes(playerCount, rounds, timerSeconds) {
     const timerDuration = timerSeconds || 60; // assume ~60s pace if no timer
     const revealDiscussion = 135; // ~2 min reveal + 15s scores
@@ -22,21 +28,24 @@ function estimateMinutes(playerCount, rounds, timerSeconds) {
 
 export default function LobbyScreen() {
     const { room, isHost, players, playerCount, startGame, updateSettings, leaveRoom, kickPlayer } = useGameState();
-    const pending = room?.pendingSettings || { totalRounds: 1, timerSeconds: 60 };
+    const pending = room?.pendingSettings || { totalRounds: 1, timerSeconds: 60, mood: 'mix' };
     const [totalRounds, setTotalRounds] = useState(pending.totalRounds);
     const [customRounds, setCustomRounds] = useState('');
     const [showCustom, setShowCustom] = useState(false);
     const [timerSeconds, setTimerSeconds] = useState(pending.timerSeconds);
+    const [mood, setMood] = useState(pending.mood || 'mix');
     const [rulesOpen, setRulesOpen] = useState(false);
 
     // Host: broadcast settings changes to server
     useEffect(() => {
         if (isHost) {
-            updateSettings(totalRounds, timerSeconds);
+            updateSettings(totalRounds, timerSeconds, mood);
         }
-    }, [isHost, totalRounds, timerSeconds, updateSettings]);
+    }, [isHost, totalRounds, timerSeconds, mood, updateSettings]);
 
     const timerIndex = TIMER_OPTIONS.findIndex((o) => o.val === timerSeconds);
+
+    const activeMood = isHost ? mood : (pending.mood || 'mix');
 
     if (!room) return null;
 
@@ -194,6 +203,32 @@ export default function LobbyScreen() {
                                 )}
                             </div>
                         )}
+                    </div>
+
+                    {/* Mood */}
+                    <div>
+                        <label className="text-charcoal/50 text-sm block mb-1 font-medium">Mood</label>
+                        <div className="flex gap-2">
+                            {MOOD_OPTIONS.map(({ val, label }) => (
+                                <button
+                                    key={val}
+                                    onClick={() => setMood(val)}
+                                    disabled={!isHost}
+                                    aria-pressed={activeMood === val}
+                                    className={`flex-1 py-2 rounded-xl text-sm font-semibold transition ${isHost ? 'cursor-pointer' : 'cursor-default'} ${activeMood === val
+                                        ? 'bg-amber text-white'
+                                        : isHost
+                                            ? 'bg-surface text-charcoal hover:bg-surface/70'
+                                            : 'bg-surface text-charcoal/30'
+                                        }`}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-charcoal/40 text-xs text-center mt-1 font-medium">
+                            {MOOD_OPTIONS.find((o) => o.val === activeMood)?.hint}
+                        </p>
                     </div>
 
                     {/* Timer */}

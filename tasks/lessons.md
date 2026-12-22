@@ -18,3 +18,8 @@
 ## Committed node_modules
 - `client/node_modules` and `client/dist` are tracked in git and there is no `.gitignore`
 - Never `rm -rf client/node_modules` to fix a build — it produces a 1,200-file diff. If a reinstall is unavoidable, restore afterwards with `git checkout -- client/node_modules client/package-lock.json && git clean -fdq client/node_modules`
+
+## Deck Prompts
+- **Prompts are short, direct questions**, never "Rank these by...". The player should know what to rank after one read. See `scripts/deck-gen/AUTHORING.md`
+- No card should be the obvious first or last pick, especially in absurd decks
+- Keep lobby settings minimal. One simple choice with a good default beats a slider

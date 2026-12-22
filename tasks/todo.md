@@ -51,3 +51,18 @@ All Phase 7 items complete. Summary:
 Render's free tier wipes its disk on restart, so counts go to an external store. D1 was chosen over Upstash because Daily Battle already uses Cloudflare, so no extra account is needed. Recording is fire-and-forget: a database outage does not affect games.
 
 Update: the three games now share one admin page (`peanut-landing` repo, `/admin`), so Sorted's own page, `/api/admin` and `ADMIN_PASSWORD` were removed. `server/stats.js` only records.
+
+
+# Deck quality overhaul
+
+- [x] Rewrite every prompt as a short question (60 characters max, enforced by the build)
+- [x] Remove 35 repetitive or flat decks
+- [x] Replace predictable cards in the 115 decks kept (613 cards)
+- [x] Add 50 decks: hypotheticals, group roles, petty, relatable
+- [x] Mood setting in the lobby (New Friends, Mix, Close Friends)
+- [x] Tests (`server/test-moods.js`), existing suites, browser check
+- [ ] Playtest with real groups and revise decks that fall flat
+
+## Review
+
+Cards are now plain strings and the build generates their ids. Whether people disagree on a deck can only be judged by playing it.

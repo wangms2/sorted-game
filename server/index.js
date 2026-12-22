@@ -30,6 +30,7 @@ import {
     cancelAutoReveal,
     clearRoomTimer,
 } from './gameEngine.js';
+import { MOODS } from './deckManager.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
 
 const app = express();
@@ -157,6 +158,8 @@ io.on('connection', (socket) => {
             room.settings.guessingTimerSeconds = finalTimer;
         }
 
+        room.settings.mood = pending.mood || 'mix';
+
         const result = startGame(room, finalRounds, io, emitRoomUpdate);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
         recordGameStart(room);
@@ -169,8 +172,8 @@ io.on('connection', (socket) => {
         if (room.hostId !== socket.id) return;
         if (room.phase !== 'lobby') return;
 
-        const { totalRounds, timerSeconds } = data || {};
-        if (!room.pendingSettings) room.pendingSettings = { totalRounds: 1, timerSeconds: 60 };
+        const { totalRounds, timerSeconds, mood } = data || {};
+        if (!room.pendingSettings) room.pendingSettings = { totalRounds: 1, timerSeconds: 60, mood: 'mix' };
 
         if (typeof totalRounds === 'number' && totalRounds >= 1 && totalRounds <= 10) {
             room.pendingSettings.totalRounds = totalRounds;
@@ -178,6 +181,9 @@ io.on('connection', (socket) => {
         const allowedTimers = [0, 30, 45, 60, 90, 120];
         if (typeof timerSeconds === 'number' && allowedTimers.includes(timerSeconds)) {
             room.pendingSettings.timerSeconds = timerSeconds;
+        }
+        if (MOODS.includes(mood)) {
+            room.pendingSettings.mood = mood;
         }
 
         emitRoomUpdate(io, room);
