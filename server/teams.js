@@ -75,6 +75,11 @@ export function nextSpotlights(room) {
     return isStuck ? [] : picks.filter(Boolean);
 }
 
+// 0 or 1, or null if the teams are level
+export function winningTeam({ winner, scores }) {
+    return winner ?? (scores[0] === scores[1] ? null : scores[0] > scores[1] ? 0 : 1);
+}
+
 export function needsTeamDuel(room) {
     const { scores } = room.teamGame;
     return scores[0] === scores[1] && duelSpotlights(room).length === 2;

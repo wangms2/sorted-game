@@ -1,7 +1,12 @@
-// Daily player stats. Room state is in-memory and Render's disk is wiped on every
+import { randomUUID } from 'crypto';
+import { winningTeam } from './teams.js';
+
+// Daily player counts, and a record of each game. Room state is in-memory and Render's disk is wiped on every
 // restart, so counts live in Cloudflare D1, reached over its REST API. Read by the
 // shared admin page in the peanut-landing repo. Without credentials, nothing is
 // recorded. Days are calendar days in STATS_TIMEZONE.
+
+const NAME_DAYS = 30; // nicknames are deleted after this many days, the rest is kept
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const DATABASE_ID = process.env.CLOUDFLARE_D1_DATABASE_ID;
@@ -14,12 +19,22 @@ const timezone = process.env.STATS_TIMEZONE || 'America/New_York'; // must match
 const SCHEMA = [
     { sql: 'CREATE TABLE IF NOT EXISTS daily_players (day TEXT NOT NULL, player_id TEXT NOT NULL, PRIMARY KEY (day, player_id)) WITHOUT ROWID' },
     { sql: 'CREATE TABLE IF NOT EXISTS daily_games (day TEXT PRIMARY KEY, games INTEGER NOT NULL)' },
+    // mode: solo, teams or coop. rounds: turns per team in a team game. seconds and finished are
+    // set when the game ends, so a game cut off by a restart has no seconds and stays unfinished.
+    { sql: 'CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, day TEXT NOT NULL, started_at TEXT NOT NULL, players INTEGER NOT NULL, rounds INTEGER NOT NULL, mood TEXT NOT NULL, mode TEXT NOT NULL, timer INTEGER NOT NULL, seconds INTEGER, finished INTEGER NOT NULL DEFAULT 0, team_scores TEXT)' },
+    { sql: 'CREATE INDEX IF NOT EXISTS games_by_start ON games (started_at)' },
+    { sql: 'CREATE TABLE IF NOT EXISTS game_players (game_id TEXT NOT NULL, seat INTEGER NOT NULL, name TEXT, score INTEGER, team INTEGER, won INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (game_id, seat)) WITHOUT ROWID' },
 ];
 
 const dayFormat = new Intl.DateTimeFormat('en-CA', {
     timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
 });
 const today = () => dayFormat.format(new Date());
+
+const forgetNames = () => ({
+    sql: 'UPDATE game_players SET name = NULL WHERE name IS NOT NULL AND game_id IN (SELECT id FROM games WHERE started_at < ?)',
+    params: [new Date(Date.now() - NAME_DAYS * 86400000).toISOString()],
+});
 
 // Runs [{ sql, params }] in one request.
 async function send(batch) {
@@ -66,7 +81,67 @@ async function record(players, isNewGame) {
 // Fire-and-forget: a stats outage must never affect a game.
 const logFailure = (err) => console.error('Failed to record stats:', err.message);
 
+// Ids of everyone who won: the best score, the Sudden Death winner, or the winning team
+function winners(room, players) {
+    if (room.mode === 'coop') return [];
+    if (room.teamGame) return players.filter((p) => p.team === winningTeam(room.teamGame));
+    const tiebreak = players.filter((p) => p.wonTiebreak);
+    const best = Math.max(...players.map((p) => p.score));
+    return tiebreak.length ? tiebreak : players.filter((p) => p.score === best);
+}
+
+// Saves everything known about the game so far, so the end still counts if saving the start failed
+async function saveGame(room, isOver) {
+    if (!isEnabled) return;
+    const { id, startedAt } = room.statsGame;
+    const players = Object.values(room.players).filter((p) => !p.pendingMidGameChoice && (p.statsGameId === id || p.connected));
+    for (const player of players) {
+        if (player.statsGameId !== id) Object.assign(player, { statsGameId: id, statsSeat: room.statsGame.seats++ });
+    }
+    const { teamGame } = room;
+    const rounds = teamGame
+        ? Math.max(room.settings.turnsPerTeam, ...teamGame.turns, ...[0, 1].map((team) => players.filter((p) => p.team === team && !p.guesserOnly).length))
+        : room.totalRounds;
+    const isFinished = isOver && !room.endedEarly;
+    const won = isFinished ? winners(room, players) : [];
+    const seconds = isOver ? Math.round(((room.endedAt || Date.now()) - startedAt) / 1000) : null;
+    const batch = [{
+        sql: `INSERT INTO games (id, day, started_at, players, rounds, mood, mode, timer, seconds, finished, team_scores) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (id) DO UPDATE SET players = excluded.players, seconds = excluded.seconds, finished = excluded.finished, team_scores = excluded.team_scores`,
+        params: [
+            id, dayFormat.format(startedAt), new Date(startedAt).toISOString(), room.statsGame.seats, rounds, room.settings.mood,
+            teamGame ? 'teams' : room.mode === 'coop' ? 'coop' : 'solo', room.settings.guessingTimerSeconds,
+            seconds, Number(isFinished), teamGame && isOver ? JSON.stringify(teamGame.scores) : null,
+        ],
+    }, ...players.map((p) => ({
+        sql: `INSERT INTO game_players (game_id, seat, name, score, team, won) VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT (game_id, seat) DO UPDATE SET name = excluded.name, score = excluded.score, won = excluded.won`,
+        params: [id, p.statsSeat, p.name, isOver ? p.score : null, teamGame ? p.team : null, Number(won.includes(p))],
+    })), forgetNames()];
+    await write(batch);
+}
+
+// Called with every room update: saves the game once, when it ends
+export function recordIfOver(room) {
+    if (room.phase !== 'game_end' || !room.statsGame || room.statsGame.isOver) return;
+    room.statsGame.isOver = true;
+    // The room can change before the start is saved, so work this out from a copy
+    const ended = structuredClone({ ...room, statsGame: { ...room.statsGame, saving: null }, _previewTimer: null });
+    room.statsGame.saving.then(() => saveGame(ended, true)).catch(logFailure);
+}
+
+// Also forget names when the server starts, and daily, in case nobody plays for a while
+if (isEnabled) {
+    const forget = () => write([forgetNames()]).catch(logFailure);
+    forget();
+    setInterval(forget, 86400000).unref();
+}
+
 export function recordGameStart(room) {
+    room.endedEarly = false;
+    room.endedAt = null;
+    room.statsGame = { id: randomUUID(), startedAt: Date.now(), seats: 0, isOver: false };
+    room.statsGame.saving = saveGame(room, false).catch(logFailure);
     record(Object.values(room.players).filter((p) => p.connected), true).catch(logFailure);
 }
 

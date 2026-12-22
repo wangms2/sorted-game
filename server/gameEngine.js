@@ -234,6 +234,7 @@ function startTeamTurn(room, io, emitRoomUpdate) {
         room.phase = 'guessing';
         startGuessingTimer(room, io, emitRoomUpdate);
     } else {
+        if (Math.max(...turnsLeft(room)) > 0) room.endedEarly = true; // a team ran out of people
         room.phase = 'game_end';
         room.hotSeat = null;
     }
