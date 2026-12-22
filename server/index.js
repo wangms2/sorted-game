@@ -31,6 +31,7 @@ import {
     clearRoomTimer,
 } from './gameEngine.js';
 import { MOODS } from './deckManager.js';
+import { draftOrder, lockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, readyAfterSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
 
 const app = express();
@@ -203,6 +204,14 @@ io.on('connection', (socket) => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
 
+        if (room.phase === 'sudden_death') {
+            const locked = lockOrder(room, room.players[socket.id], ranking);
+            if (locked.error) { socket.emit(EVENTS.ERROR, { message: locked.error }); return; }
+            if (settleSuddenDeath(room)) clearRoomTimer(room.code);
+            emitRoomUpdate(io, room);
+            return;
+        }
+
         const result = submitRanking(room, socket.id, ranking);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
         const transitioned = checkAllRanked(room, io, emitRoomUpdate);
@@ -224,6 +233,7 @@ io.on('connection', (socket) => {
     socket.on(EVENTS.SYNC_RANKING, (data) => {
         const { ranking } = data || {};
         const room = getRoomBySocketId(socket.id);
+        if (room?.phase === 'sudden_death') { draftOrder(room, room.players[socket.id], ranking); return; }
         if (!room || room.phase !== 'ranking') return;
         const player = room.players[socket.id];
         if (!player || player.hasRanked) return;
@@ -247,6 +257,13 @@ io.on('connection', (socket) => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
 
+        if (room.phase === 'sudden_death') {
+            const revealed = revealSuddenDeath(room, socket.id);
+            if (revealed.error) { socket.emit(EVENTS.ERROR, { message: revealed.error }); return; }
+            emitRoomUpdate(io, room);
+            return;
+        }
+
         const result = revealNext(room, socket.id, io, emitRoomUpdate, typeof positionIndex === 'number' ? positionIndex : undefined);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
         // emitRoomUpdate already called inside revealNext
@@ -255,6 +272,12 @@ io.on('connection', (socket) => {
     socket.on(EVENTS.ADVANCE_ROUND, () => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
+
+        if (room.phase === 'sudden_death') {
+            readyAfterSuddenDeath(room, room.players[socket.id]);
+            emitRoomUpdate(io, room);
+            return;
+        }
 
         // During reveal phase (all revealed), use playerReady
         if (room.phase === 'reveal' && room.hotSeat && room.hotSeat.revealIndex >= 5) {
@@ -267,6 +290,14 @@ io.on('connection', (socket) => {
         if (room.hostId !== socket.id) { socket.emit(EVENTS.ERROR, { message: 'Only host can advance' }); return; }
         const result = advanceFromScores(room, io, emitRoomUpdate);
         if (result && result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
+    });
+
+    socket.on(EVENTS.BACK_FINALIST, (data) => {
+        const room = getRoomBySocketId(socket.id);
+        if (room?.phase !== 'sudden_death') return;
+        const result = backFinalist(room, room.players[socket.id], data?.finalistId);
+        if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
+        emitRoomUpdate(io, room);
     });
 
     socket.on(EVENTS.PLAY_AGAIN, () => {
@@ -299,6 +330,8 @@ io.on('connection', (socket) => {
             updatedRoom.phase = 'game_end';
         }
 
+        settleSuddenDeath(updatedRoom);
+
         if (wasHotSeatInReveal) {
             scheduleAutoReveal(updatedRoom, io, emitRoomUpdate);
         }
@@ -314,6 +347,7 @@ io.on('connection', (socket) => {
 
         clearRoomTimer(room.code);
         room.timerEndAt = null;
+        if (room.phase === 'sudden_death') finishSuddenDeath(room); // keeps the winner if it's already decided
         room.phase = 'game_end';
         emitRoomUpdate(io, room);
     });

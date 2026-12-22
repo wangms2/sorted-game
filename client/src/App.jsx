@@ -7,6 +7,7 @@ import GuessingScreen from './components/screens/GuessingScreen.jsx';
 import HotSeatWaitingScreen from './components/screens/HotSeatWaitingScreen.jsx';
 import RevealScreen from './components/screens/RevealScreen.jsx';
 import ScoresScreen from './components/screens/ScoresScreen.jsx';
+import SuddenDeathScreen from './components/screens/SuddenDeathScreen.jsx';
 import EndScreen from './components/screens/EndScreen.jsx';
 import MidGameJoinScreen from './components/screens/MidGameJoinScreen.jsx';
 import HostSidebar from './components/ui/HostSidebar.jsx';
@@ -31,6 +32,8 @@ export default function App() {
                 return <RevealScreen />;
             case 'scores':
                 return <ScoresScreen />;
+            case 'sudden_death':
+                return <SuddenDeathScreen key={room.suddenDeath?.stage} />;
             case 'game_end':
                 return <EndScreen />;
             default:

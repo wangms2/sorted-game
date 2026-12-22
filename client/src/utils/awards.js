@@ -89,7 +89,7 @@ function oneSided(pairPoints, name, ids) {
 }
 
 // Biggest climb between the halfway point and the end, two places or more
-function comebackKid(history, name, ids) {
+function comebackKid(history, name, ids, tiebreakWinnerId) {
     if (history.length < 4) return undefined;
     const totals = Object.fromEntries(ids.map((id) => [id, 0]));
     const place = (id) => 1 + ids.filter((other) => totals[other] > totals[id]).length;
@@ -103,6 +103,7 @@ function comebackKid(history, name, ids) {
             halfway = Object.fromEntries(ids.map((id) => [id, place(id)]));
         }
     });
+    if (tiebreakWinnerId in totals) totals[tiebreakWinnerId] += 0.5; // so only the Sudden Death winner is 1st
     return strongest(ids.flatMap((id) => {
         const climbed = halfway[id] - place(id);
         if (climbed < 2) return [];
@@ -165,7 +166,7 @@ function mostOf(values, name, color, label, describe) {
     return { label, color, ids, winner: ids.map(name).join(' & '), reason: describe(best) };
 }
 
-export function pickAwards(history, players, max = MAX_AWARDS) {
+export function pickAwards(history, players, { tiebreakWinnerId = null, max = MAX_AWARDS } = {}) {
     // Leave out anyone who is no longer in the room
     const turns = (history || []).filter((turn) => players[turn.spotlightId]).map((turn) => ({
         ...turn,
@@ -210,7 +211,7 @@ export function pickAwards(history, players, max = MAX_AWARDS) {
         stumpedEveryone(turns, name),
         plotTwist(turns, name),
         openBook(turns, name),
-        comebackKid(played, name, ids),
+        comebackKid(played, name, ids, tiebreakWinnerId),
         oneSided(pairPoints, name, ids),
         totalWhiff(turns, name),
     ].filter(Boolean);

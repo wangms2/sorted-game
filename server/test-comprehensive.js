@@ -303,7 +303,8 @@ async function testFullGameLifecycle() {
         console.log(`   Phase after hot seat ${safetyCounter + 1}: ${currentPhase}`);
     }
 
-    assert(currentPhase === 'game_end', 'Game ended after all hot seats');
+    // A tie for 1st goes to Sudden Death first
+    assert(['game_end', 'sudden_death'].includes(currentPhase), 'Game ended after all hot seats');
     console.log('   Game ended!');
 
     // Play again — drain all

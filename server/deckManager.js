@@ -19,17 +19,8 @@ function shuffle(array) {
     return arr;
 }
 
-export function dealRound(room) {
-    const playerIds = room.playerOrder.filter(
-        (id) => room.players[id] && room.players[id].connected
-            && !room.players[id].guesserOnly && !room.players[id].pendingMidGameChoice
-    );
-
-    // Anyone away or only guessing has nothing to rank this round
-    for (const [id, player] of Object.entries(room.players)) {
-        if (!playerIds.includes(id)) Object.assign(player, { assignment: null, cards: [], ranking: null, hasRanked: true });
-    }
-
+// The next decks for this room, marked as used
+export function drawDecks(room, count) {
     // New Friends never sees personal decks. Mix and Close Friends can draw from everything.
     const mood = room.settings.mood;
     const allowed = mood === 'new_friends' ? deckData.decks.filter((d) => !d.personal) : deckData.decks;
@@ -43,9 +34,31 @@ export function dealRound(room) {
         return (lastPlayed.get(a.id) ?? -1) - (lastPlayed.get(b.id) ?? -1);
     });
 
-    playerIds.forEach((socketId) => {
-        const entry = pool.shift();
-        const cards = shuffle(entry.cards).slice(0, 5).sort((a, b) => a.id.localeCompare(b.id));
+    const drawn = pool.slice(0, count);
+    room.usedDeckIds.push(...drawn.map((d) => d.id));
+    return drawn;
+}
+
+export function drawCards(deck) {
+    return shuffle(deck.cards).slice(0, 5).sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export function dealRound(room) {
+    const playerIds = room.playerOrder.filter(
+        (id) => room.players[id] && room.players[id].connected
+            && !room.players[id].guesserOnly && !room.players[id].pendingMidGameChoice
+    );
+
+    // Anyone away or only guessing has nothing to rank this round
+    for (const [id, player] of Object.entries(room.players)) {
+        if (!playerIds.includes(id)) Object.assign(player, { assignment: null, cards: [], ranking: null, hasRanked: true });
+    }
+
+    const decks = drawDecks(room, playerIds.length);
+
+    playerIds.forEach((socketId, i) => {
+        const entry = decks[i];
+        const cards = drawCards(entry);
 
         room.players[socketId].assignment = {
             id: entry.id,
@@ -64,8 +77,6 @@ export function dealRound(room) {
         room.players[socketId].draftGuess = null;
         room.players[socketId].draftRanking = null;
         room.players[socketId].hasGuessed = false;
-
-        room.usedDeckIds.push(entry.id);
     });
 }
 

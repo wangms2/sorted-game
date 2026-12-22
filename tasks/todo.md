@@ -114,5 +114,7 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [ ] Share image on the game over screen: show a sample before building the button. Leave out `personal` questions
 - [x] No two players with the same name in a room
 - [x] Bonus round at the end of each round: everyone ranks the same five friends, scored against the group's average order. 6+ players, Mix and Close Friends only
+- [x] Sudden Death: a tie for 1st is settled by guessing someone who isn't tied, with everyone else backing a side
+- [x] A player whose connection drops mid-game rejoins by themselves (their screen used to freeze until a reload)
 - [x] Group Mind award for the bonus rounds
 - [ ] Game stats on the admin page, nicknames deleted after 30 days

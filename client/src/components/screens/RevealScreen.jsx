@@ -183,6 +183,7 @@ export default function RevealScreen() {
             return `Next Round (${currentRound + 1}/${totalRounds})`;
         }
         if (!moreHotSeats && room.bonusNext) return 'Bonus Round';
+        if (room.suddenDeathNext) return 'Sudden Death';
         if (isLastSpotlightLastRound) return 'See Final Results';
         if (nextHotSeatName) return `Next Spotlight: ${nextHotSeatName}`;
         if (moreHotSeats) return 'Next Spotlight';

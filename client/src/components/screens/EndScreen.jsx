@@ -29,10 +29,13 @@ export default function EndScreen() {
     if (!room) return null;
 
     const isCoop = room.mode === 'coop';
-    const leaderboard = [...players].sort((a, b) => b.score - a.score);
+    // Whoever won Sudden Death counts as half a point ahead, for the order only
+    const rankScore = (p) => p.score + (p.id === room.tiebreakWinnerId ? 0.5 : 0);
+    const leaderboard = [...players].sort((a, b) => rankScore(b) - rankScore(a));
     const winner = leaderboard[0];
     const twoColumns = leaderboard.length >= 6; // reads down the left column, then the right
-    const isTie = leaderboard.length > 1 && leaderboard[0].score === leaderboard[1].score;
+    const isTie = leaderboard.length > 1 && rankScore(leaderboard[0]) === rankScore(leaderboard[1]);
+    const wonTiebreak = winner?.id === room.tiebreakWinnerId;
 
     // Coop: calculate connection percentage
     // Each player guesses the other's 5 cards: max 5×2 = 10 points per turn
@@ -56,8 +59,8 @@ export default function EndScreen() {
     const totalCards = coopStats.exact + coopStats.offByOne + coopStats.missed;
 
     const awards = useMemo(
-        () => (isCoop ? [] : pickAwards(room.gameHistory, room.players)),
-        [isCoop, room.gameHistory, room.players]
+        () => (isCoop ? [] : pickAwards(room.gameHistory, room.players, { tiebreakWinnerId: room.tiebreakWinnerId })),
+        [isCoop, room.gameHistory, room.players, room.tiebreakWinnerId]
     );
 
     return (
@@ -124,7 +127,7 @@ export default function EndScreen() {
                                 <p className="text-charcoal/65 text-lg font-medium">It&apos;s a tie!</p>
                             ) : (
                                 <p className="text-charcoal/65 text-lg font-medium">
-                                    <span className="font-display text-brand-dark font-normal">{winner?.name}</span> wins with {winner?.score} points!
+                                    <span className="font-display text-brand-dark font-normal">{winner?.name}</span> {wonTiebreak ? 'wins in Sudden Death!' : `wins with ${winner?.score} points!`}
                                 </p>
                             )}
                         </div>
@@ -135,7 +138,7 @@ export default function EndScreen() {
                                 style={twoColumns ? { gridTemplateRows: `repeat(${Math.ceil(leaderboard.length / 2)}, auto)` } : undefined}
                             >
                                 {leaderboard.map((player) => {
-                                    const isWinner = player.score === winner.score;
+                                    const isWinner = rankScore(player) === rankScore(winner);
                                     return (
                                         <div
                                             key={player.id}
@@ -143,7 +146,7 @@ export default function EndScreen() {
                                                 ${isWinner ? 'bg-brand-light border-2 border-brand' : twoColumns ? 'border-2 border-transparent' : ''}`}
                                         >
                                             <span className={`text-brand-dark font-bold text-right flex-shrink-0 ${twoColumns ? 'w-6' : 'w-8'}`}>
-                                                {medalFor(player.score, leaderboard.map((p) => p.score))}
+                                                {medalFor(rankScore(player), leaderboard.map(rankScore))}
                                             </span>
                                             <span className={`flex-1 min-w-0 truncate font-medium text-charcoal ${isWinner && !twoColumns ? 'text-lg' : ''}`}>
                                                 {player.name}

@@ -1,5 +1,9 @@
 import { dealRound, shuffle } from './deckManager.js';
 import { hasBonusRound, dealBonusRound, startBonusReveal } from './bonusRound.js';
+import { needsSuddenDeath, startSuddenDeath, settleSuddenDeath, clearDuel } from './suddenDeath.js';
+import { scoreGuesserPosition, tally } from './scoring.js';
+
+export { scoreGuesserPosition };
 
 const timers = new Map(); // roomCode -> timeoutId
 
@@ -39,6 +43,7 @@ export function startGame(room, totalRounds, io, emitRoomUpdate) {
     room.gameHistory = [];
     room.bonus = null;
     room.lastBonusRound = null;
+    clearDuel(room);
 
     // Shuffle spotlight order
     room.playerOrder = shuffle([...room.playerOrder]);
@@ -46,6 +51,7 @@ export function startGame(room, totalRounds, io, emitRoomUpdate) {
     // Reset all scores
     for (const player of Object.values(room.players)) {
         player.score = 0;
+        player.wonTiebreak = false;
     }
 
     dealRound(room);
@@ -364,15 +370,6 @@ function handleGuessingTimeout(room, io, emitRoomUpdate) {
     emitRoomUpdate(io, room);
 }
 
-export function scoreGuesserPosition(actualRanking, guesserGuess, positionIndex) {
-    const actualCardId = actualRanking[positionIndex];
-    const guessedIndex = guesserGuess.indexOf(actualCardId);
-    const diff = Math.abs(positionIndex - guessedIndex);
-    if (diff === 0) return 2;
-    if (diff === 1) return 1;
-    return 0;
-}
-
 export function scoreHotSeatPosition(actualRanking, allGuesses, positionIndex) {
     const actualCardId = actualRanking[positionIndex];
     let count = 0;
@@ -380,13 +377,6 @@ export function scoreHotSeatPosition(actualRanking, allGuesses, positionIndex) {
         if (guess.indexOf(actualCardId) === positionIndex) count++;
     }
     return count;
-}
-
-// How one ranking did against the answer
-function tally(actualRanking, guess) {
-    const points = actualRanking.map((_, i) => scoreGuesserPosition(actualRanking, guess, i));
-    const count = (n) => points.filter((p) => p === n).length;
-    return { points: count(2) * 2 + count(1), exact: count(2), offByOne: count(1), missed: count(0) };
 }
 
 function revealBonusPosition(room, positionIndex) {
@@ -659,6 +649,15 @@ export function advanceFromScores(room, io, emitRoomUpdate) {
     }
 }
 
+// Whether the last spotlight or bonus round is over and a tie for 1st needs settling
+export function isSuddenDeathNext(room) {
+    return room.phase === 'reveal' && room.hotSeat?.revealIndex >= 5
+        && room.currentRoundNumber >= room.totalRounds
+        && !hasBonusRound(room)
+        && !room.playerOrder.slice(room.hotSeatIndex + 1).some((id) => canTakeSpotlight(room.players[id]))
+        && needsSuddenDeath(room);
+}
+
 // Returns true if it handled the transition (emitted update), false otherwise
 function advanceHotSeat(room, io, emitRoomUpdate) {
     // In coop mode, both players already guessed each other — skip hot seat rotation
@@ -734,6 +733,16 @@ function advanceHotSeat(room, io, emitRoomUpdate) {
     }
 
     // All rounds done
+    if (needsSuddenDeath(room)) {
+        startSuddenDeath(room);
+        if (room.settings.rankingTimerSeconds > 0) {
+            setRoomTimer(room, room.settings.rankingTimerSeconds, () => {
+                if (settleSuddenDeath(room, true)) emitRoomUpdate(io, room);
+            });
+        }
+        emitRoomUpdate(io, room);
+        return true;
+    }
     room.phase = 'game_end';
     room.hotSeat = null;
     emitRoomUpdate(io, room);
@@ -752,12 +761,14 @@ export function playAgain(room, io, emitRoomUpdate) {
     room.hotSeatIndex = 0;
     room.hotSeat = null;
     room.bonus = null;
+    clearDuel(room);
     room.timerEndAt = null;
     room.coopStats = { exact: 0, offByOne: 0, missed: 0 };
     room.gameHistory = [];
 
     for (const player of Object.values(room.players)) {
         player.score = 0;
+        player.wonTiebreak = false;
         player.assignment = null;
         player.cards = [];
         player.ranking = null;

@@ -14,6 +14,7 @@ export const EVENTS = {
     REVEAL_NEXT: 'reveal_next',
     ADVANCE_ROUND: 'advance_round',
     PLAY_AGAIN: 'play_again',
+    BACK_FINALIST: 'back_finalist',
     KICK_PLAYER: 'kick_player',
     END_GAME: 'end_game',
 

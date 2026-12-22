@@ -34,7 +34,7 @@ const find = (awards, label) => {
     const award = awards.find((a) => a.label === label);
     return award && `${award.winner}: ${award.reason}`;
 };
-const all = (history, players) => pickAwards(history, players, 99);
+const all = (history, players) => pickAwards(history, players, { max: 99 });
 
 console.log('\n=== Awards ===');
 const trio = people('Ann', 'Bo', 'Cy');
