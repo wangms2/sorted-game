@@ -220,17 +220,17 @@ export default function EndScreen() {
                 {isCoop ? (
                     <>
                         {/* Coop result */}
-                        <div className="text-center mb-6">
-                            <div className="text-6xl mb-3">{connection.emoji}</div>
-                            <h2 className="font-display text-3xl font-normal text-charcoal mb-2">{connection.label}</h2>
+                        <div className="text-center mb-6 short:mb-3">
+                            <div className="text-6xl mb-3 short:text-5xl short:mb-1">{connection.emoji}</div>
+                            <h2 className="font-display text-3xl font-normal text-charcoal mb-2 short:mb-0.5">{connection.label}</h2>
                             <p className="text-charcoal/65 text-lg font-medium">
                                 Connection Score: <span className="font-display text-brand-dark font-normal">{combinedScore}</span>
                             </p>
                             <p className="text-charcoal/65 text-sm mt-1">{connectionPct}% connection</p>
                         </div>
 
-                        <Card className="mb-6">
-                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
+                        <Card className="mb-6 short:mb-4">
+                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 short:mb-1.5 text-center font-medium">
                                 Breakdown
                             </h3>
                             {totalCards > 0 && (
@@ -255,7 +255,7 @@ export default function EndScreen() {
                                     </div>
                                 </div>
                             )}
-                            <div className="space-y-3">
+                            <div className="space-y-3 short:space-y-1">
                                 {players.map((player) => (
                                     <div key={player.id} className="flex items-center gap-3 px-3 py-2">
                                         <span className="text-charcoal flex-1 font-medium">{player.name}</span>
@@ -270,9 +270,9 @@ export default function EndScreen() {
                 ) : (
                     <>
                         {/* Competitive result */}
-                        <div className="text-center mb-6">
-                            <div className="text-6xl mb-3">&#x1F3C6;</div>
-                            <h2 className="font-display text-3xl font-normal text-charcoal mb-2">Game Over!</h2>
+                        <div className="text-center mb-6 short:mb-3">
+                            <div className="text-6xl mb-3 short:text-5xl short:mb-1">&#x1F3C6;</div>
+                            <h2 className="font-display text-3xl font-normal text-charcoal mb-2 short:mb-0.5">Game Over!</h2>
                             {isTie ? (
                                 <p className="text-charcoal/65 text-lg font-medium">It&apos;s a tie!</p>
                             ) : (
@@ -282,14 +282,14 @@ export default function EndScreen() {
                             )}
                         </div>
 
-                        <Card className="mb-6">
-                            <div className="space-y-3">
+                        <Card className="mb-6 short:mb-4">
+                            <div className="space-y-3 short:space-y-1">
                                 {leaderboard.map((player) => {
                                     const isWinner = player.score === winner.score;
                                     return (
                                         <div
                                             key={player.id}
-                                            className={`flex items-center gap-3 px-3 py-2 rounded-xl
+                                            className={`flex items-center gap-3 px-3 py-2 short:py-1 rounded-xl
                                                 ${isWinner ? 'bg-brand-light border-2 border-brand' : ''}`}
                                         >
                                             <span className="text-brand-dark font-bold w-8 text-right">
@@ -311,11 +311,11 @@ export default function EndScreen() {
                         </Card>
 
                         {hasInsights && (
-                            <Card className="mb-6">
-                                <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
+                            <Card className="mb-6 short:mb-4">
+                                <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 short:mb-1.5 text-center font-medium">
                                     Game Insights
                                 </h3>
-                                <div className="space-y-2.5">
+                                <div className="space-y-2.5 short:space-y-1.5">
                                     {insights.always.map((stat, i) => (
                                         <div key={`a-${i}`} className="flex items-start gap-2 px-1">
                                             <span className="text-base flex-shrink-0">{stat.emoji}</span>
@@ -362,7 +362,7 @@ export default function EndScreen() {
                 )}
 
                 {/* Action buttons */}
-                <div className="space-y-3">
+                <div className="space-y-3 short:space-y-1">
                     <Button onClick={playAgain}>
                         Play Again
                     </Button>

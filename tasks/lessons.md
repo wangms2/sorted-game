@@ -38,3 +38,6 @@
 - With dnd-kit, use `CSS.Translate` for lists with mixed heights and never override the `transition` from `useSortable`. Overriding it makes cards jump on release.
 - Check animations by measuring frames during a drag, not only with still screenshots.
 - Keep the reveal page short. New information goes inside an existing card where possible.
+
+- Aim for pages that fit without scrolling on a 390 x 664 visible area. Use `short:` (under 800px tall) to tighten spacing, and `min-h-dvh`, never `min-h-screen`, which scrolls on iPhones.
+- Edit values in place. Do not open a second box for something the button itself can hold.

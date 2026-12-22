@@ -95,8 +95,8 @@ export default function GuessingScreen() {
         <PageLayout className="items-start">
             <div className="w-full max-w-md animate-fade-in">
                 {/* Header */}
-                <div className="text-center mb-4">
-                    <div className="mb-3">
+                <div className="text-center mb-4 short:mb-2">
+                    <div className="mb-3 short:mb-1.5">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
                     <h2 className="font-display text-xl font-normal text-charcoal leading-snug">
@@ -121,7 +121,7 @@ export default function GuessingScreen() {
                 </div>
 
                 {/* Lock In button */}
-                <div className="sticky bottom-0 bg-page pt-2 pb-4">
+                <div className="sticky bottom-0 bg-page pt-2 pb-4 short:pt-1 short:pb-1.5">
                     <Button
                         onClick={handleLockIn}
                         className={pulsing ? 'animate-pulse-brand' : ''}

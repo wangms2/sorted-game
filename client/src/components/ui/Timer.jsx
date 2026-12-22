@@ -50,7 +50,7 @@ export default function Timer({ timerEndAt, totalSeconds = 60 }) {
                 />
             </div>
             {/* Time label */}
-            <p className={`text-center text-sm font-medium mt-2 tabular-nums ${urgent ? 'text-brand-dark font-semibold' : 'text-charcoal/65'}`}>
+            <p className={`text-center text-sm font-medium mt-2 short:mt-1 tabular-nums ${urgent ? 'text-brand-dark font-semibold' : 'text-charcoal/65'}`}>
                 {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
             </p>
         </div>
