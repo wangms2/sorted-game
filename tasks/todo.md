@@ -132,3 +132,10 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] No partner, a second turn or a replacement: they rank the other player's cards during the turn
 - [x] Friends round starts at 5 players (solo games only)
 - [x] Tests, and full games in the browser
+
+# Leaderboard between rounds
+
+- [x] After each round except the last: "Round 1 Complete", the leaderboard, and places moved from round 2 on
+- [x] One tap by the host starts the next round. The timer starts then
+- [x] A second tap on the last reveal can't skip it
+- [x] Tests, and browser games with 2, 3 and 10 players

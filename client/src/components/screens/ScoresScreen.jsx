@@ -1,167 +1,43 @@
-import { useState, useEffect } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
-import { playerColor } from '../../utils/playerColors.js';
-import { medalFor } from '../../utils/medal.js';
+import CountUpNumber from '../ui/CountUpNumber.jsx';
+import Leaderboard from '../ui/Leaderboard.jsx';
 
-function CountUpNumber({ value }) {
-    const [display, setDisplay] = useState(0);
-    useEffect(() => {
-        if (value === 0) { setDisplay(0); return; }
-        let start = 0;
-        const step = Math.max(1, Math.ceil(value / 20));
-        const interval = setInterval(() => {
-            start = Math.min(start + step, value);
-            setDisplay(start);
-            if (start >= value) clearInterval(interval);
-        }, 30);
-        return () => clearInterval(interval);
-    }, [value]);
-    return <span className="animate-count-pop inline-block">{display}</span>;
-}
-
+// Between rounds: how everyone is doing, until the host starts the next round
 export default function ScoresScreen() {
-    const { room, isHost, players, advanceRound } = useGameState();
-    const hotSeat = room?.hotSeat;
-    const isCoop = room?.mode === 'coop';
-
-    if (!room) return null;
-
-    const hotSeatName = hotSeat ? room.players[hotSeat.playerId]?.name : null;
-
-    // Round scores from this spotlight cycle
-    const roundScoreEntries = hotSeat
-        ? Object.entries(hotSeat.roundScores || {})
-            .map(([id, pts]) => ({
-                id,
-                name: room.players[id]?.name || 'Unknown',
-                points: pts,
-                isHotSeat: id === hotSeat.playerId,
-            }))
-            .sort((a, b) => b.points - a.points)
-        : [];
-
-    // Assign colors by playerOrder index
-    const playerColors = {};
-    (room.playerOrder || []).forEach((id, i) => {
-        playerColors[id] = playerColor(i);
-    });
-
-    // Cumulative leaderboard
-    const leaderboard = [...players]
-        .sort((a, b) => b.score - a.score);
-
-    // Info about what's next
-    const hotSeatIndex = room.hotSeatIndex;
-    const totalPlayers = room.playerOrder.length;
-    const currentRound = room.currentRoundNumber;
-    const totalRounds = room.totalRounds;
-    const moreHotSeats = hotSeatIndex < totalPlayers - 1;
+    const { room, isHost, players, startRound } = useGameState();
+    const { currentRoundNumber: round, totalRounds } = room;
 
     return (
         <PageLayout>
             <div className="w-full max-w-md animate-fade-in">
-                {/* Header */}
-                <div className="text-center mb-5">
-                    {hotSeatName && (
-                        <p className="text-charcoal/65 text-sm uppercase tracking-wide mb-1 font-medium">
-                            {hotSeatName}&apos;s Spotlight Results
-                        </p>
-                    )}
-                    <h2 className="font-display text-2xl font-normal text-charcoal">Round Scores</h2>
+                <div className="text-center mb-5 short:mb-3">
+                    <h2 className="font-display text-3xl font-normal text-charcoal">Round {round} Complete</h2>
+                    <p className="text-charcoal/65 font-medium mt-1">
+                        {totalRounds - round === 1 ? 'One round to go' : `${totalRounds - round} rounds to go`}
+                    </p>
                 </div>
 
-                {/* Round scores from this cycle */}
-                {roundScoreEntries.length > 0 && (
-                    <Card className="mb-4">
-                        <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
-                            This Round
-                        </h3>
-                        <div className="space-y-2">
-                            {roundScoreEntries.map((entry) => (
-                                <div key={entry.id} className="flex items-center gap-3 px-2 py-1">
-                                    <span className="text-brand-dark font-bold w-6 text-right text-sm">
-                                        {medalFor(entry.points, roundScoreEntries.map((e) => e.points))}
-                                    </span>
-                                    <span
-                                        className="text-white flex-1 font-medium px-2 py-0.5 rounded truncate"
-                                        style={{ backgroundColor: playerColors[entry.id] || '#888' }}
-                                    >
-                                        {entry.name}
-                                        {entry.isHotSeat && <span className="text-white/70 text-xs ml-1">&#x2605;</span>}
-                                    </span>
-                                    <span className="text-brand-dark font-semibold">
-                                        +<CountUpNumber value={entry.points} />
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
+                {room.mode === 'coop' ? (
+                    <Card className="mb-5 short:mb-4 text-center">
+                        <p className="text-charcoal/65 font-medium">Connection Score</p>
+                        <p className="font-display text-4xl text-brand-dark">
+                            <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
+                        </p>
                     </Card>
+                ) : (
+                    <Leaderboard players={players} showMoves={round > 1} className="mb-5 short:mb-4" />
                 )}
 
-                {/* Cumulative leaderboard / Connection Score */}
-                <Card className="mb-5">
-                    {isCoop ? (
-                        <>
-                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
-                                Connection Score
-                            </h3>
-                            <div className="text-center">
-                                <span className="font-display text-4xl font-normal text-brand-dark">
-                                    <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
-                                </span>
-                                <p className="text-charcoal/65 text-sm mt-1 font-medium">combined points</p>
-                            </div>
-                        </>
-                    ) : (
-                        <>
-                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
-                                Overall Standings
-                            </h3>
-                            <div className="space-y-2">
-                                {leaderboard.map((player) => (
-                                    <div key={player.id} className="flex items-center gap-3 px-2 py-1">
-                                        <span className="text-brand-dark font-bold w-6 text-right text-sm">
-                                            {medalFor(player.score, leaderboard.map((p) => p.score))}
-                                        </span>
-                                        <span
-                                            className="text-white flex-1 font-medium px-2 py-0.5 rounded truncate"
-                                            style={{ backgroundColor: playerColors[player.id] || '#888' }}
-                                        >
-                                            {player.name}
-                                        </span>
-                                        <span className="text-charcoal font-bold">
-                                            <CountUpNumber value={player.score} />
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </>
-                    )}
-                </Card>
-
-                {/* What's next info + host advance button */}
-                <div className="text-center">
-                    <p className="text-charcoal/65 text-sm mb-3 font-medium">
-                        {moreHotSeats
-                            ? `Next spotlight coming up... (Round ${currentRound}/${totalRounds})`
-                            : currentRound < totalRounds
-                                ? `Round ${currentRound} complete! Round ${currentRound + 1} starting soon...`
-                                : 'Final scores coming up...'}
+                {isHost ? (
+                    <Button onClick={() => startRound(round + 1)}>Start Round {round + 1}</Button>
+                ) : (
+                    <p className="text-center text-charcoal/65 font-medium">
+                        Waiting for {room.players[room.hostId]?.name || 'the host'} to start Round {round + 1}
                     </p>
-
-                    {isHost && (
-                        <Button onClick={advanceRound}>
-                            Next
-                        </Button>
-                    )}
-
-                    {!isHost && (
-                        <p className="text-charcoal/65 text-xs">Auto-advancing shortly...</p>
-                    )}
-                </div>
+                )}
             </div>
         </PageLayout>
     );

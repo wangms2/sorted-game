@@ -23,7 +23,7 @@ import {
     submitGuess,
     checkAllGuessed,
     revealNext,
-    advanceFromScores,
+    startNextRound,
     playerReady,
     playAgain,
     scheduleAutoReveal,
@@ -327,10 +327,13 @@ io.on('connection', (socket) => {
             return;
         }
 
-        // During scores phase, host advances directly
-        if (room.hostId !== socket.id) { socket.emit(EVENTS.ERROR, { message: 'Only host can advance' }); return; }
-        const result = advanceFromScores(room, io, emitRoomUpdate);
-        if (result && result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
+        if (room.phase === 'lobby') { socket.emit(EVENTS.ERROR, { message: 'Not in scores/reveal phase' }); return; }
+
+        // Between rounds, the host starts the next one. Naming the round means a second tap
+        // on the last reveal can't skip the leaderboard.
+        if (room.phase !== 'scores' || data?.startRound !== room.currentRoundNumber + 1) return;
+        if (room.hostId !== socket.id) { socket.emit(EVENTS.ERROR, { message: 'Only the host can start the round' }); return; }
+        startNextRound(room, io, emitRoomUpdate);
     });
 
     socket.on(EVENTS.BACK_FINALIST, (data) => {

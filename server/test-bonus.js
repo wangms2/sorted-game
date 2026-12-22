@@ -137,6 +137,8 @@ async function fullGame() {
         && s.room.hotSeat.roundScores[s.id] === points(s.id)));
 
     all.forEach((s) => s.emit('advance_round'));
+    await until('leaderboard', () => all.every((s) => s.room.phase === 'scores'));
+    host.emit('advance_round', { startRound: 2 });
     await until('round 2', () => all.every((s) => s.room.currentRoundNumber === 2 && s.room.phase === 'ranking'));
     check('round 2 starts with normal questions', all.every((s) => !me(s).assignment.isBonus && !me(s).hasRanked));
 

@@ -113,6 +113,9 @@ export function GameProvider({ children }) {
 
     const advanceRound = useCallback(() => emit(EVENTS.ADVANCE_ROUND), [emit]);
 
+    // Host only, from the leaderboard between rounds
+    const startRound = useCallback((number) => emit(EVENTS.ADVANCE_ROUND, { startRound: number }), [emit]);
+
     // Host only: go on without waiting for everyone to tap Next
     const continueWithoutWaiting = useCallback(() => emit(EVENTS.ADVANCE_ROUND, { force: true }), [emit]);
 
@@ -170,6 +173,7 @@ export function GameProvider({ children }) {
                 revealNext,
                 backFinalist,
                 advanceRound,
+                startRound,
                 continueWithoutWaiting,
                 playAgain,
                 kickPlayer,
