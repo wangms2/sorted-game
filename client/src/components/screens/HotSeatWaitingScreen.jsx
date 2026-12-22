@@ -1,21 +1,7 @@
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
-
-const GUESSER_COLORS = [
-    '#E8732A', // amber/orange
-    '#6366F1', // indigo
-    '#0D9488', // teal
-    '#DB2777', // pink
-    '#7C3AED', // purple
-    '#2563EB', // blue
-    '#059669', // emerald
-    '#DC2626', // red
-    '#CA8A04', // yellow
-    '#4F46E5', // violet
-    '#0891B2', // cyan
-    '#9333EA', // fuchsia
-];
+import { playerColor } from '../../utils/playerColors.js';
 
 function GuesserBadge({ position, color, locked, accuracy }) {
     // accuracy: 0 = exact, 1 = off-by-one, 2+ = way off
@@ -25,7 +11,7 @@ function GuesserBadge({ position, color, locked, accuracy }) {
         <span
             className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-white shrink-0
                 ${locked ? 'ring-2 ring-white shadow-md' : ''}
-                ${isExact ? 'ring-1 ring-amber ring-offset-1 ring-offset-white shadow-md' : ''}`}
+                ${isExact ? 'ring-1 ring-brand ring-offset-1 ring-offset-white shadow-md' : ''}`}
             style={{
                 backgroundColor: color,
                 opacity: isFarOff ? 0.35 : 1,
@@ -64,7 +50,7 @@ export default function HotSeatWaitingScreen() {
     // Assign colors by playerOrder index (consistent across screens)
     const guesserColors = {};
     (room.playerOrder || []).forEach((id, i) => {
-        guesserColors[id] = GUESSER_COLORS[i % GUESSER_COLORS.length];
+        guesserColors[id] = playerColor(i);
     });
 
     const unguessedCount = guessers.filter((p) => !p.hasGuessed).length;
@@ -80,9 +66,9 @@ export default function HotSeatWaitingScreen() {
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
                     <h2 className="font-display text-2xl font-normal text-charcoal mb-1">You&apos;re in the Spotlight!</h2>
-                    <p className="text-charcoal/50 text-sm mb-1">You ranked</p>
+                    <p className="text-charcoal/65 text-sm mb-1">You ranked</p>
                     <p className="font-display text-lg font-normal text-charcoal mb-0.5">{myPlayer.assignment?.label}</p>
-                    <p className="text-charcoal/40 text-xs">{myPlayer.assignment?.prompt}</p>
+                    <p className="text-charcoal/65 text-xs">{myPlayer.assignment?.prompt}</p>
                 </div>
 
                 {/* Player legend */}
@@ -101,7 +87,7 @@ export default function HotSeatWaitingScreen() {
 
                 {/* Ranked cards with guess badges */}
                 <div className="bg-surface rounded-2xl p-3 mb-3">
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                         {rankedCardIds.map((cardId, index) => {
                             const card = cardMap[cardId];
                             const badges = guessers.map((g) => {
@@ -123,11 +109,11 @@ export default function HotSeatWaitingScreen() {
                             return (
                                 <div
                                     key={cardId}
-                                    className="bg-card border-4 border-charcoal rounded-xl"
+                                    className="bg-card border-3 border-charcoal rounded-2xl shadow-chunky"
                                 >
                                     <div className="flex items-center gap-3 px-4 py-2.5">
                                         {/* Rank badge */}
-                                        <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-amber text-white font-bold text-sm">
+                                        <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-brand text-charcoal font-display text-lg">
                                             {index + 1}
                                         </span>
                                         {/* Card text */}
@@ -154,7 +140,7 @@ export default function HotSeatWaitingScreen() {
                 </div>
 
                 {/* Progress footer */}
-                <p className="text-center text-charcoal/40 text-xs">
+                <p className="text-center text-charcoal/65 text-xs">
                     {unguessedCount > 0
                         ? `${totalGuessers - unguessedCount}/${totalGuessers} locked in`
                         : 'All guesses locked in!'}

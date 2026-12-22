@@ -14,7 +14,7 @@ export default function HostSidebar() {
             {/* Trigger button */}
             <button
                 onClick={() => setOpen(true)}
-                className="fixed top-4 right-4 z-40 w-10 h-10 flex items-center justify-center rounded-full bg-card border-2 border-amber shadow-card hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+                className="absolute top-2 right-3 z-40 w-10 h-10 flex items-center justify-center rounded-full bg-card border-2 border-charcoal shadow-card hover:scale-105 active:scale-95 transition-transform cursor-pointer"
                 aria-label="Host controls"
             >
                 <span className="text-lg">👑</span>
@@ -38,7 +38,7 @@ export default function HostSidebar() {
                             </h2>
                             <button
                                 onClick={() => setOpen(false)}
-                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface transition text-charcoal/40 hover:text-charcoal cursor-pointer"
+                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface transition text-charcoal/65 hover:text-charcoal cursor-pointer"
                             >
                                 ✕
                             </button>
@@ -46,20 +46,20 @@ export default function HostSidebar() {
 
                         {/* Players */}
                         <div className="flex-1 overflow-y-auto px-5 py-4">
-                            <h3 className="text-charcoal/40 text-xs uppercase tracking-wide font-medium mb-3">Players</h3>
+                            <h3 className="text-charcoal/65 text-xs uppercase tracking-wide font-medium mb-3">Players</h3>
                             <div className="space-y-2 mb-6">
                                 {players.map((player) => (
                                     <div key={player.id} className="flex items-center gap-2">
-                                        <span className={`flex-1 text-sm font-medium truncate ${player.connected ? 'text-charcoal' : 'text-charcoal/30'}`}>
+                                        <span className={`flex-1 text-sm font-medium truncate ${player.connected ? 'text-charcoal' : 'text-charcoal/65'}`}>
                                             {player.name}
                                             {player.id === myId && (
-                                                <span className="text-xs text-amber ml-1">(you)</span>
+                                                <span className="text-xs text-brand-dark ml-1">(you)</span>
                                             )}
                                             {!player.connected && (
-                                                <span className="text-xs text-charcoal/30 ml-1">offline</span>
+                                                <span className="text-xs text-charcoal/65 ml-1">offline</span>
                                             )}
                                             {player.guesserOnly && (
-                                                <span className="text-xs text-charcoal/30 ml-1">guesser</span>
+                                                <span className="text-xs text-charcoal/65 ml-1">guesser</span>
                                             )}
                                         </span>
                                         {player.id !== myId && (
@@ -76,7 +76,7 @@ export default function HostSidebar() {
                             </div>
 
                             {/* Game Controls */}
-                            <h3 className="text-charcoal/40 text-xs uppercase tracking-wide font-medium mb-3">Game Controls</h3>
+                            <h3 className="text-charcoal/65 text-xs uppercase tracking-wide font-medium mb-3">Game Controls</h3>
                             <div className="space-y-2">
                                 <button
                                     onClick={() => { endGame(); setOpen(false); }}

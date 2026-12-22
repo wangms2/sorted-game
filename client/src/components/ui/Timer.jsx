@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
+import useGameState from '../../hooks/useGameState.js';
 
 export default function Timer({ timerEndAt, totalSeconds = 60 }) {
+    const { isHost } = useGameState();
     const [secondsLeft, setSecondsLeft] = useState(() =>
         timerEndAt ? Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000)) : 0
     );
@@ -39,16 +41,16 @@ export default function Timer({ timerEndAt, totalSeconds = 60 }) {
     const urgent = secondsLeft <= 10;
 
     return (
-        <div className="w-full">
+        <div className={`w-full ${isHost ? 'max-sm:px-12' : ''}`}>
             {/* Bar track */}
             <div className="w-full h-2 bg-surface rounded-full overflow-hidden">
                 <div
-                    className={`h-full bg-amber rounded-full transition-none ${urgent ? 'animate-pulse-bar' : ''}`}
+                    className={`h-full bg-brand rounded-full transition-none ${urgent ? 'animate-pulse-bar' : ''}`}
                     style={{ width: `${fraction * 100}%` }}
                 />
             </div>
             {/* Time label */}
-            <p className={`text-center text-sm font-medium mt-2 tabular-nums ${urgent ? 'text-amber font-semibold' : 'text-charcoal/60'}`}>
+            <p className={`text-center text-sm font-medium mt-2 tabular-nums ${urgent ? 'text-brand-dark font-semibold' : 'text-charcoal/65'}`}>
                 {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
             </p>
         </div>

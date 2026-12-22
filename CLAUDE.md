@@ -35,7 +35,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Project Structure
 - `client/` – React 19 frontend (Vite, Tailwind CSS 4, dnd-kit)
   - `src/components/screens/` – 8 game screens (Landing, Lobby, Ranking, Guessing, HotSeatWaiting, Reveal, Scores, End)
-  - `src/components/ui/` – Timer component
+  - `src/components/ui/` – Shared pieces (Card, Button, Timer, SortedTitle, Confetti, HostSidebar)
   - `src/hooks/` – `useSocket` (singleton connection with auto-reconnect), `useGameState` (derived state)
   - `src/context/` – `GameContext` (room state, ROOM_UPDATED handler)
 - `server/` – Node.js backend (Express, Socket.io 4)

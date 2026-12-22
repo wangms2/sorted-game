@@ -73,3 +73,12 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 - [x] Jua for the title, headings, questions, room codes and big scores (`--font-display`). Outfit stays for everything else
 - [x] Jua has one weight, so `font-display` text uses `font-normal` to avoid blurry fake bold
+
+# Look and feel
+
+- [x] Jade replaces orange. Colors are the `--color-*` values in `client/src/index.css`; icons and `manifest.json` match
+- [x] Chunky cards and buttons, round number badges, darker small text
+- [x] Title letters start scrambled and hop into order
+- [x] Bounce on an exact guess, confetti at the end
+- [x] Ties share a medal, crown no longer covers the timer or cards, no empty gap for the Spotlight player
+- [x] Each new screen starts at the top

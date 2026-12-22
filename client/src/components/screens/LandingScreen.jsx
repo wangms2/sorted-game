@@ -3,6 +3,7 @@ import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
+import SortedTitle from '../ui/SortedTitle.jsx';
 
 function getRoomFromURL() {
     const params = new URLSearchParams(window.location.search);
@@ -42,10 +43,8 @@ export default function LandingScreen() {
     return (
         <PageLayout>
             <Card className="w-full max-w-md animate-fade-in">
-                <h1 className="font-display text-6xl font-normal text-center text-charcoal mb-1">
-                    Sorted!
-                </h1>
-                <p className="text-center text-charcoal/50 mb-8 font-medium">
+                <SortedTitle />
+                <p className="text-center text-charcoal/65 mb-8 font-medium">
                     Rank it. Guess it. Prove you know your friends.
                 </p>
 
@@ -57,7 +56,7 @@ export default function LandingScreen() {
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             maxLength={20}
-                            className="w-full px-4 py-3 rounded-xl bg-surface text-charcoal placeholder-charcoal/30 outline-none focus:ring-2 focus:ring-amber text-lg"
+                            className="w-full px-4 py-3 rounded-xl bg-surface text-charcoal placeholder-charcoal/50 outline-none focus:ring-2 focus:ring-brand text-lg"
                         />
                         <Button
                             onClick={handleCreate}
@@ -87,7 +86,7 @@ export default function LandingScreen() {
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             maxLength={20}
-                            className="w-full px-4 py-3 rounded-xl bg-surface text-charcoal placeholder-charcoal/30 outline-none focus:ring-2 focus:ring-amber text-lg"
+                            className="w-full px-4 py-3 rounded-xl bg-surface text-charcoal placeholder-charcoal/50 outline-none focus:ring-2 focus:ring-brand text-lg"
                         />
                         <input
                             type="text"
@@ -95,7 +94,7 @@ export default function LandingScreen() {
                             value={roomCode}
                             onChange={(e) => setRoomCode(e.target.value.toUpperCase().slice(0, 4))}
                             maxLength={4}
-                            className="w-full px-4 py-3 rounded-xl bg-surface text-charcoal placeholder-charcoal/30 outline-none focus:ring-2 focus:ring-amber text-lg tracking-widest text-center"
+                            className="w-full px-4 py-3 rounded-xl bg-surface text-charcoal placeholder-charcoal/50 outline-none focus:ring-2 focus:ring-brand text-lg tracking-widest text-center"
                             autoFocus
                         />
                         <Button
@@ -119,7 +118,7 @@ export default function LandingScreen() {
                     href="https://peanutbuilds.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-6 block text-center text-sm text-charcoal/50 hover:text-charcoal transition-colors"
+                    className="mt-6 block text-center text-sm text-charcoal/65 hover:text-charcoal transition-colors"
                 >
                     Check out other things I'm building
                 </a>
