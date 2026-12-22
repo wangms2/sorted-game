@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-    --color-cream: #FAF7F2;
+    --color-page: #FFF8EF;
     --color-charcoal: #1C1C1E;
-    --color-amber: #E8732A;
-    --color-amber-light: rgba(232, 115, 42, 0.1);
-    --color-amber-dark: #C5611F;
+    --color-brand: #F2A65A;
+    --color-brand-light: color-mix(in srgb, var(--color-brand) 15%, transparent);
+    --color-brand-dark: #8F4E12;
     --color-card: #FFFFFF;
-    --color-surface: #F0EBE3;
-    --color-correct: #2E7D32;
-    --color-correct-light: rgba(46, 125, 50, 0.1);
+    --color-surface: #F8EAD8;
 
-    --font-display: 'Fraunces', serif;
+    --font-display: 'Jua', 'Outfit', sans-serif;
     --font-body: 'Outfit', sans-serif;
 
+    --shadow-chunky: 0 4px 0 #1C1C1E;
+    --shadow-chunky-drag: 0 4px 0 #1C1C1E, 0 14px 24px rgba(0, 0, 0, 0.2);
     --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
     --shadow-card-drag: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
@@ -21,22 +21,22 @@
 /* Base styles */
 body {
     font-family: var(--font-body);
-    background-color: var(--color-cream);
+    background-color: var(--color-page);
     color: var(--color-charcoal);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 /* Keyframes */
-@keyframes pulse-amber {
+@keyframes pulse-brand {
 
     0%,
     100% {
-        box-shadow: 0 0 0 0 rgba(232, 115, 42, 0);
+        box-shadow: var(--shadow-chunky), 0 0 0 0 transparent;
     }
 
     50% {
-        box-shadow: 0 0 0 8px rgba(232, 115, 42, 0.25);
+        box-shadow: var(--shadow-chunky), 0 0 0 8px color-mix(in srgb, var(--color-brand) 30%, transparent);
     }
 }
 
@@ -148,8 +148,8 @@ body {
 }
 
 /* Utility classes */
-@utility animate-pulse-amber {
-    animation: pulse-amber 1.5s ease-in-out infinite;
+@utility animate-pulse-brand {
+    animation: pulse-brand 1.5s ease-in-out infinite;
 }
 
 @utility animate-press {
@@ -192,4 +192,36 @@ body {
 
 @utility animate-slide-in-right {
     animation: slide-in-right 200ms ease-out both;
+}
+
+@keyframes hit {
+    0% {
+        transform: scale(0.4);
+    }
+
+    50% {
+        transform: scale(1.45) rotate(-8deg);
+    }
+
+    75% {
+        transform: scale(0.9);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@utility animate-hit {
+    animation: hit 500ms ease-out 200ms both;
+}
+
+@keyframes confetti {
+    to {
+        transform: translateY(110vh) rotate(var(--spin));
+    }
+}
+
+@utility animate-confetti {
+    animation: confetti 2s ease-in both;
 }

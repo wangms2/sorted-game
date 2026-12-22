@@ -3,11 +3,8 @@ import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
-
-const GUESSER_COLORS = [
-    '#E8732A', '#6366F1', '#0D9488', '#DB2777', '#7C3AED', '#2563EB',
-    '#059669', '#DC2626', '#CA8A04', '#4F46E5', '#0891B2', '#9333EA',
-];
+import { playerColor } from '../../utils/playerColors.js';
+import { medalFor } from '../../utils/medal.js';
 
 function CountUpNumber({ value }) {
     const [display, setDisplay] = useState(0);
@@ -49,7 +46,7 @@ export default function ScoresScreen() {
     // Assign colors by playerOrder index
     const playerColors = {};
     (room.playerOrder || []).forEach((id, i) => {
-        playerColors[id] = GUESSER_COLORS[i % GUESSER_COLORS.length];
+        playerColors[id] = playerColor(i);
     });
 
     // Cumulative leaderboard
@@ -69,24 +66,24 @@ export default function ScoresScreen() {
                 {/* Header */}
                 <div className="text-center mb-5">
                     {hotSeatName && (
-                        <p className="text-charcoal/50 text-sm uppercase tracking-wide mb-1 font-medium">
+                        <p className="text-charcoal/65 text-sm uppercase tracking-wide mb-1 font-medium">
                             {hotSeatName}&apos;s Spotlight Results
                         </p>
                     )}
-                    <h2 className="font-display text-2xl font-bold text-charcoal">Round Scores</h2>
+                    <h2 className="font-display text-2xl font-normal text-charcoal">Round Scores</h2>
                 </div>
 
                 {/* Round scores from this cycle */}
                 {roundScoreEntries.length > 0 && (
                     <Card className="mb-4">
-                        <h3 className="text-charcoal/40 text-sm uppercase tracking-wide mb-3 text-center font-medium">
+                        <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
                             This Round
                         </h3>
                         <div className="space-y-2">
-                            {roundScoreEntries.map((entry, i) => (
+                            {roundScoreEntries.map((entry) => (
                                 <div key={entry.id} className="flex items-center gap-3 px-2 py-1">
-                                    <span className="text-amber font-bold w-6 text-right text-sm">
-                                        {i === 0 ? '\u{1F947}' : i === 1 ? '\u{1F948}' : i === 2 ? '\u{1F949}' : `${i + 1}.`}
+                                    <span className="text-brand-dark font-bold w-6 text-right text-sm">
+                                        {medalFor(entry.points, roundScoreEntries.map((e) => e.points))}
                                     </span>
                                     <span
                                         className="text-white flex-1 font-medium px-2 py-0.5 rounded truncate"
@@ -95,7 +92,7 @@ export default function ScoresScreen() {
                                         {entry.name}
                                         {entry.isHotSeat && <span className="text-white/70 text-xs ml-1">&#x2605;</span>}
                                     </span>
-                                    <span className="text-amber font-semibold">
+                                    <span className="text-brand-dark font-semibold">
                                         +<CountUpNumber value={entry.points} />
                                     </span>
                                 </div>
@@ -108,26 +105,26 @@ export default function ScoresScreen() {
                 <Card className="mb-5">
                     {isCoop ? (
                         <>
-                            <h3 className="text-charcoal/40 text-sm uppercase tracking-wide mb-3 text-center font-medium">
+                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
                                 Connection Score
                             </h3>
                             <div className="text-center">
-                                <span className="font-display text-4xl font-bold text-amber">
+                                <span className="font-display text-4xl font-normal text-brand-dark">
                                     <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
                                 </span>
-                                <p className="text-charcoal/50 text-sm mt-1 font-medium">combined points</p>
+                                <p className="text-charcoal/65 text-sm mt-1 font-medium">combined points</p>
                             </div>
                         </>
                     ) : (
                         <>
-                            <h3 className="text-charcoal/40 text-sm uppercase tracking-wide mb-3 text-center font-medium">
+                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
                                 Overall Standings
                             </h3>
                             <div className="space-y-2">
-                                {leaderboard.map((player, i) => (
+                                {leaderboard.map((player) => (
                                     <div key={player.id} className="flex items-center gap-3 px-2 py-1">
-                                        <span className="text-amber font-bold w-6 text-right text-sm">
-                                            {i === 0 ? '\u{1F947}' : i === 1 ? '\u{1F948}' : i === 2 ? '\u{1F949}' : `${i + 1}.`}
+                                        <span className="text-brand-dark font-bold w-6 text-right text-sm">
+                                            {medalFor(player.score, leaderboard.map((p) => p.score))}
                                         </span>
                                         <span
                                             className="text-white flex-1 font-medium px-2 py-0.5 rounded truncate"
@@ -147,7 +144,7 @@ export default function ScoresScreen() {
 
                 {/* What's next info + host advance button */}
                 <div className="text-center">
-                    <p className="text-charcoal/50 text-sm mb-3 font-medium">
+                    <p className="text-charcoal/65 text-sm mb-3 font-medium">
                         {moreHotSeats
                             ? `Next spotlight coming up... (Round ${currentRound}/${totalRounds})`
                             : currentRound < totalRounds
@@ -162,7 +159,7 @@ export default function ScoresScreen() {
                     )}
 
                     {!isHost && (
-                        <p className="text-charcoal/30 text-xs">Auto-advancing shortly...</p>
+                        <p className="text-charcoal/65 text-xs">Auto-advancing shortly...</p>
                     )}
                 </div>
             </div>

@@ -18,8 +18,8 @@ function SortableCard({ id, text, rank }) {
         zIndex: isDragging ? 50 : 'auto',
         opacity: isDragging ? 0.95 : 1,
         boxShadow: isDragging
-            ? '0 12px 28px rgba(0,0,0,0.12)'
-            : '0 2px 8px rgba(0,0,0,0.08)',
+            ? 'var(--shadow-chunky-drag)'
+            : 'var(--shadow-chunky)',
     };
 
     return (
@@ -28,14 +28,14 @@ function SortableCard({ id, text, rank }) {
             style={style}
             {...attributes}
             {...listeners}
-            className={`flex items-center gap-3 bg-card border-4 border-charcoal rounded-xl px-4 py-2.5 cursor-grab active:cursor-grabbing select-none touch-none
-                ${isDragging ? 'border-amber' : ''}`}
+            className={`flex items-center gap-3 bg-card border-3 rounded-2xl px-4 py-2.5 cursor-grab active:cursor-grabbing select-none touch-none
+                ${isDragging ? 'border-brand-dark' : 'border-charcoal'}`}
         >
-            <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-amber text-white font-bold text-sm">
+            <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-brand text-charcoal font-display text-lg">
                 {rank}
             </span>
             <span className="text-charcoal font-medium text-base">{text}</span>
-            <span className="ml-auto text-charcoal/30">
+            <span className="ml-auto text-charcoal/65">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
                     <circle cx="7" cy="5" r="1.5" />
                     <circle cx="13" cy="5" r="1.5" />
@@ -123,8 +123,7 @@ export default function GuessingScreen() {
             <PageLayout>
                 <Card className="w-full max-w-md text-center animate-fade-in">
                     <div className="text-4xl mb-3">&#x1F512;</div>
-                    <h2 className="font-display text-2xl font-bold text-charcoal mb-2">Guess Locked In!</h2>
-                    <p className="text-charcoal/50 mb-6">Waiting for others to finish guessing...</p>
+                    <h2 className="font-display text-2xl font-normal text-charcoal mb-5">Guess Locked In!</h2>
 
                     <div className="mb-6">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
@@ -132,12 +131,12 @@ export default function GuessingScreen() {
 
                     {unguessed.length > 0 && (
                         <div>
-                            <h3 className="text-charcoal/40 text-sm uppercase tracking-wide mb-2 font-medium">
+                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-2 font-medium">
                                 Still guessing ({unguessed.length})
                             </h3>
                             <div className="flex flex-wrap justify-center gap-2">
                                 {unguessed.map((p) => (
-                                    <span key={p.id} className="bg-surface text-charcoal/60 px-3 py-1 rounded-lg text-sm font-medium">
+                                    <span key={p.id} className="bg-surface text-charcoal/65 px-3 py-1 rounded-lg text-sm font-medium">
                                         {p.name}
                                     </span>
                                 ))}
@@ -159,14 +158,13 @@ export default function GuessingScreen() {
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
                     <p className="text-charcoal text-sm uppercase tracking-wide mb-1 font-medium">
-                        Guess <span className="text-charcoal font-display font-bold text-lg normal-case">{targetName}</span>&apos;s ranking
+                        Guess {targetName}&apos;s ranking
                     </p>
-                    <p className="text-charcoal/40 text-xs font-semibold tracking-widest uppercase mb-1">{assignment?.label}</p>
-                    <h2 className="font-display text-xl font-bold text-charcoal leading-snug">{assignment?.prompt}</h2>
+                    <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
                 </div>
 
                 {/* Scale labels */}
-                <div className="flex justify-between text-xs text-charcoal/40 px-2 mb-2 font-medium">
+                <div className="flex justify-between text-xs text-charcoal/65 px-2 mb-2 font-medium">
                     <span>&#x2B06; Most</span>
                     <span>Drag to reorder</span>
                 </div>
@@ -175,7 +173,7 @@ export default function GuessingScreen() {
                 <div className="bg-surface rounded-2xl p-3 mb-3">
                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                         <SortableContext items={items} strategy={verticalListSortingStrategy}>
-                            <div className="space-y-2">
+                            <div className="space-y-3">
                                 {items.map((id, index) => (
                                     <SortableCard
                                         key={id}
@@ -189,16 +187,16 @@ export default function GuessingScreen() {
                     </DndContext>
                 </div>
 
-                <div className="flex justify-between text-xs text-charcoal/40 px-2 mb-2 font-medium">
+                <div className="flex justify-between text-xs text-charcoal/65 px-2 mb-2 font-medium">
                     <span>&#x2B07; Least</span>
                     <span></span>
                 </div>
 
                 {/* Lock In button */}
-                <div className="sticky bottom-0 bg-cream pt-2 pb-4">
+                <div className="sticky bottom-0 bg-page pt-2 pb-4">
                     <Button
                         onClick={handleLockIn}
-                        className={pulsing ? 'animate-pulse-amber' : ''}
+                        className={pulsing ? 'animate-pulse-brand' : ''}
                     >
                         Lock In Guess
                     </Button>

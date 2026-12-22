@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import useGameState from './hooks/useGameState.js';
 import LandingScreen from './components/screens/LandingScreen.jsx';
 import LobbyScreen from './components/screens/LobbyScreen.jsx';
@@ -12,6 +13,9 @@ import HostSidebar from './components/ui/HostSidebar.jsx';
 
 export default function App() {
     const { room, currentPhase, isHotSeat, myPlayer, error, clearError } = useGameState();
+
+    // Start every new screen at the top
+    useEffect(() => { window.scrollTo(0, 0); }, [currentPhase]);
 
     const screen = (() => {
         if (!room) return <LandingScreen />;
@@ -41,7 +45,7 @@ export default function App() {
             {error && (
                 <div
                     onClick={clearError}
-                    className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-card border-2 border-amber text-charcoal px-6 py-3 rounded-xl shadow-card cursor-pointer animate-slide-up z-50 font-medium"
+                    className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-card border-2 border-brand text-charcoal px-6 py-3 rounded-xl shadow-card cursor-pointer animate-slide-up z-50 font-medium"
                 >
                     {error}
                 </div>

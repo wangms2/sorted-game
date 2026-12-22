@@ -2,11 +2,7 @@ import { useState, useEffect } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Button from '../ui/Button.jsx';
-
-const GUESSER_COLORS = [
-    '#E8732A', '#6366F1', '#0D9488', '#DB2777', '#7C3AED', '#2563EB',
-    '#059669', '#DC2626', '#CA8A04', '#4F46E5', '#0891B2', '#9333EA',
-];
+import { playerColor } from '../../utils/playerColors.js';
 
 function CountUpNumber({ value, prefix = '' }) {
     const [display, setDisplay] = useState(0);
@@ -27,7 +23,6 @@ function CountUpNumber({ value, prefix = '' }) {
 export default function RevealScreen() {
     const { room, isHotSeat, revealNext, advanceRound, players, myPlayer } = useGameState();
     const hotSeat = room?.hotSeat;
-    const [prevRevealIndex, setPrevRevealIndex] = useState(0);
     const [scoringOpen, setScoringOpen] = useState(false);
 
     if (!room || !hotSeat) return null;
@@ -58,12 +53,6 @@ export default function RevealScreen() {
     const readyPlayers = new Set(hotSeat.readyPlayers || []);
     const iAmReady = myId ? readyPlayers.has(myId) : false;
 
-    // Track when a new card is revealed for flip animation
-    const justRevealed = revealIndex > prevRevealIndex;
-    if (justRevealed && revealIndex !== prevRevealIndex) {
-        setTimeout(() => setPrevRevealIndex(revealIndex), 0);
-    }
-
     // Build a card lookup from shuffled cards
     const cardMap = {};
     if (hotSeat.cards) {
@@ -76,9 +65,6 @@ export default function RevealScreen() {
     const guesserName = isCoop && guesserId ? (room.players[guesserId]?.name || 'Guesser') : null;
     // Show guess column if we have a guess (competitive: always if non-hotseat; coop: both see it)
     const showGuessColumn = !!myGuess;
-
-    // The last revealed position (for flip animation)
-    const lastRevealedPos = (hotSeat.revealedPositions || []).at(-1);
 
     // Build the 5 slots
     const slots = [];
@@ -101,19 +87,18 @@ export default function RevealScreen() {
                 index: i,
                 revealed: true,
                 card: cardMap[cardId] || { id: cardId, text: cardId },
-                isNew: i === lastRevealedPos && justRevealed,
                 myGuessedPos,
                 pointsEarned,
             });
         } else {
-            slots.push({ position: i + 1, index: i, revealed: false, card: null, isNew: false, myGuessedPos: null, pointsEarned: null });
+            slots.push({ position: i + 1, index: i, revealed: false, card: null, myGuessedPos: null, pointsEarned: null });
         }
     }
 
     // Assign colors by playerOrder index (consistent across screens)
     const playerColors = {};
     (room.playerOrder || []).forEach((id, i) => {
-        playerColors[id] = GUESSER_COLORS[i % GUESSER_COLORS.length];
+        playerColors[id] = playerColor(i);
     });
 
     // All guesses (only available to hot seat player)
@@ -135,7 +120,7 @@ export default function RevealScreen() {
                 <span
                     key={id}
                     className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-white
-                        ${accuracy === 0 ? 'ring-1 ring-amber ring-offset-1 ring-offset-white shadow-md' : ''}`}
+                        ${accuracy === 0 ? 'animate-hit ring-1 ring-brand ring-offset-1 ring-offset-white shadow-md' : ''}`}
                     style={{
                         backgroundColor: playerColors[id],
                         opacity: accuracy >= 2 ? 0.35 : 1,
@@ -210,25 +195,24 @@ export default function RevealScreen() {
             <div className="w-full max-w-lg animate-fade-in">
                 {/* Header */}
                 <div className="text-center mb-5">
-                    <p className="text-charcoal text-sm uppercase tracking-wide mb-1 font-medium">
+                    <p className="text-charcoal text-sm uppercase tracking-wide mb-1 max-sm:mb-4 font-medium">
                         {targetName}&apos;s Ranking
-                        {isCoop && <span className="ml-2 text-amber">({isSecondReveal ? '2/2' : '1/2'})</span>}
+                        {isCoop && <span className="ml-2 text-brand-dark">({isSecondReveal ? '2/2' : '1/2'})</span>}
                     </p>
-                    <p className="text-charcoal/40 text-xs font-semibold tracking-widest uppercase mb-1">{assignment?.label}</p>
-                    <h2 className="font-display text-xl font-bold text-charcoal leading-snug">{assignment?.prompt}</h2>
+                    <h2 className="font-display text-xl font-normal text-charcoal leading-snug">{assignment?.prompt}</h2>
                     <button
                         onClick={() => setScoringOpen(!scoringOpen)}
-                        className="text-charcoal/30 text-xs mt-2 cursor-pointer hover:text-charcoal/50 transition font-medium"
+                        className="text-charcoal/65 text-xs mt-2 cursor-pointer hover:text-charcoal transition font-medium"
                     >
                         {scoringOpen ? 'Hide scoring' : 'How scoring works'}
                     </button>
                     {scoringOpen && (
-                        <div className="mt-2 text-charcoal/50 text-xs leading-relaxed bg-surface rounded-xl px-4 py-3 text-left">
-                            <p><span className="font-semibold text-amber">+2</span> card in the exact position</p>
-                            <p><span className="font-semibold text-amber">+1</span> off by one position</p>
-                            <p><span className="font-semibold text-charcoal/60">+0</span> off by two or more</p>
+                        <div className="mt-2 text-charcoal/65 text-xs leading-relaxed bg-surface rounded-xl px-4 py-3 text-left">
+                            <p><span className="font-semibold text-brand-dark">+2</span> card in the exact position</p>
+                            <p><span className="font-semibold text-brand-dark">+1</span> off by one position</p>
+                            <p><span className="font-semibold text-charcoal/65">+0</span> off by two or more</p>
                             {!isCoop && (
-                                <p className="mt-1">Spotlight: <span className="font-semibold text-amber">+1</span> for each guesser who places a card exactly right</p>
+                                <p className="mt-1">Spotlight: <span className="font-semibold text-brand-dark">+1</span> for each guesser who places a card exactly right</p>
                             )}
                         </div>
                     )}
@@ -244,76 +228,60 @@ export default function RevealScreen() {
                             >
                                 {entry.name}
                             </span>
-                            {entry.isHotSeat && <span className="text-amber text-[10px]">&#x2605;</span>}
+                            {entry.isHotSeat && <span className="text-brand-dark text-[10px]">&#x2605;</span>}
                             {allRevealed && entry.isPerfect && (
-                                <span className="text-amber text-[10px]" title="Perfect 5/5!">&#x1F3AF;</span>
+                                <span className="text-brand-dark text-[10px]" title="Perfect 5/5!">&#x1F3AF;</span>
                             )}
-                            <span className={`font-bold text-xs ${entry.roundPoints > 0 ? 'text-amber' : 'text-charcoal/30'}`}>
+                            <span className={`font-bold text-xs ${entry.roundPoints > 0 ? 'text-brand-dark' : 'text-charcoal/65'}`}>
                                 <CountUpNumber value={entry.roundPoints} prefix="+" />
                             </span>
                         </div>
                     ))}
                 </div>
 
-                {/* Player legend (for spotlight player with allGuesses) */}
-                {allGuesses && (
-                    <div className="flex flex-wrap justify-center gap-1.5 mb-3">
-                        {(room.playerOrder || [])
-                            .filter(id => id !== hotSeat.playerId && room.players[id]?.connected)
-                            .map(id => (
-                                <span
-                                    key={id}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-white"
-                                    style={{ backgroundColor: playerColors[id] }}
-                                >
-                                    {room.players[id]?.name}
-                                </span>
-                            ))}
-                    </div>
-                )}
 
                 {/* Scale label + column legend */}
-                <div className="flex items-center gap-3 px-4 mb-2 text-xs text-charcoal/40 font-medium">
-                    {showGuessColumn ? <span className="w-8 text-center">{guesserName || 'You'}</span> : <span className="w-8" />}
+                <div className="flex items-center gap-3 px-4 mb-2 text-xs text-charcoal/65 font-medium">
+                    {showGuessColumn ? <span className="w-8 text-center">{guesserName || 'You'}</span> : null}
                     <span className="w-8 text-center">&#x2B06;</span>
                     <span>Most</span>
                 </div>
 
                 {/* Card slots */}
-                <div className="space-y-2 mb-2">
+                <div className="space-y-3 mb-3">
                     {slots.map((slot) => {
                         let borderColor = 'border-charcoal';
                         let bgAccent = '';
                         if (slot.revealed && slot.pointsEarned !== null) {
                             if (slot.pointsEarned === 2) {
-                                borderColor = 'border-amber';
-                                bgAccent = 'bg-amber/5';
+                                borderColor = 'border-brand-dark';
+                                bgAccent = 'bg-brand/5';
                             } else if (slot.pointsEarned === 1) {
-                                borderColor = 'border-amber/40';
-                                bgAccent = 'bg-amber/[0.02]';
+                                borderColor = 'border-brand-dark/40';
+                                bgAccent = 'bg-brand/[0.02]';
                             }
                         }
                         return (
                             <div
                                 key={slot.position}
                                 onClick={() => canReveal && !slot.revealed && !allRevealed && revealNext(slot.index)}
-                                className={`rounded-xl transition-all duration-300
+                                className={`rounded-2xl transition-all duration-300
                                     ${slot.revealed
-                                        ? `bg-card ${bgAccent} border-4 ${borderColor} shadow-card ${slot.isNew ? 'animate-card-flip' : ''}`
-                                        : `bg-surface border-4 border-surface ${canReveal && !allRevealed ? 'cursor-pointer hover:border-amber/30 hover:bg-surface/80 active:scale-[0.98]' : ''}`}`}
+                                        ? `bg-card ${bgAccent} border-3 ${borderColor} ${slot.pointsEarned ? 'shadow-[0_4px_0_currentColor] text-brand-dark' : 'shadow-chunky'} animate-card-flip`
+                                        : `bg-surface border-3 border-surface ${canReveal && !allRevealed ? 'cursor-pointer hover:border-brand/30 hover:bg-surface/80 active:scale-[0.98]' : ''}`}`}
                             >
                                 <div className="flex items-center gap-3 px-4 py-3">
                                     {slot.revealed && slot.myGuessedPos !== null ? (
                                         <span title="Your guessed position" className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg font-bold text-xs
-                                            ${slot.pointsEarned === 2 ? 'bg-amber/20 text-amber' : slot.pointsEarned === 1 ? 'bg-amber/10 text-amber/60' : 'bg-charcoal/5 text-charcoal/30'}`}>
+                                            ${slot.pointsEarned === 2 ? 'bg-brand/20 text-brand-dark' : slot.pointsEarned === 1 ? 'bg-brand/10 text-brand-dark/60' : 'bg-charcoal/5 text-charcoal/65'}`}>
                                             {slot.myGuessedPos}
                                         </span>
                                     ) : (
-                                        <span className="flex-shrink-0 w-8 h-8" />
+                                        showGuessColumn && <span className="flex-shrink-0 w-8 h-8" />
                                     )}
 
-                                    <span className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg font-bold text-sm
-                                        ${slot.revealed ? 'bg-amber text-white' : 'bg-charcoal/10 text-charcoal/30'}`}>
+                                    <span className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full font-display text-lg
+                                        ${slot.revealed ? 'bg-brand text-charcoal' : 'bg-charcoal/10 text-charcoal/65'}`}>
                                         {slot.position}
                                     </span>
                                     {slot.revealed ? (
@@ -333,14 +301,14 @@ export default function RevealScreen() {
 
                                     {slot.revealed && slot.pointsEarned !== null && (
                                         <span className={`flex-shrink-0 text-xs font-bold px-2 py-0.5 rounded-lg
-                                            ${slot.pointsEarned === 2 ? 'bg-amber text-white' : slot.pointsEarned === 1 ? 'bg-amber/30 text-amber' : 'bg-charcoal/10 text-charcoal/30'}`}>
+                                            ${slot.pointsEarned === 2 ? 'animate-hit bg-brand text-charcoal' : slot.pointsEarned === 1 ? 'bg-brand/30 text-brand-dark' : 'bg-charcoal/10 text-charcoal/65'}`}>
                                             +{slot.pointsEarned}
                                         </span>
                                     )}
                                 </div>
                                 {/* Below-text guesser badges for 5+ guessers */}
                                 {useTwoRowBadges && slot.revealed && allGuesses && (
-                                    <div className="flex flex-wrap gap-1.5 px-4 pb-3 -mt-1 ml-[4.25rem]">
+                                    <div className="flex flex-wrap gap-1.5 px-4 pb-3 -mt-1 ml-11">
                                         {guesserBadgesFor(slot)}
                                     </div>
                                 )}
@@ -350,8 +318,8 @@ export default function RevealScreen() {
                 </div>
 
                 {/* Scale label bottom */}
-                <div className="flex items-center gap-3 px-4 mb-4 text-xs text-charcoal/40 font-medium">
-                    <span className="w-8" />
+                <div className="flex items-center gap-3 px-4 mb-4 text-xs text-charcoal/65 font-medium">
+                    {showGuessColumn && <span className="w-8" />}
                     <span className="w-8 text-center">&#x2B07;</span>
                     <span>Least</span>
                 </div>
@@ -359,7 +327,7 @@ export default function RevealScreen() {
                 {/* Instruction (during reveals) */}
                 {!allRevealed && (
                     <div className="text-center mb-4">
-                        <p className="text-charcoal/50 font-medium">
+                        <p className="text-charcoal/65 font-medium">
                             {canReveal
                                 ? 'Tap a card to reveal it'
                                 : `Waiting for ${targetName} to reveal...`}
@@ -385,20 +353,20 @@ export default function RevealScreen() {
                                         <div className="bg-surface rounded-2xl px-4 py-3">
                                             <div className="flex justify-center gap-4 mb-2">
                                                 <div className="text-center">
-                                                    <span className="text-amber font-bold text-lg">{counts[2]}</span>
-                                                    <p className="text-charcoal/40 text-[10px] font-medium">Exact</p>
+                                                    <span className="text-brand-dark font-bold text-lg">{counts[2]}</span>
+                                                    <p className="text-charcoal/65 text-[10px] font-medium">Exact</p>
                                                 </div>
                                                 <div className="text-center">
-                                                    <span className="text-amber/60 font-bold text-lg">{counts[1]}</span>
-                                                    <p className="text-charcoal/40 text-[10px] font-medium">Off by 1</p>
+                                                    <span className="text-brand-dark/60 font-bold text-lg">{counts[1]}</span>
+                                                    <p className="text-charcoal/65 text-[10px] font-medium">Off by 1</p>
                                                 </div>
                                                 <div className="text-center">
-                                                    <span className="text-charcoal/30 font-bold text-lg">{counts[0]}</span>
-                                                    <p className="text-charcoal/40 text-[10px] font-medium">Missed</p>
+                                                    <span className="text-charcoal/65 font-bold text-lg">{counts[0]}</span>
+                                                    <p className="text-charcoal/65 text-[10px] font-medium">Missed</p>
                                                 </div>
                                             </div>
-                                            <div className="text-center text-charcoal/50 text-xs font-medium">
-                                                Connection Score: <span className="text-amber font-bold">
+                                            <div className="text-center text-charcoal/65 text-xs font-medium">
+                                                Connection Score: <span className="text-brand-dark font-bold">
                                                     <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
                                                 </span>
                                             </div>
@@ -408,7 +376,7 @@ export default function RevealScreen() {
                             </>
                         ) : (
                             <div className="bg-surface rounded-2xl px-3 py-2.5">
-                                <h3 className="text-charcoal/40 text-[10px] uppercase tracking-wide mb-1.5 text-center font-medium">
+                                <h3 className="text-charcoal/65 text-[10px] uppercase tracking-wide mb-1.5 text-center font-medium">
                                     Leaderboard
                                 </h3>
                                 <div className="flex items-center justify-center gap-x-2 gap-y-1.5 flex-wrap">
@@ -430,8 +398,8 @@ export default function RevealScreen() {
                         )}
 
                         {perfectGuessers.size > 0 && (
-                            <div className="bg-amber/10 border-2 border-amber/30 rounded-2xl p-3 text-center">
-                                <p className="text-amber font-bold text-sm mb-1">&#x1F3AF; Perfect Guess!</p>
+                            <div className="bg-brand/10 border-2 border-brand/30 rounded-2xl p-3 text-center">
+                                <p className="text-brand-dark font-bold text-sm mb-1">&#x1F3AF; Perfect Guess!</p>
                                 {[...perfectGuessers].map(id => (
                                     <p key={id} className="text-charcoal text-sm font-medium">
                                         {room.players[id]?.name} got all 5 right!
@@ -447,7 +415,7 @@ export default function RevealScreen() {
                     <div className="mt-5">
                         {iAmReady ? (
                             <div className="text-center">
-                                <p className="text-charcoal/40 text-sm font-medium">
+                                <p className="text-charcoal/65 text-sm font-medium">
                                     Waiting for others... ({readyCount}/{connectedCount})
                                 </p>
                             </div>

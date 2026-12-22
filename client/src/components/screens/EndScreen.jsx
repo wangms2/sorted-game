@@ -3,6 +3,8 @@ import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
+import Confetti from '../ui/Confetti.jsx';
+import { medalFor } from '../../utils/medal.js';
 
 function CountUpNumber({ value }) {
     const [display, setDisplay] = useState(0);
@@ -141,7 +143,7 @@ function deriveInsights(gameHistory, playerMap) {
     for (const entry of gameHistory) {
         const scores = Object.values(entry.guessScores);
         if (scores.length >= 2 && scores.every(s => s.points <= 3)) {
-            conditional.push({ emoji: '🤷', label: 'Stumped Everyone', text: `Nobody could figure out ${getName(entry.spotlightId)}'s ${entry.assignmentLabel}` });
+            conditional.push({ emoji: '🤷', label: 'Stumped Everyone', text: `Nobody could figure out ${getName(entry.spotlightId)} (${entry.assignmentLabel})` });
         }
     }
 
@@ -167,7 +169,7 @@ function deriveInsights(gameHistory, playerMap) {
     for (const entry of gameHistory) {
         const scores = Object.values(entry.guessScores);
         if (scores.length >= 2 && scores.every(s => s.points >= 8)) {
-            conditional.push({ emoji: '📖', label: 'Open Book', text: `Everyone could read ${getName(entry.spotlightId)}'s ${entry.assignmentLabel}` });
+            conditional.push({ emoji: '📖', label: 'Open Book', text: `Everyone could read ${getName(entry.spotlightId)} (${entry.assignmentLabel})` });
         }
     }
 
@@ -213,42 +215,43 @@ export default function EndScreen() {
 
     return (
         <PageLayout>
+            {(!isCoop || connectionPct >= 70) && <Confetti />}
             <div className="w-full max-w-md animate-fade-in">
                 {isCoop ? (
                     <>
                         {/* Coop result */}
                         <div className="text-center mb-6">
                             <div className="text-6xl mb-3">{connection.emoji}</div>
-                            <h2 className="font-display text-3xl font-bold text-charcoal mb-2">{connection.label}</h2>
-                            <p className="text-charcoal/60 text-lg font-medium">
-                                Connection Score: <span className="font-display text-amber font-bold">{combinedScore}</span>
+                            <h2 className="font-display text-3xl font-normal text-charcoal mb-2">{connection.label}</h2>
+                            <p className="text-charcoal/65 text-lg font-medium">
+                                Connection Score: <span className="font-display text-brand-dark font-normal">{combinedScore}</span>
                             </p>
-                            <p className="text-charcoal/40 text-sm mt-1">{connectionPct}% connection</p>
+                            <p className="text-charcoal/65 text-sm mt-1">{connectionPct}% connection</p>
                         </div>
 
                         <Card className="mb-6">
-                            <h3 className="text-charcoal/40 text-sm uppercase tracking-wide mb-3 text-center font-medium">
+                            <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
                                 Breakdown
                             </h3>
                             {totalCards > 0 && (
                                 <div className="flex justify-center gap-6 mb-4">
                                     <div className="text-center">
-                                        <span className="text-amber font-bold text-2xl">
+                                        <span className="text-brand-dark font-bold text-2xl">
                                             <CountUpNumber value={coopStats.exact} />
                                         </span>
-                                        <p className="text-charcoal/40 text-xs font-medium">Exact (+2)</p>
+                                        <p className="text-charcoal/65 text-xs font-medium">Exact (+2)</p>
                                     </div>
                                     <div className="text-center">
-                                        <span className="text-amber/60 font-bold text-2xl">
+                                        <span className="text-brand-dark/60 font-bold text-2xl">
                                             <CountUpNumber value={coopStats.offByOne} />
                                         </span>
-                                        <p className="text-charcoal/40 text-xs font-medium">Off by 1 (+1)</p>
+                                        <p className="text-charcoal/65 text-xs font-medium">Off by 1 (+1)</p>
                                     </div>
                                     <div className="text-center">
-                                        <span className="text-charcoal/30 font-bold text-2xl">
+                                        <span className="text-charcoal/65 font-bold text-2xl">
                                             <CountUpNumber value={coopStats.missed} />
                                         </span>
-                                        <p className="text-charcoal/40 text-xs font-medium">Missed (+0)</p>
+                                        <p className="text-charcoal/65 text-xs font-medium">Missed (+0)</p>
                                     </div>
                                 </div>
                             )}
@@ -256,7 +259,7 @@ export default function EndScreen() {
                                 {players.map((player) => (
                                     <div key={player.id} className="flex items-center gap-3 px-3 py-2">
                                         <span className="text-charcoal flex-1 font-medium">{player.name}</span>
-                                        <span className="text-amber font-bold text-lg">
+                                        <span className="text-brand-dark font-bold text-lg">
                                             <CountUpNumber value={player.score} />
                                         </span>
                                     </div>
@@ -269,39 +272,36 @@ export default function EndScreen() {
                         {/* Competitive result */}
                         <div className="text-center mb-6">
                             <div className="text-6xl mb-3">&#x1F3C6;</div>
-                            <h2 className="font-display text-3xl font-bold text-charcoal mb-2">Game Over!</h2>
+                            <h2 className="font-display text-3xl font-normal text-charcoal mb-2">Game Over!</h2>
                             {isTie ? (
-                                <p className="text-charcoal/60 text-lg font-medium">It&apos;s a tie!</p>
+                                <p className="text-charcoal/65 text-lg font-medium">It&apos;s a tie!</p>
                             ) : (
-                                <p className="text-charcoal/60 text-lg font-medium">
-                                    <span className="font-display text-amber font-bold">{winner?.name}</span> wins with {winner?.score} points!
+                                <p className="text-charcoal/65 text-lg font-medium">
+                                    <span className="font-display text-brand-dark font-normal">{winner?.name}</span> wins with {winner?.score} points!
                                 </p>
                             )}
                         </div>
 
                         <Card className="mb-6">
-                            <h3 className="text-charcoal/40 text-sm uppercase tracking-wide mb-3 text-center font-medium">
-                                Final Standings
-                            </h3>
                             <div className="space-y-3">
-                                {leaderboard.map((player, i) => {
-                                    const isWinner = i === 0 && !isTie;
+                                {leaderboard.map((player) => {
+                                    const isWinner = player.score === winner.score;
                                     return (
                                         <div
                                             key={player.id}
                                             className={`flex items-center gap-3 px-3 py-2 rounded-xl
-                                                ${isWinner ? 'bg-amber-light border-2 border-amber' : ''}`}
+                                                ${isWinner ? 'bg-brand-light border-2 border-brand' : ''}`}
                                         >
-                                            <span className="text-amber font-bold w-8 text-right">
-                                                {i === 0 ? '\u{1F947}' : i === 1 ? '\u{1F948}' : i === 2 ? '\u{1F949}' : `${i + 1}.`}
+                                            <span className="text-brand-dark font-bold w-8 text-right">
+                                                {medalFor(player.score, leaderboard.map((p) => p.score))}
                                             </span>
                                             <span className={`flex-1 font-medium ${isWinner ? 'text-charcoal text-lg' : 'text-charcoal'}`}>
                                                 {player.name}
                                                 {player.guesserOnly && (
-                                                    <span className="ml-2 text-xs text-charcoal/40 font-normal">guesser</span>
+                                                    <span className="ml-2 text-xs text-charcoal/65 font-normal">guesser</span>
                                                 )}
                                             </span>
-                                            <span className={`font-bold ${isWinner ? 'text-amber text-xl' : 'text-charcoal text-lg'}`}>
+                                            <span className={`font-bold ${isWinner ? 'text-brand-dark text-xl' : 'text-charcoal text-lg'}`}>
                                                 <CountUpNumber value={player.score} />
                                             </span>
                                         </div>
@@ -312,7 +312,7 @@ export default function EndScreen() {
 
                         {hasInsights && (
                             <Card className="mb-6">
-                                <h3 className="text-charcoal/40 text-sm uppercase tracking-wide mb-3 text-center font-medium">
+                                <h3 className="text-charcoal/65 text-sm uppercase tracking-wide mb-3 text-center font-medium">
                                     Game Insights
                                 </h3>
                                 <div className="space-y-2.5">
