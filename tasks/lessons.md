@@ -41,3 +41,4 @@
 
 - Aim for pages that fit without scrolling on a 390 x 664 visible area. Use `short:` (under 800px tall) to tighten spacing, and `min-h-dvh`, never `min-h-screen`, which scrolls on iPhones.
 - Edit values in place. Do not open a second box for something the button itself can hold.
+- No emoji as icons for new features. They look lazy and generic. Use the game's own cards, colors and type.

@@ -447,7 +447,7 @@ function revealPosition(room, positionIndex) {
             room.hotSeat.perfectGuessers = perfectIds;
         }
 
-        // Record spotlight summary for end-game insights
+        // Record spotlight summary for end-game awards
         if (!room.gameHistory) room.gameHistory = [];
         const historyGuessScores = {};
         const historyGuesses = {};
@@ -482,6 +482,11 @@ function revealPosition(room, positionIndex) {
             assignmentLabel: spotlightPlayer?.assignment?.label || '',
             guessScores: historyGuessScores,
             guesses: historyGuesses,
+            // Worded for guessers, for the end-of-game awards
+            ranking: actualRanking.map((id) => {
+                const card = revealPlayer.cards.find((c) => c.id === id);
+                return { id, text: card?.guessText || card?.text || '' };
+            }),
         });
     }
 }
