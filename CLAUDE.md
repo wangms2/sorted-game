@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-stats.js` is self-contained and starts its own servers.
+- `node test-stats.js` and `node test-moods.js` are self-contained and start their own servers.
 - 227 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
@@ -45,7 +45,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `deckManager.js` – Card dealing, round assignment
   - `stats.js` – Records daily unique players/games in Cloudflare D1 via its REST API; shown on the shared admin page in the `peanut-landing` repo
 - `shared/` – Shared between client and server
-  - `deck.json` – 3,750 cards (150 decks × 25 cards). **Generated** — edit `scripts/deck-gen/` and run `npm run deck:build`.
+  - `deck.json` – 4,125 cards (165 decks × 25 cards). **Generated** — edit `scripts/deck-gen/` and run `npm run deck:build`.
   - `socketEvents.js` – Event constants (ESM)
 - `PLAN.md` – Full technical plan with detailed game flow, data model, and implementation phases
 - **ESM everywhere** – All `package.json` files have `"type": "module"`; use ES6 imports/exports.
@@ -74,8 +74,9 @@ Defined in `shared/socketEvents.js`. Key events:
 - **Server → Client**: `ROOM_UPDATED` (filtered room), `TIMER_SYNC`, `ERROR`
 
 ### Deck Structure
-- **Decks**: `id`, `label`, `prompt`, `tier` (`deep`/`mid`/`light`), `cards` (25 per deck)
-- `label` is a short deck name; `prompt` is a self-contained one-sentence instruction that names the Most/Least axis. The UI renders the label small above the prompt.
+- **Decks**: `id`, `label`, `prompt`, `tier` (`deep`/`mid`/`light`), `personal`, `cards` (25 per deck)
+- **Mood** (host lobby setting, default Mix): New Friends skips `personal` decks, Close Friends deals them first, Mix uses all. See `dealRound` in `server/deckManager.js`.
+- `label` is a short deck name; `prompt` is a short, direct question (60 characters max, never "Rank these by...") that says what goes at the top. The UI renders the label small above the prompt.
 - Each player receives a unique deck per round; decks are not reused across rounds within a game.
 - **Do not hand-edit `shared/deck.json`.** It is assembled from `scripts/deck-gen/deck-specs.mjs` (labels/prompts/tiers) and `scripts/deck-gen/decks-*.mjs` (cards) via `npm run deck:build`, which also validates the style guide in `scripts/deck-gen/AUTHORING.md`.
 

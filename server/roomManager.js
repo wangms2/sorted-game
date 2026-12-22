@@ -67,10 +67,12 @@ export function createRoom(playerName, socketId, deviceId = null) {
         settings: {
             rankingTimerSeconds: 60,
             guessingTimerSeconds: 90,
+            mood: 'mix',
         },
         pendingSettings: {
             totalRounds: 1,
             timerSeconds: 60,
+            mood: 'mix',
         },
         timerEndAt: null,
     };

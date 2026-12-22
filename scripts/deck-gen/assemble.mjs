@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Assembles shared/deck.json from deck-specs.mjs (labels/prompts/tiers)
- * plus decks-*.mjs card modules (25 cards per deck id).
+ * plus decks-*.mjs card modules (25 card texts per deck id).
  *
  * Enforces the prompt style guide and card constraints. Exits non-zero on any
  * violation so this doubles as the deck validator.
@@ -15,10 +15,13 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, '..', '..', 'shared', 'deck.json');
 
 const MAX_CARD_CHARS = 40;
-const MAX_PROMPT_CHARS = 90;
+const MAX_PROMPT_CHARS = 60;
 const CARDS_PER_DECK = 25;
 const MIN_DECKS = 150;
+const MIN_PERSONAL_DECKS = 40; // Close Friends deals only these
 const TIERS = new Set(['deep', 'mid', 'light']);
+
+const normalize = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 async function loadCards() {
     const files = readdirSync(__dirname)
@@ -55,6 +58,9 @@ function validatePrompt(spec, errors) {
     if (prompt.length > MAX_PROMPT_CHARS) {
         errors.push(`${id}: prompt is ${prompt.length} chars (max ${MAX_PROMPT_CHARS})`);
     }
+    if (/^rank\b/i.test(prompt)) {
+        errors.push(`${id}: prompt must ask a question, not start with "Rank": "${prompt}"`);
+    }
     if (!/\b(you|your|yourself)\b/i.test(prompt)) {
         errors.push(`${id}: prompt must be second person: "${prompt}"`);
     }
@@ -67,41 +73,35 @@ function validatePrompt(spec, errors) {
     }
 }
 
-function validateCards(spec, cards, allCardIds, errors) {
-    const { id } = spec;
-    if (!Array.isArray(cards)) {
+// Turns a deck's card texts into { id, text } cards, recording any violations.
+function buildCards({ id }, texts, errors) {
+    if (!Array.isArray(texts)) {
         errors.push(`${id}: no cards defined`);
-        return 0;
+        return [];
     }
-    if (cards.length !== CARDS_PER_DECK) {
-        errors.push(`${id}: has ${cards.length} cards (need ${CARDS_PER_DECK})`);
+    if (texts.length !== CARDS_PER_DECK) {
+        errors.push(`${id}: has ${texts.length} cards (need ${CARDS_PER_DECK})`);
     }
     const seenText = new Set();
-    for (const card of cards) {
-        if (!card || typeof card !== 'object' || !card.id || !card.text) {
-            errors.push(`${id}: card missing id or text: ${JSON.stringify(card)}`);
-            continue;
+    return texts.map((text, i) => {
+        if (typeof text !== 'string' || !text.trim()) {
+            errors.push(`${id}: card ${i + 1} is not text`);
+            return { id: '', text: '' };
         }
-        if (allCardIds.has(card.id)) errors.push(`${id}: duplicate card id ${card.id}`);
-        allCardIds.add(card.id);
-        if (!card.id.startsWith(`${id}_`)) {
-            errors.push(`${id}: card id "${card.id}" must start with "${id}_"`);
+        if (text.length > MAX_CARD_CHARS) {
+            errors.push(`${id}: card is ${text.length} chars (max ${MAX_CARD_CHARS}): "${text}"`);
         }
-        if (card.text.length > MAX_CARD_CHARS) {
-            errors.push(`${id}: card is ${card.text.length} chars (max ${MAX_CARD_CHARS}): "${card.text}"`);
-        }
-        const norm = card.text.toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (seenText.has(norm)) errors.push(`${id}: duplicate card text "${card.text}"`);
+        const norm = normalize(text);
+        if (seenText.has(norm)) errors.push(`${id}: duplicate card text "${text}"`);
         seenText.add(norm);
-    }
-    return cards.length;
+        return { id: `${id}_${String(i + 1).padStart(2, '0')}`, text };
+    });
 }
 
 async function main() {
     const { cardsByDeck, errors, files } = await loadCards();
     console.log(`Loaded ${files.length} card modules covering ${cardsByDeck.size} decks.`);
 
-    const allCardIds = new Set();
     const seenDeckIds = new Set();
     const decks = [];
     let totalCards = 0;
@@ -110,9 +110,10 @@ async function main() {
         if (seenDeckIds.has(spec.id)) errors.push(`duplicate deck id ${spec.id}`);
         seenDeckIds.add(spec.id);
         validatePrompt(spec, errors);
-        const cards = cardsByDeck.get(spec.id);
-        totalCards += validateCards(spec, cards, allCardIds, errors);
-        decks.push({ id: spec.id, label: spec.label, prompt: spec.prompt, tier: spec.tier, cards: cards || [] });
+        const { id, label, prompt, tier, personal = false } = spec;
+        const cards = buildCards(spec, cardsByDeck.get(id), errors);
+        totalCards += cards.length;
+        decks.push({ id, label, prompt, tier, personal, cards });
     }
 
     for (const deckId of cardsByDeck.keys()) {
@@ -120,12 +121,16 @@ async function main() {
     }
 
     if (decks.length < MIN_DECKS) errors.push(`only ${decks.length} decks (need at least ${MIN_DECKS})`);
+    const personalCount = decks.filter((d) => d.personal).length;
+    if (personalCount < MIN_PERSONAL_DECKS) {
+        errors.push(`only ${personalCount} personal decks (need at least ${MIN_PERSONAL_DECKS})`);
+    }
 
     // Cross-deck duplicate card text (same phrase reused in many decks reads as filler).
     const textToDecks = new Map();
     for (const deck of decks) {
         for (const card of deck.cards) {
-            const norm = card.text.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const norm = normalize(card.text);
             if (!textToDecks.has(norm)) textToDecks.set(norm, []);
             textToDecks.get(norm).push(deck.id);
         }
@@ -146,8 +151,8 @@ async function main() {
 
     writeFileSync(OUT, `${JSON.stringify({ decks }, null, 2)}\n`);
     console.log(`\nWrote ${OUT}`);
-    console.log(`   ${decks.length} decks, ${totalCards} cards, ${allCardIds.size} unique card ids`);
-    console.log(`   tiers: ${JSON.stringify(tierCounts)}`);
+    console.log(`   ${decks.length} decks, ${totalCards} cards`);
+    console.log(`   tiers: ${JSON.stringify(tierCounts)}, personal: ${personalCount}`);
 }
 
 main().catch((e) => {
