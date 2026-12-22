@@ -162,3 +162,7 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Removing a player and End Game ask first
 - [x] Bigger touch areas in the lobby, and full names on the reveal when there's room
 - [x] `test-dropouts.js`
+
+# One score box on the reveal
+
+- [x] Totals in one box at the bottom, with "+X" once all five cards are up. Same for teams and 2 players
