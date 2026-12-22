@@ -13,6 +13,7 @@ export const EVENTS = {
     SYNC_RANKING: 'sync_ranking',
     SUBMIT_GUESS: 'submit_guess',
     SYNC_GUESS: 'sync_guess',
+    UNLOCK: 'unlock',
     REVEAL_NEXT: 'reveal_next',
     ADVANCE_ROUND: 'advance_round',
     PLAY_AGAIN: 'play_again',

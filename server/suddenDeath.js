@@ -72,6 +72,12 @@ export function lockOrder(room, player, order) {
     return {};
 }
 
+export function unlockOrder(room, player) {
+    if (room.duel.stage !== 'playing' || !player.duel?.lockedAt) return false;
+    Object.assign(player.duel, { draft: player.duel.order, order: null, lockedAt: null });
+    return true;
+}
+
 // Backing a finalist. Can change until the first card is revealed.
 export function backFinalist(room, player, finalistId) {
     const finalist = room.players[finalistId];
@@ -173,6 +179,7 @@ export function filterSuddenDeath(room, playerId) {
         revealerId: revealerId(room),
         isRanking: !!me?.duel && mustRank(me),
         isLocked: !!me?.duel?.lockedAt,
+        myOrder: me?.duel?.order || me?.duel?.draft || null,
         revealed,
         revealedCards: Object.fromEntries(shown.map((spot) => [spot, answer[spot]])),
         finalists: finalistsOf(room).sort((a, b) => a.duel.key.localeCompare(b.duel.key)).map((p) => ({

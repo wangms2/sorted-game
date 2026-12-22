@@ -139,3 +139,11 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] One tap by the host starts the next round. The timer starts then
 - [x] A second tap on the last reveal can't skip it
 - [x] Tests, and browser games with 2, 3 and 10 players
+
+# Accidental lock-ins
+
+- [x] Lock In asks "Keep this order?" if no card was moved. Double taps don't count as a yes
+- [x] "Change my order" after locking in, until everyone has
+- [x] Same for guesses and Sudden Death
+- [x] No error message when a lock-in lands just after the game moved on
+- [x] Tests, and a browser check of double taps, undo and reload

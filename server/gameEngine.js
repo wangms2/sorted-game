@@ -109,6 +109,22 @@ export function submitRanking(room, socketId, ranking) {
     return {};
 }
 
+// Takes back a locked-in ranking or guess, until everyone has locked in. The order is kept as
+// a draft, so it still counts if time runs out. Returns true if something was unlocked.
+export function unlock(room, socketId) {
+    const player = room.players[socketId];
+    if (room.phase === 'ranking' && player?.hasRanked && player.ranking) {
+        Object.assign(player, { draftRanking: player.ranking, ranking: null, hasRanked: false });
+        return true;
+    }
+    // Not for a team's Spotlight player: once they lock in, they can see their team's guess
+    if (room.phase === 'guessing' && player?.hasGuessed && player.currentGuess) {
+        Object.assign(player, { draftGuess: player.currentGuess, currentGuess: null, hasGuessed: false });
+        return true;
+    }
+    return false;
+}
+
 export function checkAllRanked(room, io, emitRoomUpdate) {
     const allRanked = Object.values(room.players)
         .filter((p) => p.connected && !p.pendingMidGameChoice)

@@ -3,6 +3,8 @@ import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
 import Button from '../ui/Button.jsx';
+import LockInButton from '../ui/LockInButton.jsx';
+import UnlockButton from '../ui/UnlockButton.jsx';
 import RankList from '../ui/RankList.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
 import GuessBadge from '../ui/GuessBadge.jsx';
@@ -17,9 +19,10 @@ function listNames(names) {
 }
 
 // The tied players and the person being guessed put the cards in order
-function OrderCards({ cards, forGuesser }) {
+function OrderCards({ cards, myOrder, forGuesser }) {
     const { submitRanking, syncRanking } = useGameState();
-    const [items, setItems] = useState(() => cards.map((c) => c.id));
+    const [items, setItems] = useState(() => myOrder || cards.map((c) => c.id));
+    const [hasMoved, setHasMoved] = useState(false);
     const text = Object.fromEntries(cards.map((c) => [c.id, (forGuesser && c.guessText) || c.text]));
 
     // So the order on screen counts if time runs out
@@ -33,11 +36,11 @@ function OrderCards({ cards, forGuesser }) {
                 <span>Drag to reorder</span>
             </div>
             <div className="bg-surface rounded-2xl p-3 mb-3">
-                <RankList items={items} renderText={(id) => text[id]} onReorder={(next) => { setItems(next); syncRanking(next); }} />
+                <RankList items={items} renderText={(id) => text[id]} onReorder={(next) => { setItems(next); setHasMoved(true); syncRanking(next); }} />
             </div>
             <p className="text-xs text-charcoal/65 px-2 mb-2 font-medium">&#x2B07; Least</p>
             <div className="sticky bottom-0 bg-page pt-2 pb-4 short:pt-1 short:pb-1.5">
-                <Button onClick={() => submitRanking(items)}>{forGuesser ? 'Lock In Guess' : 'Lock In Ranking'}</Button>
+                <LockInButton hasMoved={hasMoved} onLockIn={() => submitRanking(items)}>{forGuesser ? 'Lock In Guess' : 'Lock In Ranking'}</LockInButton>
             </div>
         </>
     );
@@ -137,7 +140,7 @@ export default function SuddenDeathScreen() {
                         {isSubject && `${listNames(finalists.map((f) => name(f.id)))} will try to guess your order`}
                         {!isGroup && isFinalist && 'Closest guess wins the game'}
                     </p>
-                    <OrderCards cards={duel.cards} forGuesser={forGuesser} />
+                    <OrderCards cards={duel.cards} myOrder={duel.myOrder} forGuesser={forGuesser} />
                 </div>
             </PageLayout>
         );
@@ -153,6 +156,7 @@ export default function SuddenDeathScreen() {
                     <p className="text-center text-charcoal/65 text-sm font-medium">
                         {canBack ? 'Tap a side. You can switch until the reveal.' : 'You\u2019re locked in. Waiting for the others.'}
                     </p>
+                    {duel.isLocked && <div className="mt-4 short:mt-3"><UnlockButton /></div>}
                 </div>
             </PageLayout>
         );

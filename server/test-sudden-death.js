@@ -5,7 +5,7 @@ import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
 import {
-    needsSuddenDeath, startSuddenDeath, lockOrder, settleSuddenDeath, backFinalist, revealSuddenDeath, readyAfterSuddenDeath, filterSuddenDeath,
+    needsSuddenDeath, startSuddenDeath, lockOrder, unlockOrder, settleSuddenDeath, backFinalist, revealSuddenDeath, readyAfterSuddenDeath, filterSuddenDeath,
 } from './suddenDeath.js';
 
 const PORT = 3188;
@@ -63,6 +63,16 @@ winnerOf(done);
 Object.values(done.room.players).forEach((p) => readyAfterSuddenDeath(done.room, p));
 check('scores do not change', Object.values(done.room.players).map((p) => p.score).join() === '9,9,3');
 check('the game ends with one winner', done.room.phase === 'game_end' && done.room.players.a.wonTiebreak && !done.room.players.b.wonTiebreak);
+
+const undo = play(three, { a: '43210' });
+const kept = undo.room.players.a.duel.order;
+check('a locked-in order can be taken back', unlockOrder(undo.room, undo.room.players.a) && !filterSuddenDeath(undo.room, 'a').isLocked);
+check('and is still there to change', filterSuddenDeath(undo.room, 'a').myOrder === kept);
+lockOrder(undo.room, undo.room.players.b, undo.ids);
+check('the reveal waits for it', !settleSuddenDeath(undo.room) && undo.room.duel.stage === 'playing');
+settleSuddenDeath(undo.room, true);
+check('it counts if time runs out', undo.room.duel.stage === 'reveal' && undo.room.players.a.duel.order === kept);
+check('nothing can be taken back once the reveal starts', !unlockOrder(undo.room, undo.room.players.a));
 
 const left = play(three, {}, []);
 delete left.room.players.b;
