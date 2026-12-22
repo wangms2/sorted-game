@@ -76,7 +76,7 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 # Look and feel
 
-- [x] Jade replaces orange. Colors are the `--color-*` values in `client/src/index.css`; icons and `manifest.json` match
+- [x] Softer apricot orange (jade was tried and was too bright), with muted name tag colors. Colors are the `--color-*` values in `client/src/index.css`; icons and `manifest.json` match
 - [x] Chunky cards and buttons, round number badges, darker small text
 - [x] Title letters start scrambled and hop into order
 - [x] Bounce on an exact guess, confetti at the end

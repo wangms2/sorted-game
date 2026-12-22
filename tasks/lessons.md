@@ -23,3 +23,7 @@
 - **Prompts are short, direct questions**, never "Rank these by...". The player should know what to rank after one read. See `scripts/deck-gen/AUTHORING.md`
 - No card should be the obvious first or last pick, especially in absurd decks
 - Keep lobby settings minimal. One simple choice with a good default beats a slider
+
+## Visual Design
+- **Orange is part of Sorted's identity.** Tweak its shade, don't replace it
+- Keep colors soft and slightly muted. Bright primary colors feel wrong for this game, name tags included

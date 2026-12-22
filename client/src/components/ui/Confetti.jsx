@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const COLORS = ['var(--color-brand)', '#F9C440', '#FF8FB1', '#6366F1', '#1C1C1E'];
+const COLORS = ['var(--color-brand)', '#F3D08A', '#D98C8C', '#7F93C2', '#8DB59A'];
 
 // One short burst when the game ends. Hidden for players who prefer reduced motion.
 export default function Confetti() {

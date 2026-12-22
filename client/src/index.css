@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-    --color-page: #F1F8F3;
+    --color-page: #FFF8EF;
     --color-charcoal: #1C1C1E;
-    --color-brand: #3DBE8B;
+    --color-brand: #F2A65A;
     --color-brand-light: color-mix(in srgb, var(--color-brand) 15%, transparent);
-    --color-brand-dark: #0B6B4B;
+    --color-brand-dark: #8F4E12;
     --color-card: #FFFFFF;
-    --color-surface: #DDEEE4;
+    --color-surface: #F8EAD8;
 
     --font-display: 'Jua', 'Outfit', sans-serif;
     --font-body: 'Outfit', sans-serif;

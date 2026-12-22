@@ -1,8 +1,8 @@
-// Name tag colors, by player order. All readable with white text, and none are
-// green, so a guess badge is never mistaken for the jade rank badge.
+// Muted name tag colors, by player order. All readable with white text, and none
+// are orange, so a guess badge is never mistaken for the orange rank badge.
 const PLAYER_COLORS = [
-    '#C2570C', '#4F46E5', '#DB2777', '#0369A1', '#7C3AED',
-    '#DC2626', '#A16207', '#475569', '#A21CAF', '#7C4A2D',
+    '#56699B', '#8F5377', '#3A766F', '#A04F4B', '#6B6F3C',
+    '#6F5B9A', '#7F5C38', '#466B82', '#5C7A4A', '#5F5F66',
 ];
 
 export function playerColor(index) {

@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-  <rect width="180" height="180" rx="36" fill="#F1F8F3"/>
+  <rect width="180" height="180" rx="36" fill="#FFF8EF"/>
   <!-- Back card, tilted left -->
   <g transform="translate(90,96) rotate(-14)">
-    <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#DDEEE4" stroke="#3DBE8B" stroke-width="3"/>
-    <text x="0" y="12" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="44" fill="#0B6B4B">3</text>
+    <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#F8EAD8" stroke="#F2A65A" stroke-width="3"/>
+    <text x="0" y="12" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="44" fill="#8F4E12">3</text>
   </g>
   <!-- Middle card, straight -->
   <g transform="translate(90,90) rotate(0)">
-    <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#FFFFFF" stroke="#3DBE8B" stroke-width="3"/>
-    <text x="0" y="12" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="44" fill="#0B6B4B">1</text>
+    <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#FFFFFF" stroke="#F2A65A" stroke-width="3"/>
+    <text x="0" y="12" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="44" fill="#8F4E12">1</text>
   </g>
   <!-- Front card, tilted right -->
   <g transform="translate(90,96) rotate(14)">
-    <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#3DBE8B"/>
+    <rect x="-38" y="-50" width="76" height="100" rx="10" fill="#F2A65A"/>
     <text x="0" y="12" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="44" fill="#1C1C1E">2</text>
   </g>
   <!-- Fun sparkles -->
-  <circle cx="150" cy="24" r="7" fill="#3DBE8B"/>
-  <circle cx="30" cy="30" r="4" fill="#3DBE8B" opacity="0.5"/>
-  <circle cx="160" cy="50" r="3" fill="#3DBE8B" opacity="0.35"/>
+  <circle cx="150" cy="24" r="7" fill="#F2A65A"/>
+  <circle cx="30" cy="30" r="4" fill="#F2A65A" opacity="0.5"/>
+  <circle cx="160" cy="50" r="3" fill="#F2A65A" opacity="0.35"/>
 </svg>
