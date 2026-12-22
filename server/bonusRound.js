@@ -1,9 +1,9 @@
 // The bonus round at the end of each round: everyone ranks the same five players,
-// and the group's average order is the answer. 6+ players, never in New Friends.
+// and the group's average order is the answer. 5+ players, never in New Friends.
 import { shuffle } from './deckManager.js';
 import { FRIEND_QUESTIONS } from './friendQuestions.js';
 
-const MIN_PLAYERS = 6;
+const MIN_PLAYERS = 5;
 const CARDS = 5;
 
 const isPlaying = (player) => player.connected && !player.pendingMidGameChoice;

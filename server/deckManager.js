@@ -77,9 +77,34 @@ export function dealRound(room) {
         if (!playerIds.includes(id)) Object.assign(player, { assignment: null, cards: [], ranking: null, hasRanked: true });
     }
 
+    if (room.teamGame) {
+        dealTeamHands(room, playerIds.map((id) => room.players[id]));
+        return;
+    }
+
     const decks = drawDecks(room, playerIds.length);
 
     playerIds.forEach((id, i) => giveCards(room.players[id], decks[i]));
+}
+
+// A question and five cards that a player from each team can share. isPlayed: it has been in the Spotlight.
+export function drawHand(room) {
+    const [deck] = drawDecks(room, 1);
+    return { deck, cards: drawCards(deck), isPlayed: false };
+}
+
+export function giveHand(player, hand) {
+    giveCards(player, hand.deck, hand.cards);
+    player.hand = hand; // never sent to clients
+}
+
+// Pairs up players across the teams: both rank the same cards, then share the Spotlight
+function dealTeamHands(room, players) {
+    const teams = [0, 1].map((team) => players.filter((p) => p.team === team));
+    for (let i = 0; i < Math.max(...teams.map((t) => t.length)); i++) {
+        const hand = drawHand(room);
+        teams.forEach((team) => { if (team[i]) giveHand(team[i], hand); });
+    }
 }
 
 export { deckData, shuffle };

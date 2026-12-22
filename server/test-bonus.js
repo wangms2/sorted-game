@@ -21,12 +21,12 @@ const makeRoom = (n, mood = 'mix') => ({
     mode: 'competitive', settings: { mood }, currentRoundNumber: 1,
     players: Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}`, { id: `p${i}`, name: `P${i}`, connected: true }])),
 });
-check('6 players, Mix and Close Friends', hasBonusRound(makeRoom(6)) && hasBonusRound(makeRoom(6, 'close_friends')));
+check('5 players, Mix and Close Friends', hasBonusRound(makeRoom(5)) && hasBonusRound(makeRoom(5, 'close_friends')));
 check('never in New Friends', !hasBonusRound(makeRoom(10, 'new_friends')));
-check('never with 5 players', !hasBonusRound(makeRoom(5)));
-const away = makeRoom(6);
+check('never with 4 players', !hasBonusRound(makeRoom(4)));
+const away = makeRoom(5);
 away.players.p2.connected = false;
-check('never when 6 joined but one is away', !hasBonusRound(away));
+check('never when 5 joined but one is away', !hasBonusRound(away));
 
 const big = makeRoom(10);
 const seen = [];
@@ -174,6 +174,21 @@ async function newFriends() {
     check('New Friends goes straight to the final scores', all.every((s) => isOver(s.room)));
 }
 
+// The smallest group that gets a bonus round: everyone is on the cards
+async function five() {
+    const all = await newGame(1, 'close_friends', 5);
+    await playSpotlights(all);
+    const names = all.map((s) => me(s).name).sort().join();
+    check('5 players: everyone ranks all five, themselves included', all.every((s) => me(s).assignment.isBonus && me(s).cards.map((c) => c.text).sort().join() === names));
+    all.forEach(rank);
+    await until('reveal', () => all.every((s) => s.room.phase === 'reveal'));
+    for (let i = 0; i < 5; i++) all[0].emit('reveal_next', {});
+    await until('done', () => all.every((s) => s.room.hotSeat.revealIndex === 5));
+    check('and scores it', all[0].room.gameHistory.filter((t) => t.isBonus && Object.keys(t.guessScores).length === 5).length === 1);
+    all.forEach((s) => s.emit('advance_round'));
+    await until('end', () => all.every((s) => isOver(s.room)));
+}
+
 // Drops out before ranking, comes back before their turn
 async function returning() {
     const all = await newGame(1, 'mix', 3);
@@ -200,7 +215,7 @@ async function returning() {
 }
 
 await wait(1000);
-for (const result of await Promise.allSettled([fullGame(), newFriends(), returning()])) {
+for (const result of await Promise.allSettled([fullGame(), newFriends(), returning(), five()])) {
     if (result.status === 'rejected') { failed++; console.error(result.reason); }
 }
 open.forEach((s) => s.close());

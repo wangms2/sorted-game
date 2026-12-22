@@ -3,9 +3,11 @@
 //
 // Everyone ranks a hand of cards at the start. Then each turn puts one player from each team in
 // the Spotlight, both teams guess their own player at the same time, and the two orders are
-// revealed one after the other. A team's guess is the average of its members' rankings.
+// revealed one after the other. Both players have the same question and cards, so it's a fair race.
+// A team's guess is the average of its members' rankings.
 // The game lasts the number of turns the host picked, or longer if that's what it takes for
 // everyone to have a turn. On a second turn, a player ranks new cards while their team guesses.
+// So does anyone whose partner from the start has gone, if they're matched with someone else.
 //
 // player.team is 0 or 1. room.teamGame is null outside a team game:
 //   { scores: [a, b], turns: [a, b], first: who reveals first, winner: set by Sudden Death }
@@ -13,7 +15,7 @@
 //   { isDuel, order: teams in reveal order, step: which one is being revealed,
 //     teams: [{ shuffledCards, guess, points, exact, lockedAt }, ...], winner, decidedBy }
 // hotSeat.playerId is the player being revealed.
-import { shuffle, drawDecks, drawCards, giveCards } from './deckManager.js';
+import { shuffle, drawHand, giveHand } from './deckManager.js';
 import { groupOrder } from './bonusRound.js';
 
 const MIN_PLAYERS = 4;
@@ -45,7 +47,7 @@ export function checkTeams(room) {
 
 export function startTeamGame(room) {
     room.teamGame = { scores: [0, 0], turns: [0, 0], first: Math.random() < 0.5 ? 0 : 1, winner: null };
-    for (const player of Object.values(room.players)) Object.assign(player, { cards: [], turnsTaken: 0, inSpotlight: false });
+    for (const player of Object.values(room.players)) Object.assign(player, { cards: [], hand: null, turnsTaken: 0, inSpotlight: false });
 }
 
 // Players who could be in the Spotlight, fewest turns first. Someone else has to be there to guess.
@@ -65,12 +67,26 @@ export function turnsLeft(room) {
     return turns.map((taken) => total - taken);
 }
 
-// The players in the next turn, or none if the game is over. A team that's short of people sits
+// Cards this player has ranked and nobody has seen the answer to yet
+const readyHand = (player) => (!player.turnsTaken && player.hand && !player.hand.isPlayed ? player.hand : null);
+
+// Two players who ranked the same cards at the start and are both still to go
+function readyPair([a, b]) {
+    for (const player of a) {
+        const partner = readyHand(player) && b.find((p) => readyHand(p) === player.hand);
+        if (partner) return [player, partner];
+    }
+    return null;
+}
+
+// The players in the next turn, or none if the game is over. Pairs go first, so anyone without a
+// partner is matched with someone going again. A team that's short of people sits
 // out, but if it's already a turn behind, the game ends.
 export function nextSpotlights(room) {
     const { turns } = room.teamGame;
     const left = turnsLeft(room);
-    const picks = [0, 1].map((team) => (left[team] > 0 ? candidates(room, team)[0] : undefined));
+    const available = [0, 1].map((team) => (left[team] > 0 ? candidates(room, team) : []));
+    const picks = readyPair(available) || available.map((list) => list[0]);
     const isStuck = [0, 1].some((team) => !picks[team] && left[team] > 0 && turns[team] < turns[1 - team]);
     return isStuck ? [] : picks.filter(Boolean);
 }
@@ -110,32 +126,24 @@ export function setSpotlights(room, spotlights, { isDuel = false } = {}) {
         if (!player.pendingMidGameChoice) Object.assign(player, { currentGuess: null, draftGuess: null, hasGuessed: true });
     }
 
-    // In Sudden Death, both players get the same question
-    let duelDeal = null;
-    if (isDuel) {
-        const [deck] = drawDecks(room, 1);
-        duelDeal = { deck, cards: drawCards(deck) };
-    }
+    // Both players get the same question: one they've already ranked if possible, except in Sudden Death
+    const hand = (!isDuel && spotlights.map(readyHand).find(Boolean)) || drawHand(room);
     for (const player of spotlights) {
         if (!isDuel) teamGame.turns[player.team]++;
-        putInSpotlight(room, player, duelDeal);
+        putInSpotlight(room, player, hand);
     }
+    hand.isPlayed = true;
     room.hotSeat.playerId = teamSpotlight(room, room.hotSeat.order[0]).id;
 }
 
-function putInSpotlight(room, player, deal) {
+function putInSpotlight(room, player, hand) {
     const { hotSeat } = room;
-    if (deal) {
-        giveCards(player, deal.deck, deal.cards);
-    } else if (player.turnsTaken || !player.cards.length) {
-        const [deck] = drawDecks(room, 1);
-        giveCards(player, deck);
-    }
+    if (readyHand(player) !== hand) giveHand(player, hand);
     if (!hotSeat.isDuel) player.turnsTaken++;
     player.inSpotlight = true;
     player.hasGuessed = player.hasRanked; // done, unless they have new cards to rank
     hotSeat.teams[player.team] = {
-        shuffledCards: shuffle(player.cards), deal, guess: null, points: 0, exact: 0, lockedAt: Infinity,
+        shuffledCards: shuffle(player.cards), hand, guess: null, points: 0, exact: 0, lockedAt: Infinity,
     };
     for (const guesser of teamOf(room, player.team)) {
         if (guesser === player || guesser.pendingMidGameChoice) continue;
@@ -145,19 +153,24 @@ function putInSpotlight(room, player, deal) {
     }
 }
 
-// The Spotlight player was removed while people were guessing: someone else on their team takes over
+// The Spotlight player was removed while people were guessing: someone else on their team takes
+// over with the same cards. Returns true if anyone did.
 export function replaceSpotlights(room) {
     const { hotSeat } = room;
+    let isReplaced = false;
     for (const team of [...hotSeat.order]) {
         if (teamSpotlight(room, team)) continue;
         const [next] = candidates(room, team);
-        if (next) putInSpotlight(room, next, hotSeat.teams[team].deal);
-        else {
+        if (next) {
+            putInSpotlight(room, next, hotSeat.teams[team].hand);
+            isReplaced = true;
+        } else {
             hotSeat.order = hotSeat.order.filter((t) => t !== team);
             teamOf(room, team).forEach((p) => { p.hasGuessed = true; });
         }
     }
     hotSeat.playerId = hotSeat.order.length ? teamSpotlight(room, hotSeat.order[0]).id : null;
+    return isReplaced;
 }
 
 // Whose cards this player is guessing

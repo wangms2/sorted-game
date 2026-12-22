@@ -747,12 +747,13 @@ export function teamNextUp(room) {
 // Someone was removed from the room for good, so don't wait for them
 export function carryOnWithout(room, io, emitRoomUpdate) {
     if (room.teamGame && room.hotSeat && room.phase === 'guessing') {
-        replaceSpotlights(room);
+        const isReplaced = replaceSpotlights(room);
         if (!room.hotSeat.order.length) {
             clearRoomTimer(room.code);
             startTeamTurn(room, io, emitRoomUpdate);
             return;
         }
+        if (isReplaced) startGuessingTimer(room, io, emitRoomUpdate); // they have cards to rank
     }
     if (room.teamGame && room.phase === 'reveal' && !room.players[room.hotSeat.playerId]) {
         clearRoomTimer(room.code);

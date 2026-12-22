@@ -4,7 +4,8 @@
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
-import { usesTeams, nextSpotlights, startTeamGame } from './teams.js';
+import { usesTeams, nextSpotlights, startTeamGame, setSpotlights, replaceSpotlights, duelSpotlights } from './teams.js';
+import { dealRound } from './deckManager.js';
 import { groupOrder } from './bonusRound.js';
 import { tally } from './scoring.js';
 
@@ -57,6 +58,69 @@ check('and the game ends if they are still short after that', nextSpotlights(sho
 short.players['00'].connected = true;
 check('or carries on if someone comes back', nextSpotlights(short).length === 2);
 
+// Same question for both players, however people come and go
+function playThrough(sizes, length, happen = () => {}) {
+    const room = Object.assign(makeRoom(sizes, length), { usedDeckIds: [] });
+    room.settings.mood = 'mix';
+    room.playerOrder = Object.keys(room.players);
+    startTeamGame(room);
+    dealRound(room);
+    const lock = () => Object.values(room.players).filter((p) => p.cards.length && !p.hasRanked).map((p) => Object.assign(p, { hasRanked: true, ranking: p.cards.map((c) => c.id) }));
+    lock();
+    const result = { turns: 0, reranks: 0, same: true, repeats: 0, everyone: false };
+    const played = new Set();
+    const look = () => {
+        const spots = Object.values(room.players).filter((p) => p.inSpotlight);
+        const keys = spots.map((p) => p.assignment.id + p.cards.map((c) => c.id));
+        if (spots.some((p) => p.cards.length !== 5) || new Set(keys).size !== 1) result.same = false;
+        return keys[0];
+    };
+    const play = (next, options) => {
+        setSpotlights(room, next, options);
+        const key = look();
+        if (played.has(key)) result.repeats++;
+        played.add(key);
+        if (!options) result.reranks += next.filter((p) => !p.hasRanked).length;
+        if (happen('guessing', room)) {
+            replaceSpotlights(room);
+            if (room.hotSeat.order.length) look();
+        }
+        lock();
+    };
+    for (let next = nextSpotlights(room); next.length && result.turns < 60; next = nextSpotlights(room)) {
+        result.turns++;
+        play(next);
+        happen('between', room);
+    }
+    result.everyone = Object.values(room.players).every((p) => p.turnsTaken);
+    if (duelSpotlights(room).length === 2) play(duelSpotlights(room), { isDuel: true });
+    return result;
+}
+for (const [sizes, length, reranks] of [[[4, 4], 4, 0], [[4, 3], 3, 1], [[10, 10], 3, 0], [[2, 6], 3, 4], [[3, 3], 5, 4]]) {
+    const r = playThrough(sizes, length);
+    check(`${sizes.join(' vs ')}, length ${length}: same question and cards every turn, ${reranks} ranked again`, r.same && !r.repeats && r.everyone && r.reranks === reranks, r);
+}
+const bad = [];
+for (let i = 0; i < 3000; i++) {
+    const sizes = [2 + (i % 5), 2 + (Math.floor(i / 5) % 5)];
+    const r = playThrough(sizes, 1 + (i % 6), (when, room) => {
+        const players = Object.values(room.players);
+        const pick = players[Math.floor(Math.random() * players.length)];
+        const roll = Math.random();
+        if (when === 'guessing') {
+            if (roll > 0.2) return false;
+            const spot = players.find((p) => p.inSpotlight);
+            delete room.players[spot.id];
+            return true;
+        }
+        if (roll < 0.15) delete room.players[pick.id];
+        else if (roll < 0.5) pick.connected = !pick.connected;
+        return false;
+    });
+    if (!r.same || r.repeats || r.turns >= 60) bad.push([sizes, r]);
+}
+check('and in 3,000 games where people drop out, return or are removed', !bad.length, bad.slice(0, 2));
+
 const server = spawn('node', ['index.js'], {
     cwd: fileURLToPath(new URL('.', import.meta.url)),
     env: { PATH: process.env.PATH, PORT },
@@ -106,6 +170,8 @@ const isSpot = (s) => s.room.hotSeat.playerId === s.id;
 const spotFor = (all, s) => all.find((o) => o.id === s.room.hotSeat.playerId);
 // Everyone does their part, then both players reveal. guessFor(socket, answer) returns that player's guess.
 async function playTurn(all, guessFor) {
+    const spots = all.filter(isSpot);
+    if (spots.length === 2 && new Set(spots.map((s) => me(s).assignment.id + me(s).cards.map((c) => c.id))).size > 1) check('both Spotlight players have the same question', false);
     rankAll(all);
     const guesses = {};
     const results = [];
@@ -161,6 +227,8 @@ async function fullGame() {
     await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
 
     const spots = all.filter(isSpot);
+    check('both have the same question and cards, already ranked', me(spots[0]).assignment.prompt === me(spots[1]).assignment.prompt
+        && me(spots[0]).cards.map((c) => c.id).join() === me(spots[1]).cards.map((c) => c.id).join() && spots.every((s) => me(s).hasRanked && !('hand' in me(s))));
     check('each team guesses its own player at the same time', spots.length === 2 && me(spots[0]).team !== me(spots[1]).team
         && all.every((s) => me(s).team === me(spotFor(all, s)).team));
     check('the answers are not sent early', all.filter((s) => !isSpot(s)).every((s) => !('revealedRanking' in s.room.hotSeat) && !Object.keys(s.room.hotSeat.teamSpots).length && s.room.hotSeat.cards.map((c) => c.id).join() !== hands[s.room.hotSeat.playerId].join() && !s.room.players[s.room.hotSeat.playerId].ranking));
@@ -174,10 +242,11 @@ async function fullGame() {
     a.emit('submit_guess', { guess: draft });
     await until('own preview', () => a.preview);
     check('so does anyone who has locked in, but not before', a.preview[own] && !b.preview && !spots[1].preview);
-    a.emit('sync_guess', { guess: hands[spots[1].id] });
-    b.emit('submit_guess', { guess: hands[spots[1].id] });
+    const wrong = me(a).cards.map((c) => c.id); // a's own cards, from another pair
+    a.emit('sync_guess', { guess: wrong });
+    b.emit('submit_guess', { guess: wrong });
     await until('refused', () => b.error);
-    check("the other team's cards are refused", true);
+    check("cards from another question are refused", true);
 
     const totals = [0, 0];
     const seen = new Set();
@@ -387,6 +456,25 @@ async function kicks() {
             check(`${label} moves on to the other team`, rest[0].room.phase === 'reveal' && me(spotFor(rest, rest[0])).team === rest[0].room.hotSeat.team);
         }
     }
+    // A replacement has to rank the cards, so they get the full time
+    let timed;
+    for (;;) {
+        timed = await newRoom(6, { turnsPerTeam: 3 });
+        start30(timed);
+        await until('ranking', () => timed.every((s) => s.room.phase === 'ranking'));
+        rankAll(timed);
+        await until('guessing', () => timed.every((s) => s.room.phase === 'guessing'));
+        if (!isSpot(timed[0])) break;
+    }
+    await wait(1500);
+    const [host] = timed;
+    const [removed, stays] = timed.filter(isSpot);
+    const { timerEndAt } = host.room;
+    host.emit('kick_player', { targetId: removed.id });
+    const left = timed.filter((s) => s !== removed);
+    await until('replaced', () => left.every((s) => s.room.hotSeat.playerId !== removed.id && !s.room.players[removed.id]) && left.filter(isSpot).length === 2);
+    const sub = left.filter(isSpot).find((s) => s !== stays);
+    check('a replacement ranks the same cards with a full timer', me(sub).assignment.id === me(stays).assignment.id && !me(sub).hasRanked && host.room.timerEndAt - timerEndAt > 1000, host.room.timerEndAt - timerEndAt);
     const big = await newRoom(20, { teams: false });
     check('20 people fit, in teams', big[0].room.usesTeams);
     const late = await connect();

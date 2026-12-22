@@ -34,7 +34,7 @@ const MOOD_OPTIONS = [
 function estimateMinutes(playerCount, rounds, timerSeconds, mood) {
     const timerDuration = timerSeconds || 60; // assume ~60s pace if no timer
     const revealDiscussion = 135; // ~2 min reveal + 15s scores
-    const bonusRound = playerCount >= 6 && mood !== 'new_friends' ? timerDuration + revealDiscussion : 0;
+    const bonusRound = playerCount >= 5 && mood !== 'new_friends' ? timerDuration + revealDiscussion : 0;
     const perRound = timerDuration + playerCount * (timerDuration + revealDiscussion) + bonusRound;
     return Math.round((perRound * rounds) / 60);
 }
@@ -186,7 +186,7 @@ export default function LobbyScreen() {
                                         <span className="font-semibold text-brand-dark">+1</span> if you&apos;re one spot off. When it&apos;s your ranking, you get{' '}
                                         <span className="font-semibold text-brand-dark">+1</span> every time someone puts a card in the right spot. Highest score wins.
                                     </p>
-                                    <p className="mt-3">With 6 or more players, Mix and Close Friends add a bonus round where everyone ranks the same five friends.</p>
+                                    <p className="mt-3">With 5 or more players, Mix and Close Friends add a bonus round where everyone ranks the same five friends.</p>
                                     <p className="mt-3">With 2 players, you share one score that shows how well you know each other.</p>
                                 </>
                             )}
