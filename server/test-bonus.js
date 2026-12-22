@@ -88,6 +88,9 @@ async function newGame(rounds, mood, count = 6) {
     return all;
 }
 // Play the normal part of a round. Stops when every spotlight is done.
+// A tie for 1st goes to Sudden Death first
+const isOver = (room) => ['game_end', 'sudden_death'].includes(room.phase);
+
 async function playSpotlights(all) {
     all.forEach(rank);
     for (let turn = 0; turn < all.length; turn++) {
@@ -161,14 +164,14 @@ async function fullGame() {
     await until('done 2', () => rest.every((s) => s.room.hotSeat.revealIndex === 5));
     check('a new host can reveal after the host drops', true);
     [...rest, back, late].forEach((s) => s.emit('advance_round'));
-    await until('end', () => rest.every((s) => s.room.phase === 'game_end'));
+    await until('end', () => rest.every((s) => isOver(s.room)));
     check('the game ends after the last bonus round', guest.room.gameHistory.filter((t) => t.isBonus).length === 2);
 }
 
 async function newFriends() {
     const all = await newGame(1, 'new_friends');
     await playSpotlights(all);
-    check('New Friends goes straight to the final scores', all.every((s) => s.room.phase === 'game_end'));
+    check('New Friends goes straight to the final scores', all.every((s) => isOver(s.room)));
 }
 
 // Drops out before ranking, comes back before their turn
@@ -193,7 +196,7 @@ async function returning() {
         everyone.forEach((s) => s.emit('advance_round'));
         await until('next', () => everyone.every((s) => s.room.phase !== 'reveal'));
     }
-    check('someone who left before ranking can come back without breaking the game', back.room.phase === 'game_end', back.room.phase);
+    check('someone who left before ranking can come back without breaking the game', isOver(back.room), back.room.phase);
 }
 
 await wait(1000);

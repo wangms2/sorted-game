@@ -310,6 +310,11 @@ async function testFullGameLifecycle() {
     // Play again — drain all
     console.log('8. Play again...');
     {
+        if (currentPhase === 'sudden_death') {
+            const endP = [alice, bobSocket, charlie].map(s => waitFor(s, 'room_updated'));
+            alice.emit('end_game');
+            await Promise.all(endP);
+        }
         const allP = [alice, bobSocket, charlie].map(s => waitFor(s, 'room_updated'));
         alice.emit('play_again');
         var [paA, paB, paC] = await Promise.all(allP);

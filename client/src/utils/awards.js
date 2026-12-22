@@ -4,10 +4,10 @@
 // out, the other fills the gap. Each pick favors players who have no award yet.
 // Bonus rounds have their own award, which always gets a spot.
 //
-// Each award: { label, winner, reason, color, ids }
+// Each award: { label, winner, reason, color, ids }, plus isPersonal if it quotes a personal deck
 //
 // history: one entry per spotlight turn:
-//   { spotlightId, topic, fact, guessScores: { id: { points, exact, offByOne } },
+//   { spotlightId, fact, list, isPersonal, guessScores: { id: { points, exact, offByOne } },
 //     guesses: { id: [cardId] }, ranking: [{ id, text }] }
 //   and one per bonus round: { isBonus: true, spotlightId: null, guessScores }
 
@@ -46,7 +46,7 @@ function openBook(history, name) {
         if (points.length < 2 || points.some((p) => p < 8)) return [];
         return {
             label: 'Open Book', color: TEAL, ids: [turn.spotlightId], strength: average(points),
-            winner: name(turn.spotlightId), reason: `Everyone knew ${turn.topic}`,
+            winner: name(turn.spotlightId), reason: `Everyone nailed ${turn.list}`, isPersonal: turn.isPersonal,
         };
     }));
 }
@@ -57,7 +57,7 @@ function stumpedEveryone(history, name) {
         if (points.length < 2 || points.some((p) => p > 3)) return [];
         return {
             label: 'Stumped Everyone', color: PLUM, ids: [turn.spotlightId], strength: -average(points),
-            winner: name(turn.spotlightId), reason: `Nobody could guess ${turn.topic}`,
+            winner: name(turn.spotlightId), reason: `Nobody could rank ${turn.list}`, isPersonal: turn.isPersonal,
         };
     }));
 }
@@ -121,7 +121,7 @@ function plotTwist(history, name) {
         if (misses.length < 2 || misses.some((m) => m < 2)) return [];
         return {
             label: 'Plot Twist', color: OLIVE, ids: [turn.spotlightId], strength: average(misses),
-            winner: name(turn.spotlightId), reason: `Nobody guessed ${quote(card.text)} ${turn.fact}`,
+            winner: name(turn.spotlightId), reason: `Nobody guessed ${quote(card.text)} ${turn.fact}`, isPersonal: turn.isPersonal,
         };
     })));
 }
@@ -132,7 +132,7 @@ function totalWhiff(history, name) {
         .filter(([, score]) => score.points === 0)
         .map(([id]) => ({
             label: 'Total Whiff', color: PLUM, ids: [id, turn.spotlightId], strength: 0,
-            winner: name(id), reason: `Wasn't even close ranking ${turn.list}`,
+            winner: name(id), reason: `Wasn't even close ranking ${turn.list}`, isPersonal: turn.isPersonal,
         }))));
 }
 
@@ -170,7 +170,6 @@ export function pickAwards(history, players, { tiebreakWinnerId = null, max = MA
     // Leave out anyone who is no longer in the room
     const turns = (history || []).filter((turn) => players[turn.spotlightId]).map((turn) => ({
         ...turn,
-        topic: (turn.topic || '').replace('{name}', () => players[turn.spotlightId].name),
         fact: (turn.fact || '').replace('{name}', () => players[turn.spotlightId].name),
         list: (turn.list || '').replace('{name}', () => players[turn.spotlightId].name),
         guessScores: Object.fromEntries(Object.entries(turn.guessScores).filter(([id]) => players[id])),

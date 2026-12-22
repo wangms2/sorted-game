@@ -25,7 +25,7 @@ function turn(spotlightId, guesses) {
         lists[id] = guess;
     }
     return {
-        spotlightId, topic: 'which food {name} loves most', fact: 'is the food {name} loves most', list: "{name}'s favorite foods", guessScores, guesses: lists,
+        spotlightId, fact: 'is the food {name} loves most', list: "{name}'s favorite foods", guessScores, guesses: lists,
         ranking: CARDS.map((id) => ({ id, text: `Card ${id}` })),
     };
 }
@@ -42,7 +42,7 @@ const trio = people('Ann', 'Bo', 'Cy');
 check('no history gives no awards', pickAwards([], trio).length === 0 && pickAwards(undefined, trio).length === 0);
 
 let awards = all([turn('Ann', { Bo: 'abcde', Cy: 'abced' })], trio);
-check('Open Book when everyone reads the spotlight', find(awards, 'Open Book') === 'Ann: Everyone knew which food Ann loves most', awards);
+check('Open Book when everyone reads the spotlight', find(awards, 'Open Book') === 'Ann: Everyone nailed Ann\'s favorite foods', awards);
 check('Mind Reader is the most exact guesses', find(awards, 'Mind Reader') === 'Bo: 5 exact guesses', awards);
 check('So Close counts off-by-one guesses', find(awards, 'So Close') === 'Cy: Off by one 2 times', awards);
 check('one spotlight cannot be both most predictable and mysterious',

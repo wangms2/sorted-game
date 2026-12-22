@@ -58,7 +58,7 @@ export default function HotSeatWaitingScreen() {
                             className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium text-white animate-bump"
                             style={{ backgroundColor: guesserColors[g.id] }}
                         >
-                            {g.name}
+                            <span className={useTwoRowLayout ? 'max-w-20 truncate' : ''}>{g.name}</span>
                             {g.hasGuessed && <span>&#x2713;</span>}
                         </span>
                     ))}
@@ -108,7 +108,8 @@ export default function HotSeatWaitingScreen() {
                                     </div>
                                     {/* Below-text badges for 5+ guessers */}
                                     {useTwoRowLayout && (
-                                        <div className="flex flex-wrap gap-1.5 px-4 pb-2.5 -mt-1 short:pb-1.5 short:-mt-2.5 ml-11">
+                                        <div className={`flex flex-wrap px-4 pb-2.5 -mt-1 short:pb-1.5 short:-mt-2.5 ml-11
+                                            ${totalGuessers >= 8 ? 'gap-1 max-[389px]:ml-0' : 'gap-1.5'}`}>
                                             {badges}
                                         </div>
                                     )}

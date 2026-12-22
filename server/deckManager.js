@@ -65,7 +65,7 @@ export function dealRound(room) {
             label: entry.label,
             prompt: entry.prompt,
             named: entry.named,
-            topic: entry.topic,
+            isPersonal: entry.personal,
             fact: entry.fact,
             list: entry.list,
             tier: entry.tier,

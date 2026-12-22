@@ -4,6 +4,8 @@ import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
 import Confetti from '../ui/Confetti.jsx';
+import ShareButton from '../ui/ShareButton.jsx';
+import { shareDetails } from '../../utils/shareImage.js';
 import { medalFor } from '../../utils/medal.js';
 import { pickAwards } from '../../utils/awards.js';
 
@@ -62,6 +64,10 @@ export default function EndScreen() {
         () => (isCoop ? [] : pickAwards(room.gameHistory, room.players, { tiebreakWinnerId: room.tiebreakWinnerId })),
         [isCoop, room.gameHistory, room.players, room.tiebreakWinnerId]
     );
+
+    const headline = isCoop ? `${connection.label}: ${connectionPct}% connection`
+        : isTie ? 'It\u2019s a tie!'
+        : `${winner?.name} wins${wonTiebreak ? ' in Sudden Death' : ''}`;
 
     return (
         <PageLayout>
@@ -194,9 +200,10 @@ export default function EndScreen() {
 
                 {/* Action buttons */}
                 <div className="space-y-3 short:space-y-1">
-                    <Button onClick={playAgain}>
-                        Play Again
-                    </Button>
+                    <div className="grid grid-cols-2 gap-3">
+                        <Button onClick={playAgain}>Play Again</Button>
+                        <ShareButton details={shareDetails({ headline, leaderboard, rankScore, awards, showPlaces: !isCoop })} />
+                    </div>
                     <Button variant="ghost" onClick={leaveRoom}>
                         Leave Room
                     </Button>

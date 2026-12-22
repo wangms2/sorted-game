@@ -78,7 +78,7 @@ Defined in `shared/socketEvents.js`. Key events:
 - **Decks**: `id`, `label`, `prompt`, `tier` (`deep`/`mid`/`light`), `personal`, `cards` (25 per deck)
 - **Mood** (host lobby setting, default Mix): New Friends skips `personal` decks, Close Friends deals them first, Mix uses all. See `dealRound` in `server/deckManager.js`.
 - `label` is a short deck name; `prompt` is a short, direct question (60 characters max, never "Rank these by...") that says what goes at the top. Players never see the label.
-- Guessers see `named` ("Where would {name} most want to live?", filled in by `NamedPrompt.jsx`) and each card's `guessText` ("their" instead of "your", made by `scripts/deck-gen/voice.mjs`). The player ranking sees `prompt` and `text`. Awards use `topic` and `fact`, the same question as a statement, made by `scripts/deck-gen/statement.mjs`, and `list` (`lists.mjs`), which names the whole ranking.
+- Guessers see `named` ("Where would {name} most want to live?", filled in by `NamedPrompt.jsx`) and each card's `guessText` ("their" instead of "your", made by `scripts/deck-gen/voice.mjs`). The player ranking sees `prompt` and `text`. Awards use `fact`, the same question as a statement, made by `scripts/deck-gen/statement.mjs`, and `list` (`lists.mjs`), which names the whole ranking.
 - **Bonus round** (`server/bonusRound.js`, `server/friendQuestions.js`): with 6+ players in Mix or Close Friends, each round ends with everyone ranking the same five players. The answer is the group's average order, scored like a guess (+2/+1) with no spotlight points. It reuses the `ranking` and `reveal` phases (`room.bonus`, `hotSeat.isBonus`); the host reveals 5th to 1st. It only counts toward the Group Mind award.
 - **Sudden Death** (`server/suddenDeath.js`, `SuddenDeathScreen.jsx`): a tie for 1st when a 3+ player game ends goes to the `sudden_death` phase. The tied players guess a new ranking by someone who isn't tied, and everyone else backs a side (never scored). If everyone is tied, the group's average order is the answer. Ties again go to more exact spots, then the first to lock in. Each player's part is on `player.duel`; the winner is `tiebreakWinnerId`.
 - Each player receives a unique deck per round; a room sees every deck its mood allows before any repeats, including across Play Again.
@@ -90,6 +90,7 @@ Defined in `shared/socketEvents.js`. Key events:
 
 ### Awards Night
 - `client/src/utils/awards.js` picks up to 6 end-of-game awards from `room.gameHistory`: 3 rare moments, then regular ones, favoring players without an award yet. Not shown with 2 players.
+- `ShareButton.jsx` shares an image of the results, drawn by `client/src/utils/shareImage.js`: winner, top 3 and 3 awards. Awards that quote a `personal` deck (`isPersonal`) stay off it.
 
 ## Important Notes from Project Guidelines
 

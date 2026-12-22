@@ -55,3 +55,6 @@ Someone who dropped before ranking and came back before their turn had `ranking:
 
 ## Checking the real app
 - Browser checks must cover a dropped connection, not just a page reload. Reloading rejoined the room, so nobody noticed that a dropped connection left the screen frozen.
+
+## Tests with random games
+- Any test that plays a random game to the end can finish in a tie, which goes to Sudden Death. Accept both endings, and end Sudden Death before Play Again.

@@ -1,7 +1,7 @@
 // Turns a guesser's question into sentence parts for the end-of-game awards.
 //
 //   named: "What does {name} overthink the most?"
-//   topic: "what {name} overthinks the most"       (Nobody could guess ___)
+//   topic: "what {name} overthinks the most"       (only used to make the fact)
 //   fact:  "is what {name} overthinks the most"    ("A text they sent" ___)
 
 // Questions the rules below can't reorder

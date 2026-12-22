@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
+import TimerSlider from '../ui/TimerSlider.jsx';
 import Button from '../ui/Button.jsx';
 
 const TIMER_OPTIONS = [
@@ -50,9 +51,9 @@ export default function LobbyScreen() {
         }
     }, [isHost, totalRounds, timerSeconds, mood, updateSettings]);
 
-    const timerIndex = TIMER_OPTIONS.findIndex((o) => o.val === timerSeconds);
-
     const activeMood = isHost ? mood : (pending.mood || 'mix');
+
+    const isCrowded = playerCount >= 7; // smaller name tags, so Start Game stays on screen
 
     if (!room) return null;
 
@@ -72,9 +73,14 @@ export default function LobbyScreen() {
             <Card className="w-full max-w-md animate-fade-in">
                 <div className="flex items-center gap-3 mb-2 short:mb-1">
                     <span className="text-charcoal/65">Room Code:</span>
-                    <span className="font-display text-3xl tracking-widest text-charcoal bg-surface px-4 py-1 rounded-xl select-all font-normal">
+                    <button
+                        onClick={copyInvite}
+                        aria-label={`Room code ${room.code}. Copy invite link`}
+                        className={`font-display text-3xl tracking-widest text-charcoal px-4 py-1 rounded-xl font-normal cursor-pointer transition active:scale-95
+                            ${copyState === 'copied' ? 'bg-brand' : 'bg-surface'}`}
+                    >
                         {room.code}
-                    </span>
+                    </button>
                 </div>
                 <div className="mb-6 short:mb-3">
                     <button
@@ -123,13 +129,13 @@ export default function LobbyScreen() {
                     <h3 className="text-charcoal/65 text-sm mb-2 uppercase tracking-wide font-medium">
                         Players ({playerCount}/10)
                     </h3>
-                    <ul className="flex flex-wrap gap-2">
+                    <ul className={`flex flex-wrap ${isCrowded ? 'gap-1.5' : 'gap-2'}`}>
                         {players.map((p) => (
                             <li
                                 key={p.id}
-                                className={`flex items-center gap-1.5 max-w-full bg-surface rounded-xl pl-3 h-9 ${isHost && p.id !== room.hostId ? '' : 'pr-3'} ${!p.connected ? 'opacity-40' : ''}`}
+                                className={`flex items-center gap-1.5 max-w-full bg-surface rounded-xl ${isCrowded ? 'pl-2.5 h-8 text-sm' : 'pl-3 h-9'} ${isHost && p.id !== room.hostId ? '' : 'pr-3'} ${!p.connected ? 'opacity-40' : ''}`}
                             >
-                                <span className="text-charcoal font-medium truncate">{p.name}</span>
+                                <span className={`text-charcoal font-medium truncate ${isCrowded ? 'max-w-24' : ''}`}>{p.name}</span>
                                 {!p.connected && (
                                     <span className="text-xs text-charcoal/65 font-medium">offline</span>
                                 )}
@@ -141,7 +147,7 @@ export default function LobbyScreen() {
                                 {isHost && p.id !== room.hostId && (
                                     <button
                                         onClick={() => kickPlayer(p.id)}
-                                        className="h-full pl-1.5 pr-3 text-charcoal/65 hover:text-red-500 transition cursor-pointer text-xs font-medium"
+                                        className={`h-full ${isCrowded ? 'pl-1 pr-2.5' : 'pl-1.5 pr-3'} text-charcoal/65 hover:text-red-500 transition cursor-pointer text-xs font-medium`}
                                         aria-label={`Remove ${p.name}`}
                                         title="Kick player"
                                     >
@@ -254,44 +260,11 @@ export default function LobbyScreen() {
                     {/* Timer */}
                     <div>
                         <label className="text-charcoal/65 text-sm block mb-2 font-medium">Timer</label>
-                        <div className="relative px-2">
-                            {/* Track */}
-                            <div className="absolute top-[9px] left-2 right-2 h-1 bg-surface rounded-full" />
-                            <div
-                                className="absolute top-[9px] left-2 h-1 bg-brand rounded-full transition-all"
-                                style={{ width: `${((isHost ? timerIndex : TIMER_OPTIONS.findIndex((o) => o.val === pending.timerSeconds)) / (TIMER_OPTIONS.length - 1)) * 100}%` }}
-                            />
-                            {/* Tick marks + labels */}
-                            <div className="relative flex justify-between">
-                                {TIMER_OPTIONS.map((opt, i) => {
-                                    const activeIndex = isHost ? timerIndex : TIMER_OPTIONS.findIndex((o) => o.val === pending.timerSeconds);
-                                    const activeVal = isHost ? timerSeconds : pending.timerSeconds;
-                                    return (
-                                        <button
-                                            key={opt.val}
-                                            onClick={isHost ? () => setTimerSeconds(opt.val) : undefined}
-                                            className={`flex flex-col items-center ${isHost ? 'cursor-pointer group' : 'cursor-default'}`}
-                                            disabled={!isHost}
-                                        >
-                                            <div
-                                                className={`w-5 h-5 rounded-full border-2 transition ${i <= activeIndex
-                                                    ? 'bg-brand border-brand'
-                                                    : isHost
-                                                        ? 'bg-white border-surface group-hover:border-brand/50'
-                                                        : 'bg-white border-surface'
-                                                    }`}
-                                            />
-                                            <span className={`text-xs mt-1 font-medium transition ${activeVal === opt.val
-                                                ? 'text-brand-dark'
-                                                : 'text-charcoal/65'
-                                                }`}>
-                                                {opt.label}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                        <TimerSlider
+                            options={TIMER_OPTIONS}
+                            value={isHost ? timerSeconds : pending.timerSeconds}
+                            onChange={isHost ? setTimerSeconds : undefined}
+                        />
                     </div>
 
                     {/* Time estimate */}

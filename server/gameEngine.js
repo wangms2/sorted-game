@@ -513,7 +513,7 @@ function revealPosition(room, positionIndex) {
         const spotlightPlayer = room.players[revealPlayerId];
         room.gameHistory.push({
             spotlightId: revealPlayerId,
-            topic: spotlightPlayer?.assignment?.topic || '',
+            isPersonal: !!spotlightPlayer?.assignment?.isPersonal, // kept off the share image
             fact: spotlightPlayer?.assignment?.fact || '',
             list: spotlightPlayer?.assignment?.list || '',
             guessScores: historyGuessScores,
