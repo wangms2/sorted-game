@@ -191,6 +191,23 @@ try {
     saved = game("mode = 'teams'");
     check('team games save rounds, team scores and sides', saved?.rounds === 3 && saved.team_scores === '[0,0]' && playersIn(saved.id).map((p) => p.team).sort().join() === '0,0,1,1');
 
+    // Feedback, sent after the game or once someone has tapped Play Again
+    const feedback = () => db.prepare('SELECT * FROM feedback ORDER BY sent_at').all();
+    const tell = (s, data) => s.timeout(3000).emitWithAck('send_feedback', data).catch(() => null);
+    check('feedback is saved with the nickname and game', (await tell(team[1], { message: '  Fun!  ' })).ok
+        && feedback().length === 1 && feedback()[0].message === 'Fun!' && feedback()[0].name === 'T1' && feedback()[0].game_id === saved.id);
+    team[0].emit('play_again');
+    await until(() => team[1].room.phase === 'lobby');
+    check('and after Play Again', (await tell(team[1], { message: 'Still writing' })).ok && feedback()[1].game_id === saved.id);
+    const bad = await Promise.all([{}, null, { message: '   ' }, { message: 5 }, { message: 'x'.repeat(501) }].map((d) => tell(team[2], d)));
+    const stranger = player(port);
+    check('empty, too long or from nobody in a room is refused', bad.every((r) => r?.ok === false) && !(await tell(stranger, { message: 'Hi' })).ok && feedback().length === 2);
+    stranger.disconnect();
+    d1Down = true;
+    check('the sender is told if it was not saved', (await tell(team[1], { message: 'Lost' })).ok === false);
+    d1Down = false;
+    db.prepare("INSERT INTO feedback VALUES ('older', '2020-01-01', ?, NULL, 'Someone', 'Nice')").run(new Date(Date.now() - 366 * 86400000).toISOString());
+
     for (const [id, days] of [['old', 366], ['recent', 364]]) {
         db.prepare("INSERT INTO games (id, day, started_at, players, rounds, mood, mode, timer) VALUES (?, '2020-01-01', ?, 1, 1, 'mix', 'solo', 60)").run(id, new Date(Date.now() - days * 86400000).toISOString());
         db.prepare("INSERT INTO game_players (game_id, seat, name, score) VALUES (?, 0, 'Someone', 12)").run(id);
@@ -198,6 +215,7 @@ try {
     children.push(await startServer(3189, D1_ENV));
     await sleep(300);
     check('nicknames are deleted after a year and scores are kept', playersIn('old')[0].name === null && playersIn('old')[0].score === 12 && playersIn('recent')[0].name === 'Someone');
+    check('and from feedback', db.prepare("SELECT name, message FROM feedback WHERE id = 'older'").get().name === null && feedback().at(-1).name === 'T1');
     [...g7.sockets, ...g8.sockets, ...team].forEach((s) => s.disconnect());
 
     const before = requests;

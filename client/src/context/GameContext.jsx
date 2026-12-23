@@ -66,7 +66,7 @@ export function GameProvider({ children }) {
         setGuessPreview(drafts);
     }, []);
 
-    const { emit, tryReconnect, disconnect } = useSocket(handleRoomUpdate, handleError, handleGuessPreview);
+    const { emit, request, tryReconnect, disconnect } = useSocket(handleRoomUpdate, handleError, handleGuessPreview);
 
     // Attempt reconnection on mount
     useEffect(() => {
@@ -153,6 +153,11 @@ export function GameProvider({ children }) {
         [emit]
     );
 
+    const sendFeedback = useCallback(
+        async (message) => (await request(EVENTS.SEND_FEEDBACK, { message }))?.ok === true,
+        [request]
+    );
+
     const leaveRoom = useCallback(() => {
         disconnect();
         setRoom(null);
@@ -173,6 +178,7 @@ export function GameProvider({ children }) {
                 error,
                 guessPreview,
                 createRoom,
+                sendFeedback,
                 joinRoom,
                 startGame,
                 updateSettings,

@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { winningTeam } from './teams.js';
 
-// Daily player counts, and a record of each game. Room state is in-memory and Render's
+// Daily player counts, a record of each game, and players' feedback. Room state is in-memory and Render's
 // disk is wiped on every restart, so they live in Cloudflare D1, reached over its REST API. Read by the
 // shared admin page in the peanut-landing repo. Without credentials, nothing is
 // recorded. Days are calendar days in STATS_TIMEZONE.
@@ -24,6 +24,7 @@ const SCHEMA = [
     { sql: 'CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, day TEXT NOT NULL, started_at TEXT NOT NULL, players INTEGER NOT NULL, rounds INTEGER NOT NULL, mood TEXT NOT NULL, mode TEXT NOT NULL, timer INTEGER NOT NULL, seconds INTEGER, finished INTEGER NOT NULL DEFAULT 0, team_scores TEXT)' },
     { sql: 'CREATE INDEX IF NOT EXISTS games_by_start ON games (started_at)' },
     { sql: 'CREATE TABLE IF NOT EXISTS game_players (game_id TEXT NOT NULL, seat INTEGER NOT NULL, name TEXT, score INTEGER, team INTEGER, won INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (game_id, seat)) WITHOUT ROWID' },
+    { sql: 'CREATE TABLE IF NOT EXISTS feedback (id TEXT PRIMARY KEY, day TEXT NOT NULL, sent_at TEXT NOT NULL, game_id TEXT, name TEXT, message TEXT NOT NULL)' },
 ];
 
 const dayFormat = new Intl.DateTimeFormat('en-CA', {
@@ -31,10 +32,13 @@ const dayFormat = new Intl.DateTimeFormat('en-CA', {
 });
 const today = () => dayFormat.format(new Date());
 
-const forgetNames = () => ({
-    sql: 'UPDATE game_players SET name = NULL WHERE name IS NOT NULL AND game_id IN (SELECT id FROM games WHERE started_at < ?)',
-    params: [new Date(Date.now() - NAME_DAYS * 86400000).toISOString()],
-});
+const forgetNames = () => {
+    const params = [new Date(Date.now() - NAME_DAYS * 86400000).toISOString()];
+    return [
+        { sql: 'UPDATE game_players SET name = NULL WHERE name IS NOT NULL AND game_id IN (SELECT id FROM games WHERE started_at < ?)', params },
+        { sql: 'UPDATE feedback SET name = NULL WHERE name IS NOT NULL AND sent_at < ?', params },
+    ];
+};
 
 // Runs [{ sql, params }] in one request.
 async function send(batch) {
@@ -114,7 +118,7 @@ async function saveGame(room, isOver) {
         sql: `INSERT INTO game_players (game_id, seat, name, score, team, won) VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT (game_id, seat) DO UPDATE SET name = excluded.name, score = excluded.score, won = excluded.won`,
         params: [id, p.statsSeat, p.name, isOver ? p.score : null, teamGame ? p.team : null, Number(won.includes(p))],
-    })), forgetNames()];
+    })), ...forgetNames()];
     await write(batch);
 }
 
@@ -133,7 +137,7 @@ export function recordIfOver(room) {
 
 // Also forget names when the server starts, and daily, in case nobody plays for a while
 if (isEnabled) {
-    const forget = () => write([forgetNames()]).catch(logFailure);
+    const forget = () => write(forgetNames()).catch(logFailure);
     forget();
     setInterval(forget, 86400000).unref();
 }
@@ -148,4 +152,19 @@ export function recordGameStart(room) {
 
 export function recordMidGameJoin(player) {
     record([player], false).catch(logFailure);
+}
+
+// Resolves to whether it was saved
+export async function saveFeedback(room, name, message) {
+    if (!isEnabled) return false;
+    try {
+        await write([{
+            sql: 'INSERT INTO feedback (id, day, sent_at, game_id, name, message) VALUES (?, ?, ?, ?, ?, ?)',
+            params: [randomUUID(), today(), new Date().toISOString(), room.statsGame?.id ?? null, name, message],
+        }]);
+        return true;
+    } catch (err) {
+        logFailure(err);
+        return false;
+    }
 }

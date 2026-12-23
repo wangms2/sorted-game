@@ -11,7 +11,7 @@ import { shareDetails } from '../../utils/shareImage.js';
 import { TEAMS, winningTeam } from '../../utils/teams.js';
 import { pickAwards } from '../../utils/awards.js';
 
-export default function EndScreen() {
+export default function EndScreen({ onFeedback }) {
     const { room, players, playAgain, leaveRoom } = useGameState();
 
     if (!room) return null;
@@ -197,6 +197,9 @@ export default function EndScreen() {
                         Leave Room
                     </Button>
                 </div>
+                <button onClick={onFeedback} className="block mx-auto mt-1 px-3 py-2 text-sm font-medium text-brand-dark underline cursor-pointer">
+                    How was your game?
+                </button>
             </div>
         </PageLayout>
     );

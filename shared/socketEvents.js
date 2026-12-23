@@ -20,6 +20,7 @@ export const EVENTS = {
     BACK_FINALIST: 'back_finalist',
     KICK_PLAYER: 'kick_player',
     END_GAME: 'end_game',
+    SEND_FEEDBACK: 'send_feedback', // replies with { ok }
 
     // Server → Client
     ROOM_UPDATED: 'room_updated',
@@ -30,3 +31,6 @@ export const EVENTS = {
 
 // Longest name a player can have. Longer ones get cut off in the lobby and leaderboard.
 export const MAX_NAME = 12;
+
+// Longest feedback message
+export const MAX_FEEDBACK = 500;
