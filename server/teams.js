@@ -191,17 +191,26 @@ export function setTeamGuesses(room) {
     }
 }
 
-// While people are guessing: { guess, locked, guesses } for one team, or null
+// { playerId: order } for everyone who has one
+const guessesOf = (guessers, orderOf) => Object.fromEntries(guessers.map((p) => [p.id, orderOf(p)]).filter(([, order]) => order));
+
+const orderFrom = (entry, guesses) => groupOrder(entry.shuffledCards, Object.values(guesses));
+
+// For the Spotlight player while their team is guessing: { guess, locked }, following every move
 export function teamPreview(room, team) {
     const entry = room.hotSeat.teams[team];
     const guessers = guessersOn(room, team).filter(isHere);
     const guesses = guessesOf(guessers, (p) => (p.hasGuessed ? p.currentGuess : p.draftGuess));
     if (!entry || !Object.keys(guesses).length) return null;
-    return { guess: groupOrder(entry.shuffledCards, Object.values(guesses)), locked: guessers.every((p) => p.hasGuessed), guesses };
+    return { guess: orderFrom(entry, guesses), locked: guessers.every((p) => p.hasGuessed) };
 }
 
-// { playerId: order } for everyone who has one
-const guessesOf = (guessers, orderOf) => Object.fromEntries(guessers.map((p) => [p.id, orderOf(p)]).filter(([, order]) => order));
+// For teammates who have locked in: { guess, guesses }, from everyone else who has
+export function lockedPreview(room, team) {
+    const entry = room.hotSeat.teams[team];
+    const guesses = guessesOf(guessersOn(room, team), (p) => p.hasGuessed && p.currentGuess);
+    return entry && Object.keys(guesses).length ? { guess: orderFrom(entry, guesses), guesses } : null;
+}
 
 export function scoreTeamPosition(room, points) {
     const team = room.players[room.hotSeat.playerId].team;

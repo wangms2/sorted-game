@@ -32,7 +32,7 @@ export default function TeamAverage({ order, guesses, cards, color, myId }) {
             <div className="flex justify-between text-xs text-charcoal/65 font-medium pb-1">
                 <span className="flex items-center gap-1.5">
                     {hasMine && <><Dot isMine />You</>}
-                    <Dot color={color} />{hasMine ? (people.length > 2 ? 'Teammates' : 'Teammate') : 'Each guess'}
+                    {people.length > hasMine && <><Dot color={color} />{people.length - hasMine > 1 ? 'Teammates' : 'Teammate'}</>}
                 </span>
                 <span>Average</span>
             </div>

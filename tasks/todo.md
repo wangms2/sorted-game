@@ -169,5 +169,5 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 # How a team's guess is made
 
-- [x] After locking in: each teammate's spot for every card and the average, moving live
+- [x] After locking in: the spot each locked-in teammate gave every card, and the average
 - [x] An animation before each team's first reveal was built, then removed: the live view already explains it

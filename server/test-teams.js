@@ -242,7 +242,16 @@ async function fullGame() {
     a.emit('submit_guess', { guess: draft });
     await until('own preview', () => a.preview);
     check('so does anyone who has locked in, but not before', a.preview[own] && !b.preview && !spots[1].preview);
-    check("with each teammate's guess", a.preview[own].guesses[a.id].join() === draft.join() && Object.keys(a.preview[own].guesses).every((id) => a.room.players[id].team === me(a).team));
+    const other = shuffled(draft);
+    b.emit('sync_guess', { guess: other });
+    await wait(400);
+    check("but not a teammate's guess until they lock in", Object.keys(a.preview[own].guesses).join() === a.id && a.preview[own].guess.join() === draft.join());
+    b.emit('submit_guess', { guess: other });
+    await until('both', () => a.preview[own].guesses[b.id]);
+    check('then it counts toward the average', a.preview[own].guesses[b.id].join() === other.join() && b.preview[own].guesses[a.id].join() === draft.join());
+    b.emit('unlock');
+    await until('taken back', () => !a.preview[own].guesses[b.id]);
+    check('and goes away if they change it', a.preview[own].guess.join() === draft.join());
     const wrong = me(a).cards.map((c) => c.id); // a's own cards, from another pair
     a.emit('sync_guess', { guess: wrong });
     b.emit('submit_guess', { guess: wrong });

@@ -60,7 +60,8 @@ export default function GuessingScreen() {
     const team = room.teamGame ? TEAMS[myPlayer.team] : null;
     const guesserCount = players.filter((p) => p.connected && p.team === myPlayer.team && p.id !== hotSeat.playerId).length;
     const teamPreview = team && !sitsOut && guessPreview?.[`team_${myPlayer.team}`];
-    const preview = teamPreview && Object.keys(teamPreview.guesses).length > 1 ? teamPreview : null;
+    // Everyone on their team who has locked in
+    const preview = teamPreview?.guesses && (guesserCount > 1 || Object.keys(teamPreview.guesses).length > 1) ? teamPreview : null;
 
     // After locking in, show waiting state
     if (hasGuessed) {

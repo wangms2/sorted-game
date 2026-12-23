@@ -38,7 +38,7 @@ import {
     continueIfReady,
 } from './gameEngine.js';
 import { MOODS } from './deckManager.js';
-import { shuffleTeams, teamPreview, guessTarget } from './teams.js';
+import { shuffleTeams, teamPreview, lockedPreview, guessTarget } from './teams.js';
 import { draftOrder, lockOrder, unlockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, readyAfterSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
 
@@ -86,10 +86,12 @@ function emitGuessPreview(io, room, bypassThrottle) {
 
     if (room.teamGame) {
         // People who have finished their part see their team's order so far
-        const previews = [0, 1].map((team) => teamPreview(room, team));
+        const live = [0, 1].map((team) => teamPreview(room, team));
+        const locked = [0, 1].map((team) => lockedPreview(room, team));
         for (const player of Object.values(room.players)) {
-            if (player.pendingMidGameChoice || !player.hasGuessed || !previews[player.team]) continue;
-            io.sockets.sockets.get(player.id)?.emit(EVENTS.GUESS_PREVIEW, { drafts: { [`team_${player.team}`]: previews[player.team] } });
+            const preview = (player.inSpotlight ? live : locked)[player.team];
+            if (player.pendingMidGameChoice || !player.hasGuessed || !preview) continue;
+            io.sockets.sockets.get(player.id)?.emit(EVENTS.GUESS_PREVIEW, { drafts: { [`team_${player.team}`]: preview } });
         }
         return;
     }
