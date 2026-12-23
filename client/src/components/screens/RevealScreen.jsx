@@ -24,7 +24,7 @@ export default function RevealScreen() {
 
     // In coop, the spotlight (revealer) is the target player
     const targetPlayerId = hotSeat.targetPlayerId || hotSeat.playerId;
-    const nameWidth = players.length <= 4 ? 'max-w-28' : players.length <= 7 ? 'max-w-20' : 'max-w-16'; // full names when there's room
+    const nameWidth = players.length <= 7 ? 'max-w-28' : 'max-w-16'; // full names, unless they'd add rows and scrolling
     const targetPlayer = room.players[targetPlayerId];
     const targetName = (isBonus ? room.players[room.hostId] : targetPlayer)?.name || 'Unknown';
     const assignment = hotSeat.assignment;

@@ -190,3 +190,4 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 # Name limit
 
 - [x] 12 characters instead of 20, so names fit in the lobby, leaderboard and questions
+- [x] Room for all 12: the reveal leaderboard up to 7 players, and the team lobby, where the host's name is orange instead of tagged
