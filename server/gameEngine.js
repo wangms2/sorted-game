@@ -5,7 +5,7 @@ import { scoreGuesserPosition, tally } from './scoring.js';
 import {
     usesTeams, checkTeams, startTeamGame, nextSpotlights, needsTeamDuel, duelSpotlights, setSpotlights, replaceSpotlights,
     guessTarget, setTeamGuesses, scoreTeamPosition, isLastReveal, showNextReveal, settleTeamDuel, turnsLeft,
-    isGuessFinal,
+    isGuessFinal, startTeamRound,
 } from './teams.js';
 
 import { safely } from './safely.js';
@@ -254,18 +254,22 @@ function startGuessingTimer(room, io, emitRoomUpdate) {
     }
 }
 
-// The next turn of a team game, Sudden Death, or the end
+// The next turn of a team game, the scores between rounds, Sudden Death, or the end
 function startTeamTurn(room, io, emitRoomUpdate) {
     const wasDuel = !!room.hotSeat?.isDuel;
     if (wasDuel && room.teamGame.winner === null) settleTeamDuel(room); // a finalist was removed
     const spotlights = wasDuel ? [] : nextSpotlights(room);
+    if (!spotlights.length && isTeamRoundNext(room)) {
+        showRoundScores(room, io, emitRoomUpdate);
+        return;
+    }
     if (spotlights.length || (!wasDuel && needsTeamDuel(room))) {
         const isDuel = !spotlights.length;
         setSpotlights(room, isDuel ? duelSpotlights(room) : spotlights, { isDuel });
         room.phase = 'guessing';
         startGuessingTimer(room, io, emitRoomUpdate);
     } else {
-        if (Math.max(...turnsLeft(room)) > 0) room.endedEarly = true; // a team ran out of people
+        if (!wasDuel && Math.max(...turnsLeft(room)) > 0) room.endedEarly = true; // a team ran out of people
         room.phase = 'game_end';
         room.hotSeat = null;
     }
@@ -785,13 +789,17 @@ export function isSuddenDeathNext(room) {
         && needsSuddenDeath(room);
 }
 
-// What the button after a team reveal leads to, and how many turns are left
+// Whether everyone has had their turn this round, with another round to play
+const isTeamRoundNext = (room) => !room.hotSeat?.isDuel && Math.max(...turnsLeft(room)) === 0 && room.currentRoundNumber < room.totalRounds;
+
+// What the button after a team reveal leads to, and how many turns are left this round
 export function teamNextUp(room) {
     if (!room.teamGame || room.phase !== 'reveal' || room.hotSeat.revealIndex < 5) return null;
     const left = Math.max(...turnsLeft(room));
     if (!isLastReveal(room)) return { step: 'reveal', turnsLeft: left };
     if (room.hotSeat.isDuel) return { step: 'end', turnsLeft: 0 };
     if (nextSpotlights(room).length) return { step: 'turn', turnsLeft: left };
+    if (isTeamRoundNext(room)) return { step: 'scores', turnsLeft: 0 };
     return { step: needsTeamDuel(room) ? 'duel' : 'end', turnsLeft: 0 };
 }
 
@@ -851,6 +859,7 @@ export function startNextRound(room, io, emitRoomUpdate) {
     room.currentRoundNumber++;
     room.hotSeatIndex = 0;
     for (const player of Object.values(room.players)) player.scoreBefore = player.score;
+    if (room.teamGame) startTeamRound(room);
     dealRound(room);
     room.phase = 'ranking';
     if (room.settings.rankingTimerSeconds > 0) {

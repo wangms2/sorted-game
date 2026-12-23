@@ -42,7 +42,7 @@ A player should know what to rank after one read.
 7. **Friend-and-family safe.** No sex, drugs, heavy trauma, or politics or religion as a wedge. Say "your group", not "your friends", and don't assume a partner, kids, a job or a car.
 8. **Second person.** "Your fears", not "My fears", except in quoted lines.
 9. **Few brands or dated references** unless the deck is about them (Nostalgia, Apps).
-10. **Distinct.** Twenty-five different ideas, not three ideas reworded.
+10. **Distinct.** Twenty-five different ideas, not three ideas reworded. If someone could shrug and say two cards are the same answer ("Silence" and "Nobody talking to you"), replace one. The build can't catch this, so read the whole deck.
 
 ## Personal decks
 

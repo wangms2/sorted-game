@@ -57,7 +57,7 @@ export default function TeamRevealScreen() {
     const isPerfect = isDone && teamPoints[team] === CARDS * 2;
     const hasWon = isDuel && isTurnOver;
     const turnsLeft = room.teamNextUp?.turnsLeft || 0;
-    const nextButton = nextId ? `Next: ${room.players[nextId]?.name}\u2019s Reveal` : NEXT[room.teamNextUp?.step] || 'Next';
+    const nextButton = nextId ? `Next: ${room.players[nextId]?.name}\u2019s Reveal` : NEXT[room.teamNextUp?.step] || `Round ${room.currentRoundNumber} Results`;
     const ready = hotSeat.readyPlayers || [];
     const waitingFor = players.filter((p) => p.connected && !p.pendingMidGameChoice && !ready.includes(p.id)).map((p) => p.name);
 
@@ -140,7 +140,7 @@ export default function TeamRevealScreen() {
                 <div className={`bg-surface rounded-2xl px-3 pb-3 ${isDuel ? 'pt-3' : 'pt-1.5'}`}>
                     {!isDuel && (
                         <h3 className="text-center text-charcoal/65 text-[10px] uppercase tracking-wide font-medium mb-1">
-                            Leaderboard{isTurnOver && turnsLeft > 0 && ` · ${turnsLeft} ${turnsLeft === 1 ? 'turn' : 'turns'} left`}
+                            Leaderboard{room.totalRounds > 1 && ` · Round ${room.currentRoundNumber}`}{isTurnOver && turnsLeft > 0 && ` · ${turnsLeft} ${turnsLeft === 1 ? 'turn' : 'turns'} left`}
                         </h3>
                     )}
                     <TeamScores scores={isDuel ? null : scores} gained={gained} />

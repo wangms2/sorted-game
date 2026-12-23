@@ -3,6 +3,7 @@ import { shuffle } from './deckManager.js';
 import { hasBonusRound } from './bonusRound.js';
 import { clearRoomTimer, isSuddenDeathNext, carryOnWithout, teamNextUp, hasTooFew } from './gameEngine.js';
 import { usesTeams, smallerTeam, guessTarget } from './teams.js';
+import { defaultRounds } from './rounds.js';
 import { recordIfOver } from './stats.js';
 import { settleSuddenDeath, filterSuddenDeath } from './suddenDeath.js';
 import { safely } from './safely.js';
@@ -76,14 +77,12 @@ export function createRoom(playerName, socketId, deviceId = null) {
             rankingTimerSeconds: 60,
             guessingTimerSeconds: 90,
             mood: 'mix',
-            turnsPerTeam: 5,
         },
         pendingSettings: {
-            totalRounds: 1,
+            totalRounds: null, // the host's pick, or the default for this many players
             timerSeconds: 60,
             mood: 'mix',
             teams: false,
-            turnsPerTeam: 5,
         },
         timerEndAt: null,
     };
@@ -410,6 +409,7 @@ export function filterRoomForPlayer(room, socketId) {
         tiebreakWinnerId: Object.values(room.players).find((p) => p.wonTiebreak)?.id || null,
         usesTeams: room.phase === 'lobby' ? usesTeams(room) : !!room.teamGame,
         teamGame: room.teamGame || null,
+        defaultRounds: defaultRounds(room),
         teamNextUp: teamNextUp(room),
         maxPlayers: MAX_PLAYERS,
         hotSeat: null,

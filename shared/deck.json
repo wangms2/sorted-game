@@ -348,7 +348,7 @@
         },
         {
           "id": "support_22",
-          "text": "Joking about the whole situation"
+          "text": "Planning something fun together"
         },
         {
           "id": "support_23",
@@ -434,7 +434,7 @@
         },
         {
           "id": "values_15",
-          "text": "Freedom"
+          "text": "Gratitude"
         },
         {
           "id": "values_16",
@@ -442,7 +442,7 @@
         },
         {
           "id": "values_17",
-          "text": "Playfulness"
+          "text": "Forgiveness"
         },
         {
           "id": "values_18",
@@ -795,7 +795,7 @@
         },
         {
           "id": "regrets_20",
-          "text": "Taking a big risk"
+          "text": "Sleeping under the stars"
         },
         {
           "id": "regrets_21",
@@ -1277,7 +1277,7 @@
         },
         {
           "id": "legacy_20",
-          "text": "As tough"
+          "text": "As curious"
         },
         {
           "id": "legacy_21",
@@ -1444,7 +1444,8 @@
         },
         {
           "id": "in_a_friend_04",
-          "text": "Being dependable"
+          "text": "Keeping your secrets",
+          "guessText": "Keeping their secrets"
         },
         {
           "id": "in_a_friend_05",
@@ -1506,7 +1507,7 @@
         },
         {
           "id": "in_a_friend_19",
-          "text": "A cheerful energy"
+          "text": "Honest dating advice"
         },
         {
           "id": "in_a_friend_20",
@@ -1849,7 +1850,7 @@
         },
         {
           "id": "green_flags_18",
-          "text": "Showing up early"
+          "text": "Sharing their fries"
         },
         {
           "id": "green_flags_19",
@@ -1942,7 +1943,7 @@
         },
         {
           "id": "compliments_13",
-          "text": "You're so thoughtful"
+          "text": "You give the best gifts"
         },
         {
           "id": "compliments_14",
@@ -2103,12 +2104,13 @@
         },
         {
           "id": "insecurities_22",
-          "text": "Falling behind friends"
+          "text": "Your fashion sense",
+          "guessText": "Their fashion sense"
         },
         {
           "id": "insecurities_23",
-          "text": "Your voice",
-          "guessText": "Their voice"
+          "text": "Your posture",
+          "guessText": "Their posture"
         },
         {
           "id": "insecurities_24",
@@ -2183,7 +2185,7 @@
         },
         {
           "id": "success_13",
-          "text": "Financial independence"
+          "text": "Winning a big award"
         },
         {
           "id": "success_14",
@@ -2307,7 +2309,7 @@
         },
         {
           "id": "family_14",
-          "text": "Regular phone calls"
+          "text": "Cooking together"
         },
         {
           "id": "family_15",
@@ -2327,8 +2329,7 @@
         },
         {
           "id": "family_19",
-          "text": "Knowing your family history",
-          "guessText": "Knowing their family history"
+          "text": "Everyone pitching in to clean up"
         },
         {
           "id": "family_20",
@@ -2372,7 +2373,8 @@
         },
         {
           "id": "loneliness_02",
-          "text": "A quiet weekend at home"
+          "text": "A hotel room by yourself",
+          "guessText": "A hotel room by themselves"
         },
         {
           "id": "loneliness_03",
@@ -2449,7 +2451,7 @@
         },
         {
           "id": "loneliness_21",
-          "text": "Feeling unseen in a room"
+          "text": "Hearing a party next door"
         },
         {
           "id": "loneliness_22",
@@ -2465,7 +2467,7 @@
         },
         {
           "id": "loneliness_25",
-          "text": "Laughing with no one to tell"
+          "text": "Jet lag at 4am"
         }
       ]
     },
@@ -2555,8 +2557,7 @@
         },
         {
           "id": "feeling_safe_19",
-          "text": "Being alone in your space",
-          "guessText": "Being alone in their space"
+          "text": "A first aid kit"
         },
         {
           "id": "feeling_safe_20",
@@ -2581,7 +2582,8 @@
         },
         {
           "id": "feeling_safe_25",
-          "text": "A weekly routine"
+          "text": "An umbrella in your bag",
+          "guessText": "An umbrella in their bag"
         }
       ]
     },
@@ -2641,7 +2643,7 @@
         },
         {
           "id": "hard_to_admit_12",
-          "text": "\"I still think about it\""
+          "text": "\"I was showing off\""
         },
         {
           "id": "hard_to_admit_13",
@@ -2775,7 +2777,7 @@
         },
         {
           "id": "recharging_17",
-          "text": "Being outdoors"
+          "text": "A long shower"
         },
         {
           "id": "recharging_18",
@@ -2900,15 +2902,16 @@
         },
         {
           "id": "what_drives_you_20",
-          "text": "Legacy"
+          "text": "A pep talk"
         },
         {
           "id": "what_drives_you_21",
-          "text": "Freedom"
+          "text": "A fresh planner"
         },
         {
           "id": "what_drives_you_22",
-          "text": "Being underestimated"
+          "text": "A friend cheering you on",
+          "guessText": "A friend cheering them on"
         },
         {
           "id": "what_drives_you_23",
@@ -2916,7 +2919,7 @@
         },
         {
           "id": "what_drives_you_24",
-          "text": "Praise"
+          "text": "Good music"
         },
         {
           "id": "what_drives_you_25",
@@ -3157,7 +3160,7 @@
         },
         {
           "id": "advice_22",
-          "text": "\"Say what you mean\""
+          "text": "\"Read the instructions\""
         },
         {
           "id": "advice_23",
@@ -3377,7 +3380,7 @@
         },
         {
           "id": "saying_no_17",
-          "text": "Free samples"
+          "text": "A board game"
         },
         {
           "id": "saying_no_18",
@@ -3397,11 +3400,11 @@
         },
         {
           "id": "saying_no_22",
-          "text": "A pastry"
+          "text": "A nap"
         },
         {
           "id": "saying_no_23",
-          "text": "A group chat plan"
+          "text": "A photo booth"
         },
         {
           "id": "saying_no_24",
@@ -3505,7 +3508,8 @@
         },
         {
           "id": "asking_for_help_21",
-          "text": "A late-night ride"
+          "text": "Watching your pet",
+          "guessText": "Watching their pet"
         },
         {
           "id": "asking_for_help_22",
@@ -3604,7 +3608,7 @@
         },
         {
           "id": "conflict_17",
-          "text": "Go ice cold"
+          "text": "Laugh at the wrong moment"
         },
         {
           "id": "conflict_18",
@@ -3685,7 +3689,7 @@
         },
         {
           "id": "gifts_09",
-          "text": "A photo album"
+          "text": "A cooking class"
         },
         {
           "id": "gifts_10",
@@ -3948,8 +3952,8 @@
         },
         {
           "id": "what_you_hide_14",
-          "text": "What you really think",
-          "guessText": "What they really think"
+          "text": "Your old diary",
+          "guessText": "Their old diary"
         },
         {
           "id": "what_you_hide_15",
@@ -4003,8 +4007,8 @@
         },
         {
           "id": "what_you_hide_25",
-          "text": "Your anger",
-          "guessText": "Their anger"
+          "text": "Your good news",
+          "guessText": "Their good news"
         }
       ]
     },
@@ -4078,11 +4082,12 @@
         },
         {
           "id": "a_good_life_15",
-          "text": "Adventures"
+          "text": "A great love story"
         },
         {
           "id": "a_good_life_16",
-          "text": "A quiet life"
+          "text": "A dog by your side",
+          "guessText": "A dog by their side"
         },
         {
           "id": "a_good_life_17",
@@ -4095,7 +4100,7 @@
         },
         {
           "id": "a_good_life_19",
-          "text": "A close-knit community"
+          "text": "A famous chili recipe"
         },
         {
           "id": "a_good_life_20",
@@ -4115,8 +4120,7 @@
         },
         {
           "id": "a_good_life_24",
-          "text": "Finding your calling",
-          "guessText": "Finding their calling"
+          "text": "A kitchen full of good food"
         },
         {
           "id": "a_good_life_25",
@@ -4226,7 +4230,7 @@
         },
         {
           "id": "courage_23",
-          "text": "Living somewhere new"
+          "text": "Getting a tattoo"
         },
         {
           "id": "courage_24",
@@ -4400,7 +4404,7 @@
         },
         {
           "id": "getting_older_08",
-          "text": "More free time"
+          "text": "Giving unasked advice"
         },
         {
           "id": "getting_older_09",
@@ -4470,7 +4474,7 @@
         },
         {
           "id": "getting_older_25",
-          "text": "Slowing down"
+          "text": "Winning at cards"
         }
       ]
     },
@@ -4539,7 +4543,7 @@
         },
         {
           "id": "raising_kids_14",
-          "text": "Handling failure"
+          "text": "How to swim"
         },
         {
           "id": "raising_kids_15",
@@ -4627,7 +4631,8 @@
         },
         {
           "id": "work_meaning_08",
-          "text": "A strong mission"
+          "text": "A window by your desk",
+          "guessText": "A window by their desk"
         },
         {
           "id": "work_meaning_09",
@@ -4660,7 +4665,7 @@
         },
         {
           "id": "work_meaning_16",
-          "text": "Autonomy"
+          "text": "A funny boss"
         },
         {
           "id": "work_meaning_17",
@@ -4672,7 +4677,7 @@
         },
         {
           "id": "work_meaning_19",
-          "text": "A close-knit team"
+          "text": "Long vacations"
         },
         {
           "id": "work_meaning_20",
@@ -4965,7 +4970,7 @@
         },
         {
           "id": "texting_07",
-          "text": "Double texting"
+          "text": "Typos never fixed"
         },
         {
           "id": "texting_08",
@@ -5105,8 +5110,7 @@
         },
         {
           "id": "group_chats_14",
-          "text": "80 messages while you sleep",
-          "guessText": "80 messages while they sleep"
+          "text": "Typing everything in caps"
         },
         {
           "id": "group_chats_15",
@@ -5232,7 +5236,8 @@
         },
         {
           "id": "roommates_17",
-          "text": "Cranking the AC"
+          "text": "Using your good pan",
+          "guessText": "Using their good pan"
         },
         {
           "id": "roommates_18",
@@ -5248,7 +5253,7 @@
         },
         {
           "id": "roommates_21",
-          "text": "Snoozing for an hour"
+          "text": "Leaving cabinets open"
         },
         {
           "id": "roommates_22",
@@ -5366,7 +5371,7 @@
         },
         {
           "id": "bad_habits_22",
-          "text": "Online shopping"
+          "text": "Leaving lights on"
         },
         {
           "id": "bad_habits_23",
@@ -5528,8 +5533,7 @@
         },
         {
           "id": "mornings_06",
-          "text": "Nobody talking to you",
-          "guessText": "Nobody talking to them"
+          "text": "A clear plan"
         },
         {
           "id": "mornings_07",
@@ -5549,7 +5553,7 @@
         },
         {
           "id": "mornings_11",
-          "text": "Alone time"
+          "text": "Clean hair"
         },
         {
           "id": "mornings_12",
@@ -5682,7 +5686,7 @@
         },
         {
           "id": "nights_16",
-          "text": "Deep breathing"
+          "text": "Fresh pajamas"
         },
         {
           "id": "nights_17",
@@ -5822,7 +5826,7 @@
         },
         {
           "id": "guilty_pleasures_23",
-          "text": "Reality dating shows"
+          "text": "Eavesdropping in cafés"
         },
         {
           "id": "guilty_pleasures_24",
@@ -6956,7 +6960,7 @@
         },
         {
           "id": "talents_23",
-          "text": "Whistle with fingers"
+          "text": "Ride a unicycle"
         },
         {
           "id": "talents_24",
@@ -7473,7 +7477,7 @@
         },
         {
           "id": "humor_12",
-          "text": "Deadpan"
+          "text": "Awkward silences"
         },
         {
           "id": "humor_13",
@@ -7581,7 +7585,7 @@
         },
         {
           "id": "excuses_11",
-          "text": "Totally swamped"
+          "text": "Family is in town"
         },
         {
           "id": "excuses_12",
@@ -7637,7 +7641,7 @@
         },
         {
           "id": "excuses_25",
-          "text": "It slipped my mind"
+          "text": "Locked out of the house"
         }
       ]
     },
@@ -7720,7 +7724,7 @@
         },
         {
           "id": "white_lies_17",
-          "text": "Running late"
+          "text": "Flossing every day"
         },
         {
           "id": "white_lies_18",
@@ -8031,7 +8035,7 @@
         },
         {
           "id": "rabbit_holes_09",
-          "text": "Cold cases"
+          "text": "Restoration videos"
         },
         {
           "id": "rabbit_holes_10",
@@ -8299,7 +8303,7 @@
         },
         {
           "id": "chores_20",
-          "text": "Changing a duvet cover"
+          "text": "Raking leaves"
         },
         {
           "id": "chores_21",
@@ -8829,7 +8833,7 @@
         },
         {
           "id": "decisions_09",
-          "text": "Deciding on impulse"
+          "text": "Letting someone else decide"
         },
         {
           "id": "decisions_10",
@@ -8865,7 +8869,7 @@
         },
         {
           "id": "decisions_18",
-          "text": "Weighing every detail"
+          "text": "Picturing the worst case"
         },
         {
           "id": "decisions_19",
@@ -8885,7 +8889,8 @@
         },
         {
           "id": "decisions_23",
-          "text": "Rushing to just be done"
+          "text": "Setting yourself a deadline",
+          "guessText": "Setting themselves a deadline"
         },
         {
           "id": "decisions_24",
@@ -8931,7 +8936,7 @@
         },
         {
           "id": "taking_compliments_06",
-          "text": "Being called adorable"
+          "text": "Being called graceful"
         },
         {
           "id": "taking_compliments_07",
@@ -8967,7 +8972,7 @@
         },
         {
           "id": "taking_compliments_15",
-          "text": "Being called well-dressed"
+          "text": "Being called brave"
         },
         {
           "id": "taking_compliments_16",
@@ -9059,7 +9064,7 @@
         },
         {
           "id": "road_trips_09",
-          "text": "Control of the music"
+          "text": "Rolling the windows down"
         },
         {
           "id": "road_trips_10",
@@ -10107,7 +10112,7 @@
         },
         {
           "id": "candy_19",
-          "text": "Bubblegum"
+          "text": "Saltwater taffy"
         },
         {
           "id": "candy_20",
@@ -10131,7 +10136,7 @@
         },
         {
           "id": "candy_25",
-          "text": "Gummy worms"
+          "text": "Fudge"
         }
       ]
     },
@@ -10243,7 +10248,7 @@
         },
         {
           "id": "smells_25",
-          "text": "Damp earth"
+          "text": "A struck match"
         }
       ]
     },
@@ -10432,15 +10437,15 @@
         },
         {
           "id": "weather_16",
-          "text": "A heat wave"
+          "text": "Lightning far away"
         },
         {
           "id": "weather_17",
-          "text": "A cold snap"
+          "text": "The first warm day of spring"
         },
         {
           "id": "weather_18",
-          "text": "Drizzle"
+          "text": "Big puffy clouds"
         },
         {
           "id": "weather_19",
@@ -10456,7 +10461,7 @@
         },
         {
           "id": "weather_22",
-          "text": "Fresh snow"
+          "text": "Frost on the windows"
         },
         {
           "id": "weather_23",
@@ -10469,7 +10474,7 @@
         },
         {
           "id": "weather_25",
-          "text": "Cloudy and mild"
+          "text": "A hailstorm"
         }
       ]
     },
@@ -12171,7 +12176,7 @@
         },
         {
           "id": "style_02",
-          "text": "All black outfit"
+          "text": "Classic trench coat"
         },
         {
           "id": "style_03",
@@ -14206,7 +14211,7 @@
         },
         {
           "id": "as_a_ghost_18",
-          "text": "Learn everyone's secrets"
+          "text": "Ring doorbells and vanish"
         },
         {
           "id": "as_a_ghost_19",
@@ -14227,7 +14232,7 @@
         },
         {
           "id": "as_a_ghost_23",
-          "text": "Haunt a theme park"
+          "text": "Rearrange the fridge magnets"
         },
         {
           "id": "as_a_ghost_24",
@@ -15675,7 +15680,7 @@
         },
         {
           "id": "last_words_12",
-          "text": "\"I read about this\""
+          "text": "\"You hold it, I'll light it\""
         },
         {
           "id": "last_words_13",
@@ -15823,7 +15828,7 @@
         },
         {
           "id": "heist_crew_21",
-          "text": "The one who writes the plan"
+          "text": "The one who gets everyone lost"
         },
         {
           "id": "heist_crew_22",
@@ -17547,7 +17552,7 @@
         },
         {
           "id": "faking_it_15",
-          "text": "Not being lost"
+          "text": "Having a plan"
         },
         {
           "id": "faking_it_16",
@@ -17778,8 +17783,8 @@
         },
         {
           "id": "quiet_flexes_15",
-          "text": "Your sense of direction",
-          "guessText": "Their sense of direction"
+          "text": "Your tidy inbox",
+          "guessText": "Their tidy inbox"
         },
         {
           "id": "quiet_flexes_16",
@@ -17818,8 +17823,7 @@
         },
         {
           "id": "quiet_flexes_24",
-          "text": "How little you paid",
-          "guessText": "How little they paid"
+          "text": "Waking up without an alarm"
         },
         {
           "id": "quiet_flexes_25",
@@ -18338,8 +18342,8 @@
         },
         {
           "id": "unread_message_10",
-          "text": "You thought you'd answered",
-          "guessText": "They thought they'd answered"
+          "text": "You were in the shower",
+          "guessText": "They were in the shower"
         },
         {
           "id": "unread_message_11",
@@ -18518,7 +18522,7 @@
         },
         {
           "id": "wrong_order_23",
-          "text": "Ask nicely with a big smile"
+          "text": "Take a photo of it"
         },
         {
           "id": "wrong_order_24",

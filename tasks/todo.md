@@ -191,3 +191,15 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 - [x] 12 characters instead of 20, so names fit in the lobby, leaderboard and questions
 - [x] Room for all 12: the reveal leaderboard up to 7 players, and the team lobby, where the host's name is orange instead of tagged
+
+# Rounds in team games
+
+- [x] A round is everyone on the team going once, with new cards and the team scores between rounds
+- [x] In uneven teams, the person going twice changes each round
+- [x] Suggested rounds by player count. Teams: 3 for 4, 2 for 5-8, 1 for 9+. Solo: 3 for 2-3, 2 for 4-6, 1 for 7+
+- [x] Tests, 114 full games and 24 with random drop-outs, and the lobby and round results in browsers
+
+# Cards that mean the same thing
+
+- [x] Read all 165 decks and replaced 85 cards that repeated another one ("Silence" and "Nobody talking to you")
+- [x] Style guide says to check for this

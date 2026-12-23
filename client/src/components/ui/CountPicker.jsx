@@ -3,7 +3,7 @@ import { useState } from 'react';
 const styleFor = (isOn, isHost) => `flex-1 min-w-0 py-2 rounded-xl font-semibold text-center transition
     ${isOn ? 'bg-brand text-charcoal' : isHost ? 'bg-surface text-charcoal hover:bg-surface/70' : 'bg-surface text-charcoal/65'}`;
 
-// options: [{ val, label, isOff }]. A few preset numbers, and a # button to type another one from 1 to 10. Read-only without onChange.
+// options: [{ val, label }]. A few preset numbers, and a # button to type another one from 1 to 10. Read-only without onChange.
 export default function CountPicker({ options, value, onChange, label }) {
     const [typed, setTyped] = useState(null); // text being typed into the # button, null when not typing
     const isCustom = !options.some((o) => o.val === value);
@@ -20,7 +20,7 @@ export default function CountPicker({ options, value, onChange, label }) {
     return (
         <div className="flex gap-2">
             {options.map((o) => (
-                <button key={o.val} disabled={o.isOff} onClick={() => onChange(o.val)} className={`cursor-pointer disabled:cursor-default disabled:opacity-40 ${styleFor(typed === null && value === o.val, true)}`}>
+                <button key={o.val} onClick={() => onChange(o.val)} className={`cursor-pointer ${styleFor(typed === null && value === o.val, true)}`}>
                     {o.label}
                 </button>
             ))}

@@ -183,13 +183,13 @@ try {
         await until(() => s.room);
         team.push(s);
     }
-    team[0].emit('update_settings', { teams: true, turnsPerTeam: 7 });
-    team[0].emit('start_game', { totalRounds: 1, timerSeconds: 0 });
+    team[0].emit('update_settings', { teams: true, totalRounds: 3 });
+    team[0].emit('start_game', { timerSeconds: 0 });
     await until(() => team[0].room.phase === 'ranking');
     team[0].emit('end_game');
     await sleep(200);
     saved = game("mode = 'teams'");
-    check('team games save turns per team, team scores and sides', saved?.rounds === 7 && saved.team_scores === '[0,0]' && playersIn(saved.id).map((p) => p.team).sort().join() === '0,0,1,1');
+    check('team games save rounds, team scores and sides', saved?.rounds === 3 && saved.team_scores === '[0,0]' && playersIn(saved.id).map((p) => p.team).sort().join() === '0,0,1,1');
 
     for (const [id, days] of [['old', 366], ['recent', 364]]) {
         db.prepare("INSERT INTO games (id, day, started_at, players, rounds, mood, mode, timer) VALUES (?, '2020-01-01', ?, 1, 1, 'mix', 'solo', 60)").run(id, new Date(Date.now() - days * 86400000).toISOString());

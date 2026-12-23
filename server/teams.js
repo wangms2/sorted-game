@@ -1,16 +1,17 @@
 // Team games: each team guesses one of its own. Always on with 11+ players, the host's choice
 // with 4 to 10.
 //
-// Everyone ranks a hand of cards at the start. Then each turn puts one player from each team in
-// the Spotlight, both teams guess their own player at the same time, and the two orders are
+// Everyone ranks a hand of cards at the start of a round. Then each turn puts one player from each
+// team in the Spotlight, both teams guess their own player at the same time, and the two orders are
 // revealed one after the other. Both players have the same question and cards, so it's a fair race.
 // A team's guess is the average of its members' rankings.
-// The game lasts the number of turns the host picked, or longer if that's what it takes for
-// everyone to have a turn. On a second turn, a player ranks new cards while their team guesses.
-// So does anyone whose partner from the start has gone, if they're matched with someone else.
+// A round lasts until everyone has had a turn, and starts with everyone ranking new cards. In
+// uneven teams, someone on the smaller one goes twice: they rank new cards while their team guesses.
+// So does anyone whose partner has gone, if they're matched with someone else.
 //
 // player.team is 0 or 1. room.teamGame is null outside a team game:
-//   { scores: [a, b], turns: [a, b], first: who reveals first, winner: set by Sudden Death }
+//   { scores: [a, b], scoresBefore: at the start of the round, turns: [a, b] this round,
+//     first: who reveals first this round, winner: set by Sudden Death }
 // During a turn, player.inSpotlight marks the two players and room.hotSeat also has:
 //   { isDuel, order: teams in reveal order, step: which one is being revealed,
 //     teams: [{ shuffledCards, guess, points, exact, lockedAt }, ...], winner, decidedBy }
@@ -47,30 +48,36 @@ export function checkTeams(room) {
 
 export function startTeamGame(room) {
     room.teamGame = { scores: [0, 0], turns: [0, 0], first: Math.random() < 0.5 ? 0 : 1, winner: null };
-    for (const player of Object.values(room.players)) Object.assign(player, { cards: [], hand: null, turnsTaken: 0, inSpotlight: false });
+    for (const player of Object.values(room.players)) player.turnsTaken = 0;
+    startTeamRound(room);
 }
 
-// Players who could be in the Spotlight, fewest turns first. Someone else has to be there to guess.
+// Call before dealing
+export function startTeamRound(room) {
+    const { scores, turns, first } = room.teamGame;
+    Object.assign(room.teamGame, { scoresBefore: [...scores], turns: [0, 0], first: (first + Math.max(...turns)) % 2 });
+    for (const player of Object.values(room.players)) Object.assign(player, { cards: [], hand: null, turnsThisRound: 0, inSpotlight: false });
+}
+
+// Players who could be in the Spotlight, fewest turns first: this round, then in the whole game, so
+// it isn't always the same person going twice. Someone else has to be there to guess.
 function candidates(room, team) {
     const here = hereOn(room, team);
     if (here.length < MIN_TEAM) return [];
-    return shuffle(here.filter((p) => !p.guesserOnly)).sort((a, b) => a.turnsTaken - b.turnsTaken);
+    return shuffle(here.filter((p) => !p.guesserOnly)).sort((a, b) => a.turnsThisRound - b.turnsThisRound || a.turnsTaken - b.turnsTaken);
 }
 
-// Turns left for each team: the length the host picked, or until everyone has had one
+// Turns left for each team this round, until everyone has had one
 export function turnsLeft(room) {
     const { turns } = room.teamGame;
-    const total = Math.max(
-        room.settings.turnsPerTeam,
-        ...[0, 1].map((team) => turns[team] + candidates(room, team).filter((p) => !p.turnsTaken).length)
-    );
+    const total = Math.max(...[0, 1].map((team) => turns[team] + candidates(room, team).filter((p) => !p.turnsThisRound).length));
     return turns.map((taken) => total - taken);
 }
 
 // Cards this player has ranked and nobody has seen the answer to yet
-const readyHand = (player) => (!player.turnsTaken && player.hand && !player.hand.isPlayed ? player.hand : null);
+const readyHand = (player) => (!player.turnsThisRound && player.hand && !player.hand.isPlayed ? player.hand : null);
 
-// Two players who ranked the same cards at the start and are both still to go
+// Two players who ranked the same cards this round and are both still to go
 function readyPair([a, b]) {
     for (const player of a) {
         const partner = readyHand(player) && b.find((p) => readyHand(p) === player.hand);
@@ -79,7 +86,7 @@ function readyPair([a, b]) {
     return null;
 }
 
-// The players in the next turn, or none if the game is over. Pairs go first, so anyone without a
+// The players in the next turn, or none if the round is over. Pairs go first, so anyone without a
 // partner is matched with someone going again. A team that's short of people sits
 // out, but if it's already a turn behind, the game ends.
 export function nextSpotlights(room) {
@@ -139,7 +146,10 @@ export function setSpotlights(room, spotlights, { isDuel = false } = {}) {
 function putInSpotlight(room, player, hand) {
     const { hotSeat } = room;
     if (readyHand(player) !== hand) giveHand(player, hand);
-    if (!hotSeat.isDuel) player.turnsTaken++;
+    if (!hotSeat.isDuel) {
+        player.turnsTaken++;
+        player.turnsThisRound++;
+    }
     player.inSpotlight = true;
     player.hasGuessed = player.hasRanked; // done, unless they have new cards to rank
     hotSeat.teams[player.team] = {

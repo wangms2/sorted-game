@@ -4,6 +4,23 @@ import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
 import CountUpNumber from '../ui/CountUpNumber.jsx';
 import Leaderboard from '../ui/Leaderboard.jsx';
+import PointsGained from '../ui/PointsGained.jsx';
+import { TEAMS } from '../../utils/teams.js';
+
+// Each team's total, with what it gained this round
+function TeamTotals({ scores, scoresBefore }) {
+    return (
+        <Card className="mb-5 short:mb-4 space-y-3">
+            {TEAMS.map((team, i) => (
+                <div key={team.name} className="flex items-center gap-2 rounded-xl text-white font-display text-2xl px-4 py-2" style={{ backgroundColor: team.color }}>
+                    <span className="flex-1">{team.name}</span>
+                    <PointsGained points={scoresBefore[i] && scores[i] - scoresBefore[i]} className="text-white" />
+                    <CountUpNumber from={scoresBefore[i]} value={scores[i]} />
+                </div>
+            ))}
+        </Card>
+    );
+}
 
 // Between rounds: how everyone is doing, until the host starts the next round
 export default function ScoresScreen() {
@@ -27,6 +44,8 @@ export default function ScoresScreen() {
                             <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
                         </p>
                     </Card>
+                ) : room.teamGame ? (
+                    <TeamTotals {...room.teamGame} />
                 ) : (
                     <Leaderboard players={players} showMoves={round > 1} className="mb-5 short:mb-4" />
                 )}

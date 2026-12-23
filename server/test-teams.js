@@ -4,7 +4,8 @@
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
-import { usesTeams, nextSpotlights, startTeamGame, setSpotlights, replaceSpotlights, duelSpotlights } from './teams.js';
+import { usesTeams, nextSpotlights, startTeamGame, setSpotlights, replaceSpotlights, duelSpotlights, startTeamRound } from './teams.js';
+import { defaultRounds } from './rounds.js';
 import { dealRound } from './deckManager.js';
 import { groupOrder } from './bonusRound.js';
 import { tally } from './scoring.js';
@@ -21,35 +22,46 @@ function check(name, ok, detail = '') {
 check.quiet = (ok) => { if (!ok) check('unexpected state', false); };
 
 console.log('rules');
-function makeRoom(sizes, turnsPerTeam = 5, teams = true) {
+function makeRoom(sizes, teams = true) {
     const players = {};
     sizes.forEach((size, team) => {
         for (let i = 0; i < size; i++) players[`${team}${i}`] = { id: `${team}${i}`, team, connected: true, cards: [] };
     });
-    return { players, pendingSettings: { teams }, settings: { turnsPerTeam } };
+    return { players, pendingSettings: { teams }, settings: {} };
 }
 check('off below 4 players', !usesTeams(makeRoom([2, 1])));
-check('the host chooses with 4 to 10', usesTeams(makeRoom([2, 2])) && !usesTeams(makeRoom([5, 5], 5, false)));
-check('always on with 11 or more', usesTeams(makeRoom([6, 5], 5, false)));
+check('the host chooses with 4 to 10', usesTeams(makeRoom([2, 2])) && !usesTeams(makeRoom([5, 5], false)));
+check('always on with 11 or more', usesTeams(makeRoom([6, 5], false)));
 
-// Plays out the turns: who goes each time
+for (const [teams, counts] of [[true, { 4: 3, 5: 2, 8: 2, 9: 1, 20: 1 }], [false, { 2: 3, 3: 3, 4: 2, 6: 2, 7: 1, 10: 1, 11: 1 }]]) {
+    const found = Object.keys(counts).map((n) => defaultRounds(makeRoom([Math.ceil(n / 2), Math.floor(n / 2)], teams)));
+    check(`rounds suggested in ${teams ? 'teams' : 'solo'}`, found.join() === Object.values(counts).join(), found);
+}
+
+// Plays out a round: who goes each time
 function schedule(room) {
-    startTeamGame(room);
     const turns = [];
     for (let next = nextSpotlights(room); next.length && turns.length < 50; next = nextSpotlights(room)) {
         turns.push(next);
-        next.forEach((p) => { room.teamGame.turns[p.team]++; p.turnsTaken++; });
+        next.forEach((p) => { room.teamGame.turns[p.team]++; p.turnsTaken++; p.turnsThisRound++; });
     }
     return turns;
 }
-for (const [sizes, length, expected] of [[[2, 2], 5, 5], [[2, 2], 1, 2], [[3, 2], 3, 3], [[8, 7], 3, 8], [[8, 7], 10, 10], [[10, 10], 3, 10], [[2, 6], 5, 6]]) {
-    const room = makeRoom(sizes, length);
-    const turns = schedule(room);
-    check(`${sizes.join(' vs ')}, length ${length}: ${expected} turns with one player from each team`, turns.length === expected && turns.every((t) => t.map((p) => p.team).join() === '0,1'), turns.length);
+for (const [sizes, rounds, expected] of [[[2, 2], 1, 2], [[2, 2], 3, 6], [[3, 2], 2, 6], [[8, 7], 1, 8], [[4, 3], 3, 12], [[10, 10], 1, 10], [[2, 6], 1, 6]]) {
+    const room = makeRoom(sizes);
+    startTeamGame(room);
+    const turns = [];
+    let everyRound = true;
+    for (let i = 0; i < rounds; i++) {
+        if (i) startTeamRound(room);
+        turns.push(...schedule(room));
+        everyRound &&= Object.values(room.players).every((p) => p.turnsThisRound);
+    }
+    check(`${sizes.join(' vs ')}, ${rounds} round(s): ${expected} turns with one player from each team`, turns.length === expected && turns.every((t) => t.map((p) => p.team).join() === '0,1'), turns.length);
     const taken = [0, 1].map((t) => Object.values(room.players).filter((p) => p.team === t).map((p) => p.turnsTaken));
-    check('  everyone has a turn, shared fairly', taken.every((list) => Math.min(...list) > 0 && Math.max(...list) - Math.min(...list) <= 1), taken);
+    check('  everyone has a turn each round, shared fairly', everyRound && taken.every((list) => Math.max(...list) - Math.min(...list) <= 1), taken);
 }
-const short = makeRoom([2, 3], 3);
+const short = makeRoom([2, 3]);
 startTeamGame(short);
 short.players['00'].connected = false;
 check('a team down to one person sits a turn out', nextSpotlights(short).map((p) => p.team).join() === '1');
@@ -59,14 +71,12 @@ short.players['00'].connected = true;
 check('or carries on if someone comes back', nextSpotlights(short).length === 2);
 
 // Same question for both players, however people come and go
-function playThrough(sizes, length, happen = () => {}) {
-    const room = Object.assign(makeRoom(sizes, length), { usedDeckIds: [] });
+function playThrough(sizes, rounds, happen = () => {}) {
+    const room = Object.assign(makeRoom(sizes), { usedDeckIds: [] });
     room.settings.mood = 'mix';
     room.playerOrder = Object.keys(room.players);
     startTeamGame(room);
-    dealRound(room);
     const lock = () => Object.values(room.players).filter((p) => p.cards.length && !p.hasRanked).map((p) => Object.assign(p, { hasRanked: true, ranking: p.cards.map((c) => c.id) }));
-    lock();
     const result = { turns: 0, reranks: 0, same: true, repeats: 0, everyone: false };
     const played = new Set();
     const look = () => {
@@ -87,23 +97,28 @@ function playThrough(sizes, length, happen = () => {}) {
         }
         lock();
     };
-    for (let next = nextSpotlights(room); next.length && result.turns < 60; next = nextSpotlights(room)) {
-        result.turns++;
-        play(next);
-        happen('between', room);
+    for (let i = 0; i < rounds; i++) {
+        if (i) startTeamRound(room);
+        dealRound(room);
+        lock();
+        for (let next = nextSpotlights(room); next.length && result.turns < 60; next = nextSpotlights(room)) {
+            result.turns++;
+            play(next);
+            happen('between', room);
+        }
     }
     result.everyone = Object.values(room.players).every((p) => p.turnsTaken);
     if (duelSpotlights(room).length === 2) play(duelSpotlights(room), { isDuel: true });
     return result;
 }
-for (const [sizes, length, reranks] of [[[4, 4], 4, 0], [[4, 3], 3, 1], [[10, 10], 3, 0], [[2, 6], 3, 4], [[3, 3], 5, 4]]) {
-    const r = playThrough(sizes, length);
-    check(`${sizes.join(' vs ')}, length ${length}: same question and cards every turn, ${reranks} ranked again`, r.same && !r.repeats && r.everyone && r.reranks === reranks, r);
+for (const [sizes, rounds, reranks] of [[[4, 4], 2, 0], [[4, 3], 1, 1], [[4, 3], 3, 3], [[10, 10], 1, 0], [[2, 6], 1, 4]]) {
+    const r = playThrough(sizes, rounds);
+    check(`${sizes.join(' vs ')}, ${rounds} round(s): same question and cards every turn, ${reranks} ranked again`, r.same && !r.repeats && r.everyone && r.reranks === reranks, r);
 }
 const bad = [];
 for (let i = 0; i < 3000; i++) {
     const sizes = [2 + (i % 5), 2 + (Math.floor(i / 5) % 5)];
-    const r = playThrough(sizes, 1 + (i % 6), (when, room) => {
+    const r = playThrough(sizes, 1 + (i % 3), (when, room) => {
         const players = Object.values(room.players);
         const pick = players[Math.floor(Math.random() * players.length)];
         const roll = Math.random();
@@ -156,8 +171,8 @@ async function newRoom(count, settings = {}) {
     await until('settings', () => all.every((s) => Object.keys(s.room.players).length === count && s.room.pendingSettings.timerSeconds === 0));
     return all;
 }
-const start30 = (all) => all[0].emit('start_game', { totalRounds: 1, timerSeconds: 30 });
-const start = (all) => all[0].emit('start_game', { totalRounds: 1, timerSeconds: 0 });
+const start30 = (all) => all[0].emit('start_game', { timerSeconds: 30 });
+const start = (all) => all[0].emit('start_game', { timerSeconds: 0 });
 const hands = {}; // the order each socket ranked its cards in
 function rankAll(all) {
     all.filter((s) => !me(s).hasRanked).forEach((s) => {
@@ -196,7 +211,7 @@ const shuffled = (list) => [...list].sort(() => Math.random() - 0.5);
 
 async function lobby() {
     console.log('lobby');
-    const all = await newRoom(5);
+    const all = await newRoom(5, { totalRounds: undefined });
     const [host, guest] = all;
     const teams = () => all.map((s) => host.room.players[s.id].team);
     check('people are split evenly as they join', teams().filter((t) => t === 0).length === 3, teams());
@@ -212,15 +227,18 @@ async function lobby() {
     host.emit('shuffle_teams');
     await until('shuffled', () => teams().filter((t) => t === 1).length === 2);
     check('shuffling evens the teams out', true);
-    host.emit('update_settings', { turnsPerTeam: 11 });
-    host.emit('update_settings', { turnsPerTeam: 7 });
-    await until('length', () => host.room.pendingSettings.turnsPerTeam === 7);
-    check('the number of turns can be set', true);
+    check('2 rounds are suggested until the host picks', host.room.defaultRounds === 2 && host.room.pendingSettings.totalRounds === null);
+    host.emit('update_settings', { totalRounds: 11 });
+    host.emit('update_settings', { totalRounds: 3 });
+    await until('rounds', () => guest.room.pendingSettings.totalRounds === 3);
+    start(all);
+    await until('ranking', () => host.room.phase === 'ranking');
+    check('the number of rounds can be set', host.room.totalRounds === 3);
 }
 
 async function fullGame() {
     console.log('game');
-    const all = await newRoom(7, { turnsPerTeam: 2 }); // 4 vs 3, so 4 turns each
+    const all = await newRoom(7); // 4 vs 3, so 4 turns each
     start(all);
     await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
     rankAll(all);
@@ -291,14 +309,49 @@ async function fullGame() {
     check('own points come from own guesses', all.every((s) => me(s).score === gameHistory.reduce((sum, t) => sum + (t.guessScores[s.id]?.points || 0), 0)));
 }
 
+// 2 vs 2 for two rounds
+async function rounds() {
+    console.log('rounds');
+    const all = await newRoom(4, { totalRounds: 2 });
+    start(all);
+    const seen = [];
+    const firsts = [];
+    for (let round = 1; round <= 2; round++) {
+        await until('ranking', () => all.every((s) => s.room.phase === 'ranking' && s.room.currentRoundNumber === round));
+        check(`round ${round}: everyone ranks new cards`, all.every((s) => me(s).cards.length === 5 && !me(s).hasRanked && !seen.includes(me(s).assignment.id)));
+        seen.push(...new Set(all.map((s) => me(s).assignment.id)));
+        rankAll(all);
+        const went = new Set();
+        for (let turn = 1; turn <= 2; turn++) {
+            await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
+            all.filter(isSpot).forEach((s) => went.add(s.id));
+            const { results } = await playTurn(all, (_, answer) => answer);
+            firsts.push(results[0].team);
+            const step = turn === 1 ? 'turn' : round === 1 ? 'scores' : 'duel';
+            check(`  turn ${turn}: next is ${step}`, all[0].room.teamNextUp.step === step, all[0].room.teamNextUp);
+            await next(all);
+        }
+        check('  everyone had a turn', went.size === 4);
+        if (round === 2) break;
+        check('scores are shown between rounds', all.every((s) => s.room.phase === 'scores' && s.room.teamGame.scores.join() === '20,20' && s.room.teamGame.scoresBefore.join() === '0,0'));
+        const guest = all.find((s) => s.id !== s.room.hostId);
+        guest.emit('advance_round', { startRound: 2 });
+        await wait(150);
+        check('only the host starts the next round', all[0].room.phase === 'scores');
+        all.find((s) => s.id === s.room.hostId).emit('advance_round', { startRound: 2 });
+    }
+    check('the teams take turns revealing first', firsts.every((team, i) => !i || team !== firsts[i - 1]), firsts);
+    check('the second round adds to the first', all[0].room.teamGame.scores.join() === '40,40' && all[0].room.teamGame.scoresBefore.join() === '20,20');
+}
+
 // Everyone always guesses right, so the teams end level
 async function reachDuel(count) {
-    const all = await newRoom(count, { turnsPerTeam: 1 });
+    const all = await newRoom(count);
     start(all);
     await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
     rankAll(all);
     const turns = count / 2;
-    for (let i = 0; i < turns; i++) { // length 1 still gives everyone a turn
+    for (let i = 0; i < turns; i++) {
         await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
         await playTurn(all, (_, answer) => answer);
         const isLast = i === turns - 1;
@@ -379,7 +432,7 @@ async function rejoin(all, old) {
 // Nothing anyone did is lost when a phone drops its connection for a moment
 async function reconnects() {
     console.log('coming back');
-    const all = await newRoom(8, { turnsPerTeam: 1 });
+    const all = await newRoom(8);
     start(all);
     await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
     const order = me(all[7]).cards.map((c) => c.id).reverse();
@@ -448,7 +501,7 @@ async function reconnects() {
 
 async function dropouts() {
     console.log('dropping out and back');
-    const all = await newRoom(4, { turnsPerTeam: 1 });
+    const all = await newRoom(4);
     start(all);
     await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
     rankAll(all);
@@ -474,7 +527,7 @@ async function dropouts() {
 async function stalls() {
     console.log('drops during a reveal');
     async function atReveal(settings, revealed) {
-        const all = await newRoom(6, { turnsPerTeam: 1, mood: 'new_friends', ...settings });
+        const all = await newRoom(6, { mood: 'new_friends', ...settings });
         start(all);
         await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
         rankAll(all);
@@ -524,7 +577,7 @@ async function stalls() {
 
 async function timeouts() {
     console.log('running out of time');
-    const all = await newRoom(4, { turnsPerTeam: 3 });
+    const all = await newRoom(5); // 3 vs 2
     start30(all);
     await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
     rankAll(all);
@@ -533,11 +586,12 @@ async function timeouts() {
         await playTurn(all, (_, answer) => answer);
         await next(all);
     }
-    // Third turn: both players have new cards. Nobody locks in, but the orders on screen count.
+    // Third turn: one player is going again, with new cards. Nobody locks in, but the orders on screen count.
     const spots = all.filter(isSpot);
     const orders = Object.fromEntries(spots.map((s) => [me(s).team, shuffled(me(s).cards.map((c) => c.id))]));
-    check('on a second turn, both players have new cards', spots.length === 2 && spots.every((s) => !me(s).hasRanked));
-    spots.forEach((s) => s.emit('sync_ranking', { ranking: orders[me(s).team] }));
+    spots.filter((s) => me(s).hasRanked).forEach((s) => { orders[me(s).team] = hands[s.id]; });
+    check('on a second turn in a round, the player has new cards', spots.length === 2 && spots.filter((s) => !me(s).hasRanked).length === 1);
+    spots.filter((s) => !me(s).hasRanked).forEach((s) => s.emit('sync_ranking', { ranking: orders[me(s).team] }));
     all.filter((s) => !isSpot(s)).forEach((s) => s.emit('sync_guess', { guess: orders[me(s).team] }));
     for (let i = 0; i < 9 && all[0].room.phase === 'guessing'; i++) await until('time', () => all[0].room.phase === 'reveal').catch(() => {});
     for (let n = 0; n < 2; n++) {
@@ -555,7 +609,7 @@ async function kicks() {
         let all;
         let spot;
         for (;;) { // the host can't remove themselves, so start over until someone else is up
-            all = await newRoom(6, { teams, turnsPerTeam: 3, mood: 'new_friends' });
+            all = await newRoom(6, { teams, mood: 'new_friends' });
             start(all);
             await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
             rankAll(all);
@@ -587,7 +641,7 @@ async function kicks() {
     // A replacement has to rank the cards, so they get the full time
     let timed;
     for (;;) {
-        timed = await newRoom(6, { turnsPerTeam: 3 });
+        timed = await newRoom(6);
         start30(timed);
         await until('ranking', () => timed.every((s) => s.room.phase === 'ranking'));
         rankAll(timed);
@@ -613,7 +667,7 @@ async function kicks() {
 
 const only = process.argv[2];
 await wait(1000);
-await Promise.all([lobby, fullGame, suddenDeath, finalistRemoved, reconnects, dropouts, stalls, timeouts, kicks].filter((t) => !only || t.name === only).map((test) => test().catch((err) => {
+await Promise.all([lobby, fullGame, rounds, suddenDeath, finalistRemoved, reconnects, dropouts, stalls, timeouts, kicks].filter((t) => !only || t.name === only).map((test) => test().catch((err) => {
     failed++;
     console.error(test.name, err);
 })));

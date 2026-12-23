@@ -100,7 +100,7 @@ export function giveHand(player, hand) {
 
 // Pairs up players across the teams: both rank the same cards, then share the Spotlight
 function dealTeamHands(room, players) {
-    const teams = [0, 1].map((team) => players.filter((p) => p.team === team));
+    const teams = [0, 1].map((team) => shuffle(players).filter((p) => p.team === team));
     for (let i = 0; i < Math.max(...teams.map((t) => t.length)); i++) {
         const hand = drawHand(room);
         teams.forEach((team) => { if (team[i]) giveHand(team[i], hand); });
