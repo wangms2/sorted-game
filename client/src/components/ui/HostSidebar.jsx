@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import useGameState from '../../hooks/useGameState.js';
+import ConfirmButton from './ConfirmButton.jsx';
 
 export default function HostSidebar() {
     const { room, players, isHost, kickPlayer, endGame } = useGameState();
@@ -63,13 +64,14 @@ export default function HostSidebar() {
                                             )}
                                         </span>
                                         {player.id !== myId && (
-                                            <button
-                                                onClick={() => kickPlayer(player.id)}
-                                                className="text-charcoal/20 hover:text-red-500 transition text-sm cursor-pointer"
-                                                title={`Kick ${player.name}`}
+                                            <ConfirmButton
+                                                onConfirm={() => kickPlayer(player.id)}
+                                                question="Remove?"
+                                                className="flex-shrink-0 min-w-8 h-8 px-2 -mr-2 text-charcoal/65 hover:text-red-500 transition text-sm cursor-pointer"
+                                                aria-label={`Remove ${player.name}`}
                                             >
                                                 ✕
-                                            </button>
+                                            </ConfirmButton>
                                         )}
                                     </div>
                                 ))}
@@ -78,12 +80,13 @@ export default function HostSidebar() {
                             {/* Game Controls */}
                             <h3 className="text-charcoal/65 text-xs uppercase tracking-wide font-medium mb-3">Game Controls</h3>
                             <div className="space-y-2">
-                                <button
-                                    onClick={() => { endGame(); setOpen(false); }}
+                                <ConfirmButton
+                                    onConfirm={() => { endGame(); setOpen(false); }}
+                                    question="End the game for everyone?"
                                     className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-surface transition cursor-pointer"
                                 >
                                     🏁 End Game
-                                </button>
+                                </ConfirmButton>
                             </div>
                         </div>
                     </div>

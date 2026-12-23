@@ -5,6 +5,7 @@ import { scoreGuesserPosition, tally } from './scoring.js';
 import {
     usesTeams, checkTeams, startTeamGame, nextSpotlights, needsTeamDuel, duelSpotlights, setSpotlights, replaceSpotlights,
     guessTarget, setTeamGuesses, scoreTeamPosition, isLastReveal, showNextReveal, settleTeamDuel, turnsLeft,
+    isGuessFinal,
 } from './teams.js';
 
 export { scoreGuesserPosition };
@@ -117,17 +118,22 @@ export function unlock(room, socketId) {
         Object.assign(player, { draftRanking: player.ranking, ranking: null, hasRanked: false });
         return true;
     }
-    // Not for a team's Spotlight player: once they lock in, they can see their team's guess
-    if (room.phase === 'guessing' && player?.hasGuessed && player.currentGuess) {
+    // Not for a team's Spotlight player, or teammates guessing together: they can see their team's guess
+    if (room.phase === 'guessing' && player?.hasGuessed && player.currentGuess && !isGuessFinal(room, player)) {
         Object.assign(player, { draftGuess: player.currentGuess, currentGuess: null, hasGuessed: false });
         return true;
     }
     return false;
 }
 
+// Whether to wait for this player to lock in. With 2 players there's no game without the other one.
+function isNeeded(room, player) {
+    return !player.pendingMidGameChoice && (player.connected || room.mode === 'coop');
+}
+
 export function checkAllRanked(room, io, emitRoomUpdate) {
     const allRanked = Object.values(room.players)
-        .filter((p) => p.connected && !p.pendingMidGameChoice)
+        .filter((p) => isNeeded(room, p))
         .every((p) => p.hasRanked);
 
     if (allRanked) {
@@ -151,7 +157,7 @@ function afterRanking(room, io, emitRoomUpdate) {
 function handleRankingTimeout(room, io, emitRoomUpdate) {
     // Auto-submit for players who haven't ranked — use synced draft if available
     for (const player of Object.values(room.players)) {
-        if (!player.hasRanked && player.connected) {
+        if (!player.hasRanked && isNeeded(room, player)) {
             player.ranking = player.draftRanking || player.cards.map((c) => c.id);
             player.hasRanked = true;
         }
@@ -259,7 +265,7 @@ function startTeamTurn(room, io, emitRoomUpdate) {
 }
 
 function startCoopGuessingPhase(room, io, emitRoomUpdate) {
-    const [idA, idB] = room.playerOrder.filter(id => room.players[id]?.connected);
+    const [idA, idB] = room.playerOrder.filter((id) => room.players[id]?.cards.length);
     const playerA = room.players[idA];
     const playerB = room.players[idB];
 
@@ -295,7 +301,7 @@ function startCoopGuessingPhase(room, io, emitRoomUpdate) {
     room.hotSeat.roundScores[idB] = 0;
 
     // Both players guess — neither is pre-marked
-    for (const player of Object.values(room.players)) {
+    for (const player of [playerA, playerB]) {
         player.currentGuess = null;
         player.draftGuess = null;
         player.hasGuessed = false;
@@ -355,7 +361,7 @@ export function submitGuess(room, socketId, guess) {
 
 export function checkAllGuessed(room, io, emitRoomUpdate) {
     const allGuessed = Object.values(room.players)
-        .filter((p) => p.connected && !p.pendingMidGameChoice)
+        .filter((p) => isNeeded(room, p))
         .every((p) => p.hasGuessed);
 
     if (allGuessed) {
@@ -371,12 +377,8 @@ export function checkAllGuessed(room, io, emitRoomUpdate) {
             room.hotSeat.readyPlayers = [];
         } else {
             readyToReveal(room);
-            // If hot seat disconnected during guessing, auto-reveal after 10s
-            const hotSeatPlayer = room.players[room.hotSeat.playerId];
-            if (hotSeatPlayer && !hotSeatPlayer.connected) {
-                scheduleAutoReveal(room, io, emitRoomUpdate);
-            }
         }
+        revealIfAway(room, io, emitRoomUpdate);
 
         emitRoomUpdate(io, room);
         return true;
@@ -390,7 +392,7 @@ function handleGuessingTimeout(room, io, emitRoomUpdate) {
         const firstId = room.hotSeat.playerId;
         const secondId = room.hotSeat.coopSecondId;
         for (const player of Object.values(room.players)) {
-            if (!player.hasGuessed && player.connected) {
+            if (!player.hasGuessed && isNeeded(room, player)) {
                 // Use draft guess (synced from client) if available, otherwise fall back to player's stable shuffle
                 const otherId = player.id === firstId ? secondId : firstId;
                 const otherPlayer = room.players[otherId];
@@ -405,12 +407,12 @@ function handleGuessingTimeout(room, io, emitRoomUpdate) {
         room.hotSeat.revealIndex = 0;
         room.hotSeat.revealedPositions = [];
         room.hotSeat.readyPlayers = [];
+        revealIfAway(room, io, emitRoomUpdate);
         emitRoomUpdate(io, room);
         return;
     }
 
     // Auto-submit for players who haven't guessed
-    const hotSeatPlayer = room.players[room.hotSeat.playerId];
     for (const player of Object.values(room.players)) {
         if (!player.hasGuessed && player.connected && player.id !== room.hotSeat.playerId && !(room.teamGame && player.inSpotlight)) {
             // Use draft guess (synced from client) if available, otherwise fall back to player's stable shuffle
@@ -424,10 +426,7 @@ function handleGuessingTimeout(room, io, emitRoomUpdate) {
     room.phase = 'reveal';
     readyToReveal(room);
 
-    // If hot seat disconnected during guessing, auto-reveal after 10s
-    if (hotSeatPlayer && !hotSeatPlayer.connected) {
-        scheduleAutoReveal(room, io, emitRoomUpdate);
-    }
+    revealIfAway(room, io, emitRoomUpdate);
 
     emitRoomUpdate(io, room);
 }
@@ -604,9 +603,7 @@ export function revealNext(room, socketId, io, emitRoomUpdate, positionIndex) {
         if (socketId !== room.hostId) return { error: 'Only the host can reveal' };
     } else if (room.mode === 'coop') {
         // In coop, the person being revealed (spotlight) controls the reveal
-        const isSecondReveal = room.hotSeat.coopPhase === 'reveal_second';
-        const revealerId = isSecondReveal ? room.hotSeat.coopSecondId : room.hotSeat.playerId;
-        if (socketId !== revealerId) {
+        if (socketId !== revealerId(room)) {
             return { error: 'Only the spotlight player can reveal' };
         }
     } else {
@@ -659,7 +656,20 @@ export function autoRevealRemaining(room, io, emitRoomUpdate) {
     emitRoomUpdate(io, room);
 }
 
-export function scheduleAutoReveal(room, io, emitRoomUpdate) {
+// Whose ranking is being revealed. Nobody's in the bonus round.
+export function revealerId(room) {
+    const { hotSeat } = room;
+    return hotSeat?.coopPhase === 'reveal_second' ? hotSeat.coopSecondId : hotSeat?.playerId;
+}
+
+// If the person revealing has dropped out, their cards are revealed for them
+export function revealIfAway(room, io, emitRoomUpdate) {
+    if (timers.has(room.code)) return; // already counting down
+    const revealer = room.phase === 'reveal' && room.hotSeat.revealIndex < 5 && room.players[revealerId(room)];
+    if (revealer && !revealer.connected) scheduleAutoReveal(room, io, emitRoomUpdate);
+}
+
+function scheduleAutoReveal(room, io, emitRoomUpdate) {
     setRoomTimer(room, 10, () => {
         autoRevealRemaining(room, io, emitRoomUpdate);
     });
@@ -702,6 +712,7 @@ export function continueIfReady(room, io, emitRoomUpdate, force = false) {
 
             // Swap guesses: now the second player's ranking is revealed,
             // and the first player is the guesser
+            revealIfAway(room, io, emitRoomUpdate);
             emitRoomUpdate(io, room);
             return true;
         }
@@ -720,7 +731,7 @@ export function continueIfReady(room, io, emitRoomUpdate, force = false) {
 function startNextReveal(room, io, emitRoomUpdate) {
     clearRoomTimer(room.code);
     room.timerEndAt = null;
-    if (!room.players[room.hotSeat.playerId].connected) scheduleAutoReveal(room, io, emitRoomUpdate);
+    revealIfAway(room, io, emitRoomUpdate);
     emitRoomUpdate(io, room);
 }
 
@@ -759,6 +770,13 @@ export function teamNextUp(room) {
     if (room.hotSeat.isDuel) return { step: 'end', turnsLeft: 0 };
     if (nextSpotlights(room).length) return { step: 'turn', turnsLeft: left };
     return { step: needsTeamDuel(room) ? 'duel' : 'end', turnsLeft: 0 };
+}
+
+// Someone has been away for a few seconds: move on if they're all everyone was waiting for
+export function stopWaitingFor(room, io, emitRoomUpdate) {
+    if (room.phase === 'ranking') checkAllRanked(room, io, emitRoomUpdate);
+    else if (room.phase === 'guessing') checkAllGuessed(room, io, emitRoomUpdate);
+    else continueIfReady(room, io, emitRoomUpdate);
 }
 
 // Someone was removed from the room for good, so don't wait for them

@@ -27,8 +27,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js`, `node test-rounds.js`, `node test-lock-in.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
-- 262 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
+- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js`, `node test-rounds.js`, `node test-lock-in.js`, `node test-dropouts.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
+- 278 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
 
@@ -57,7 +57,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 4. **Hot Seat Cycle** – For each player:
    - **Guessing Phase** – Other players see hot seat's cards + scale, guess ranking.
    - **Reveal Phase** – Hot seat reveals cards one at a time, scores awarded incrementally.
-   - **Locking in** (`LockInButton.jsx`, `UnlockButton.jsx`, `unlock` in `gameEngine.js`): if no card was moved, the button asks "Keep this order?" first. "Change my order" takes a lock-in back until everyone has locked in. Not for a team's Spotlight player on a second turn, who can see their team's guess once locked in.
+   - **Locking in** (`LockInButton.jsx`, `UnlockButton.jsx`, `unlock` in `gameEngine.js`): if no card was moved, the button asks "Keep this order?" first. "Change my order" takes a lock-in back until everyone has locked in. Not for anyone who can see their team's guess once locked in: teammates guessing together (`isGuessFinal`), and a Spotlight player on a second turn.
 5. **Between rounds** (`scores` phase, `ScoresScreen.jsx`) – Leaderboard with places moved this round, until the host starts the next round. Not after the last round, and not in team games, which have turns instead of rounds.
 6. **Game End** – After all rounds, final scoreboard, option to Play Again.
 
@@ -68,7 +68,8 @@ Phases: `"lobby"` | `"ranking"` | `"guessing"` | `"reveal"` | `"scores"` | `"sud
 - **Per‑socket filtering** – `filterRoomForPlayer(room, socketId)` strips private data (other players' rankings, guesses, assignments, session tokens).
 - **Reconnection** – Session tokens stored client‑side in localStorage; 60‑second grace period for rejoining.
 - **Names** are unique within a room. A dropped player rejoining with the same name on the same device gets their seat back.
-- **Disconnection handling** – Hot seat auto‑reveal after 10 seconds; game ends if <3 players remain.
+- **Disconnection handling** – After 10 seconds away (`AWAY_MS`), ranking and guessing go on without a player, and a revealer's cards are revealed for them. 2-player games wait for the other player. The game ends if fewer than 2 people are left. Removed players are told and sent to the title screen.
+- **Socket handlers** go through `on` in `server/index.js`, which logs errors instead of letting one crash every room.
 
 ### Socket Events
 Defined in `shared/socketEvents.js`. Key events:
@@ -82,7 +83,7 @@ Defined in `shared/socketEvents.js`. Key events:
 - Guessers see `named` ("Where would {name} most want to live?", filled in by `NamedPrompt.jsx`) and each card's `guessText` ("their" instead of "your", made by `scripts/deck-gen/voice.mjs`). The player ranking sees `prompt` and `text`. Awards use `fact`, the same question as a statement, made by `scripts/deck-gen/statement.mjs`, and `list` (`lists.mjs`), which names the whole ranking.
 - **Bonus round** (`server/bonusRound.js`, `server/friendQuestions.js`): with 5+ players in Mix or Close Friends, each round ends with everyone ranking the same five players. The answer is the group's average order, scored like a guess (+2/+1) with no spotlight points. It reuses the `ranking` and `reveal` phases (`room.bonus`, `hotSeat.isBonus`); the host reveals 5th to 1st. It only counts toward the Group Mind award.
 - **Sudden Death** (`server/suddenDeath.js`, `SuddenDeathScreen.jsx`): a tie for 1st when a 3+ player game ends goes to the `sudden_death` phase. The tied players guess a new ranking by someone who isn't tied, and everyone else backs a side (never scored). If everyone is tied, the group's average order is the answer. Ties again go to more exact spots, then the first to lock in. Each player's part is on `player.duel`; the winner is `tiebreakWinnerId`.
-- **Team games** (`server/teams.js`, `TeamRevealScreen.jsx`): the host's choice with 4–10 players, always on with 11+. Two teams (`player.team`). Everyone ranks once, then each turn puts one player per team in the Spotlight (`player.inSpotlight`), both teams guess **their own** player at the same time, and the two orders are revealed one after the other. Both players have the same question and cards (`player.hand`, dealt in pairs across the teams at the start, or drawn for the turn). A team's guess is `groupOrder` of its members' guesses and earns the usual +2/+1; no spotlight points and no bonus round. Length is turns per team (3, 5, 7 or custom), extended until everyone has had one. On a second turn, the player ranks new cards while their team guesses. A tie is one more turn with the same question for both teams (`hotSeat.isDuel`). Own guesses only count toward awards and the MVP. During guessing, each client's `hotSeat` is its own team's player.
+- **Team games** (`server/teams.js`, `TeamRevealScreen.jsx`): the host's choice with 4–10 players, always on with 11+. Two teams (`player.team`). Everyone ranks once, then each turn puts one player per team in the Spotlight (`player.inSpotlight`), both teams guess **their own** player at the same time, and the two orders are revealed one after the other. Both players have the same question and cards (`player.hand`, dealt in pairs across the teams at the start, or drawn for the turn). A team's guess is `groupOrder` of its members' guesses and earns the usual +2/+1. `TeamAverage.jsx` shows how the guesses average out, once you've locked in, from teammates who have too (`lockedPreview`). No spotlight points and no bonus round. Length is turns per team (3, 5, 7 or custom), extended until everyone has had one. On a second turn, the player ranks new cards while their team guesses. A tie is one more turn with the same question for both teams (`hotSeat.isDuel`). Own guesses only count toward awards and the MVP. During guessing, each client's `hotSeat` is its own team's player.
 - Each player receives a unique deck per round; a room sees every deck its mood allows before any repeats, including across Play Again.
 - **Do not hand-edit `shared/deck.json`.** It is assembled from `scripts/deck-gen/deck-specs.mjs` (labels/prompts/tiers) and `scripts/deck-gen/decks-*.mjs` (cards) via `npm run deck:build`, which also validates the style guide in `scripts/deck-gen/AUTHORING.md`.
 

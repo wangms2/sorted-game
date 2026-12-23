@@ -7,6 +7,7 @@ import LockInButton from '../ui/LockInButton.jsx';
 import UnlockButton from '../ui/UnlockButton.jsx';
 import RankList from '../ui/RankList.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
+import TeamAverage from '../ui/TeamAverage.jsx';
 import { TEAMS } from '../../utils/teams.js';
 
 export default function GuessingScreen() {
@@ -58,36 +59,34 @@ export default function GuessingScreen() {
     const sitsOut = !!room.teamGame && hotSeat.team !== myPlayer.team;
     const team = room.teamGame ? TEAMS[myPlayer.team] : null;
     const guesserCount = players.filter((p) => p.connected && p.team === myPlayer.team && p.id !== hotSeat.playerId).length;
-    const teamOrder = team && guesserCount > 1 && guessPreview?.[`team_${myPlayer.team}`]?.guess;
+    const teamPreview = team && !sitsOut && guessPreview?.[`team_${myPlayer.team}`];
+    // Everyone on their team who has locked in
+    const preview = teamPreview?.guesses && (guesserCount > 1 || Object.keys(teamPreview.guesses).length > 1) ? teamPreview : null;
+
+    // They can see their teammates' guesses now, so changing theirs could steer the average
+    const isFinal = team && players.some((p) => p.team === myPlayer.team && p.id !== myPlayer.id && p.id !== hotSeat.playerId && !p.pendingMidGameChoice);
 
     // After locking in, show waiting state
     if (hasGuessed) {
         const unguessed = players.filter(
-            (p) => !p.hasGuessed && p.connected && (isCoop || p.id !== hotSeat.playerId) && (!sitsOut || p.team === hotSeat.team)
+            (p) => !p.hasGuessed && (p.connected || isCoop) && (isCoop || p.id !== hotSeat.playerId) && (!sitsOut || p.team === hotSeat.team)
         );
         return (
             <PageLayout>
                 <Card className="w-full max-w-md text-center animate-fade-in">
-                    {!sitsOut && <div className="text-4xl mb-3">&#x1F512;</div>}
+                    {!sitsOut && <div className={`text-4xl mb-3 ${preview ? 'short:hidden' : ''}`}>&#x1F512;</div>}
                     <h2 className="font-display text-2xl font-normal text-charcoal mb-5">{sitsOut ? `${TEAMS[hotSeat.team].name} is guessing` : 'Guess Locked In!'}</h2>
 
                     <div className="mb-6">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />
                     </div>
 
-                    {teamOrder && (
+                    {preview && (
                         <div className="mb-6 short:mb-4">
                             <h3 className="font-display text-lg text-white rounded-t-xl py-0.5" style={{ backgroundColor: team.color }}>
                                 {team.name}&apos;s order so far
                             </h3>
-                            <ol className="bg-surface rounded-b-xl px-3 py-2 text-left text-charcoal font-medium">
-                                {teamOrder.map((id, i) => (
-                                    <li key={`${i}:${id}`} className="flex gap-2 py-0.5 animate-bump">
-                                        <span className="text-brand-dark w-4 flex-shrink-0">{i + 1}</span>
-                                        {cardMap[id]?.guessText || cardMap[id]?.text}
-                                    </li>
-                                ))}
-                            </ol>
+                            <TeamAverage order={preview.guess} guesses={preview.guesses} cards={cardMap} color={team.color} myId={myPlayer.id} />
                         </div>
                     )}
 
@@ -99,14 +98,14 @@ export default function GuessingScreen() {
                             <div className="flex flex-wrap justify-center gap-2">
                                 {unguessed.map((p) => (
                                     <span key={p.id} className="bg-surface text-charcoal/65 px-3 py-1 rounded-lg text-sm font-medium">
-                                        {p.name}
+                                        {p.name}{!p.connected && ' (offline)'}
                                     </span>
                                 ))}
                             </div>
                         </div>
                     )}
 
-                    {myPlayer.currentGuess && <div className="mt-6 short:mt-4"><UnlockButton /></div>}
+                    {myPlayer.currentGuess && !isFinal && <div className="mt-6 short:mt-4"><UnlockButton /></div>}
                 </Card>
             </PageLayout>
         );

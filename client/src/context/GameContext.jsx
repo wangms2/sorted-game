@@ -12,6 +12,8 @@ const LATE_LOCK_IN = [
     'Sudden Death has moved on', 'Already locked in',
 ];
 
+const NOT_IN_ROOM = ['Room not found', 'Session not found', 'The host removed you from the room'];
+
 export function GameProvider({ children }) {
     const [room, setRoom] = useState(null);
     const [error, setError] = useState(null);
@@ -46,7 +48,7 @@ export function GameProvider({ children }) {
 
     const handleError = useCallback(({ message }) => {
         // Clear stale session if room/session no longer exists
-        if (message === 'Room not found' || message === 'Session not found') {
+        if (NOT_IN_ROOM.includes(message)) {
             sessionStorage.removeItem('rankit_sessionToken');
             sessionStorage.removeItem('rankit_roomCode');
             const url = new URL(window.location);
@@ -55,7 +57,7 @@ export function GameProvider({ children }) {
             setRoom(null); // away too long: back to the title screen, not a frozen game
         }
         if (LATE_LOCK_IN.includes(message)) return;
-        setError(message);
+        setError(message === 'Session not found' ? 'You are no longer in that room' : message);
         clearTimeout(errorTimerRef.current);
         errorTimerRef.current = setTimeout(() => setError(null), 4000);
     }, []);

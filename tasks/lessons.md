@@ -71,3 +71,9 @@ Removing the Spotlight player crashed the server for every room, because the rev
 
 ## Shell commands
 - Never run `cat` without a file: it waits for input forever, and everything after it silently never runs. Check that a test file really changed before blaming the test.
+
+## Showing the same thing twice
+- Before adding a box to a screen, check whether one already there covers it. The reveal had this turn's points at the top and the leaderboard at the bottom; the user wanted one box with totals and a small "+X" once scored.
+
+## Showing people new information
+- When a screen starts showing other people's choices, check what they can still change. Teammates' guesses appeared after locking in while "Change my order" was still there, so the average could be steered. The user spotted it.

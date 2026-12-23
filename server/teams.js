@@ -180,6 +180,10 @@ export function guessTarget(room, player) {
 
 const guessersOn = (room, team) => teamOf(room, team).filter((p) => !p.inSpotlight);
 
+// Locking in shows a team guess to whoever made it with others, so it's final: nobody can
+// change theirs to steer the average
+export const isGuessFinal = (room, player) => !!room.teamGame && guessersOn(room, player.team).some((p) => p !== player && !p.pendingMidGameChoice);
+
 // Everyone has guessed: settle each team's order
 export function setTeamGuesses(room) {
     for (const team of room.hotSeat.order) {
@@ -191,13 +195,25 @@ export function setTeamGuesses(room) {
     }
 }
 
-// While people are guessing: { guess, locked } for one team, or null
+// { playerId: order } for everyone who has one
+const guessesOf = (guessers, orderOf) => Object.fromEntries(guessers.map((p) => [p.id, orderOf(p)]).filter(([, order]) => order));
+
+const orderFrom = (entry, guesses) => groupOrder(entry.shuffledCards, Object.values(guesses));
+
+// For the Spotlight player while their team is guessing: { guess, locked }, following every move
 export function teamPreview(room, team) {
     const entry = room.hotSeat.teams[team];
     const guessers = guessersOn(room, team).filter(isHere);
-    const guesses = guessers.map((p) => (p.hasGuessed ? p.currentGuess : p.draftGuess)).filter(Boolean);
-    if (!entry || !guesses.length) return null;
-    return { guess: groupOrder(entry.shuffledCards, guesses), locked: guessers.every((p) => p.hasGuessed) };
+    const guesses = guessesOf(guessers, (p) => (p.hasGuessed ? p.currentGuess : p.draftGuess));
+    if (!entry || !Object.keys(guesses).length) return null;
+    return { guess: orderFrom(entry, guesses), locked: guessers.every((p) => p.hasGuessed) };
+}
+
+// For teammates who have locked in: { guess, guesses }, from everyone else who has
+export function lockedPreview(room, team) {
+    const entry = room.hotSeat.teams[team];
+    const guesses = guessesOf(guessersOn(room, team), (p) => p.hasGuessed && p.currentGuess);
+    return entry && Object.keys(guesses).length ? { guess: orderFrom(entry, guesses), guesses } : null;
 }
 
 export function scoreTeamPosition(room, points) {

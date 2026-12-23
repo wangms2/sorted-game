@@ -147,3 +147,28 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Same for guesses and Sudden Death
 - [x] No error message when a lock-in lands just after the game moved on
 - [x] Tests, and a browser check of double taps, undo and reload
+
+# Comprehensive test, 2-20 players
+
+- [x] Full games at every size, solo and teams, all moods, with scores checked independently
+- [x] Full games with real browsers, and games with random drop-outs, removals, late joins and stray taps
+- [x] Ranking and guessing no longer wait for someone who dropped out
+- [x] 2 players: the game waits for the other player and says they're offline, and the second reveal can't get stuck
+- [x] Removed players are told, and sent to the title screen
+- [x] Someone who dropped out of the lobby can't block a 2-player game
+- [x] A malformed message or an error while handling one can't take the server down
+- [x] An early end stops the timer. Other people dropping out no longer restarts the reveal countdown
+- [x] Lobby settings carry over when the host leaves
+- [x] Removing a player and End Game ask first
+- [x] Bigger touch areas in the lobby, and full names on the reveal when there's room
+- [x] `test-dropouts.js`
+
+# One score box on the reveal
+
+- [x] Totals in one box at the bottom, with "+X" once all five cards are up. Same for teams and 2 players
+
+# How a team's guess is made
+
+- [x] After locking in: the spot each locked-in teammate gave every card, and the average
+- [x] An animation before each team's first reveal was built, then removed: the live view already explains it
+- [x] No "Change my order" on a guess made with teammates, so nobody can steer the average after seeing it

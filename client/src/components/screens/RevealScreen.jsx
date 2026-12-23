@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import CardText from '../ui/CardText.jsx';
@@ -6,23 +6,9 @@ import Button from '../ui/Button.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
 import GuessBadge from '../ui/GuessBadge.jsx';
 import Confetti from '../ui/Confetti.jsx';
+import CountUpNumber from '../ui/CountUpNumber.jsx';
+import PointsGained from '../ui/PointsGained.jsx';
 import { playerColor } from '../../utils/playerColors.js';
-
-function CountUpNumber({ value, prefix = '' }) {
-    const [display, setDisplay] = useState(0);
-    useEffect(() => {
-        if (value === 0) { setDisplay(0); return; }
-        let start = 0;
-        const step = Math.max(1, Math.ceil(value / 15));
-        const interval = setInterval(() => {
-            start = Math.min(start + step, value);
-            setDisplay(start);
-            if (start >= value) clearInterval(interval);
-        }, 30);
-        return () => clearInterval(interval);
-    }, [value]);
-    return <span className="animate-count-pop inline-block">{prefix}{display}</span>;
-}
 
 export default function RevealScreen() {
     const { room, isHost, isHotSeat, revealNext, advanceRound, players, myPlayer } = useGameState();
@@ -38,6 +24,7 @@ export default function RevealScreen() {
 
     // In coop, the spotlight (revealer) is the target player
     const targetPlayerId = hotSeat.targetPlayerId || hotSeat.playerId;
+    const nameWidth = players.length <= 4 ? 'max-w-28' : players.length <= 7 ? 'max-w-20' : 'max-w-16'; // full names when there's room
     const targetPlayer = room.players[targetPlayerId];
     const targetName = (isBonus ? room.players[room.hostId] : targetPlayer)?.name || 'Unknown';
     const assignment = hotSeat.assignment;
@@ -134,21 +121,22 @@ export default function RevealScreen() {
         });
     }
 
-    // Score entries — all players, ordered by playerOrder (spotlight order)
+    // Everyone's total, best first. This reveal's points are added once every card is up.
     const roundScores = hotSeat.roundScores || {};
     const scoreEntries = (room.playerOrder || [])
         .map((id) => {
             const p = room.players[id];
             if (!p) return null;
-            return {
-                id,
-                name: p.name,
-                roundPoints: roundScores[id] ?? 0,
-                totalScore: p.score,
-                isHotSeat: id === hotSeat.playerId,
-            };
+            const gained = roundScores[id] ?? 0;
+            const before = p.score - gained;
+            return { id, name: p.name, gained, before, total: allRevealed ? p.score : before };
         })
-        .filter(Boolean);
+        .filter(Boolean)
+        .sort((a, b) => b.total - a.total);
+
+    // 2 players share one score. Only the guesser earns points in each reveal.
+    const connectionGained = roundScores[guesserId] ?? 0;
+    const connectionBefore = players.reduce((sum, p) => sum + p.score, 0) - connectionGained;
 
     // What's next — find next eligible spotlight (skip guesserOnly/disconnected)
     const hotSeatIndex = room.hotSeatIndex;
@@ -200,6 +188,7 @@ export default function RevealScreen() {
         return `Perfect! ${list} got all 5${isMyRanking ? ' of yours' : ''}`;
     }
 
+    const countOf = (points) => slots.filter((slot) => slot.pointsEarned === points).length;
     const connectedCount = players.filter(p => p.connected).length;
     const readyCount = readyPlayers.size;
 
@@ -242,25 +231,6 @@ export default function RevealScreen() {
                         {isMyRanking || isBonus ? assignment?.prompt : <NamedPrompt assignment={assignment} playerId={targetPlayerId} />}
                     </h2>
                 </div>
-
-                {/* Compact scoreboard bar */}
-                <div className="bg-surface rounded-2xl px-3 py-2 mb-4 short:py-1.5 short:mb-2 flex items-center justify-center gap-x-2 gap-y-1.5 flex-wrap">
-                    {scoreEntries.map((entry) => (
-                        <div key={entry.id} className="flex items-center gap-1 rounded-lg px-1.5">
-                            <span
-                                className="text-xs font-medium truncate max-w-[4rem] text-white px-1.5 py-0.5 rounded"
-                                style={{ backgroundColor: playerColors[entry.id] || '#888' }}
-                            >
-                                {entry.name}
-                            </span>
-                            {entry.isHotSeat && <span className="text-brand-dark text-[10px]">&#x2605;</span>}
-                            <span className={`font-bold text-xs ${entry.roundPoints > 0 ? 'text-brand-dark' : 'text-charcoal/65'}`}>
-                                <CountUpNumber value={entry.roundPoints} prefix="+" />
-                            </span>
-                        </div>
-                    ))}
-                </div>
-
 
                 {/* Scale label + column legend */}
                 <div className="flex items-center gap-3 px-4 mb-2 short:mb-1 text-xs text-charcoal/65 font-medium">
@@ -366,64 +336,50 @@ export default function RevealScreen() {
                 )}
                 {perfectIds.length > 0 && (isMyRanking || perfectIds.includes(myId)) && <Confetti />}
 
-                {/* Post-reveal: total scores */}
-                {allRevealed && (
-                    <div className="space-y-3 mb-2">
-                        {isCoop ? (
-                            <>
-                                {/* Coop: show 2pt/1pt/0pt breakdown */}
-                                {(() => {
-                                    const counts = { 2: 0, 1: 0, 0: 0 };
-                                    for (const slot of slots) {
-                                        if (slot.revealed && slot.pointsEarned !== null) {
-                                            counts[slot.pointsEarned]++;
-                                        }
-                                    }
-                                    return (
-                                        <div className="bg-surface rounded-2xl px-3 py-1.5">
-                                            <div className="flex items-center justify-center gap-1">
-                                                <p className="text-center text-charcoal/65 text-xs font-medium">
-                                                    <span className="whitespace-nowrap">
-                                                        Connection Score: <span className="text-brand-dark font-bold">
-                                                            <CountUpNumber value={players.reduce((sum, p) => sum + p.score, 0)} />
-                                                        </span>
-                                                    </span>
-                                                    {' · '}
-                                                    <span className="whitespace-nowrap">{counts[2]} exact · {counts[1]} off by one · {counts[0]} missed</span>
-                                                </p>
-                                                {scoringButton}
-                                            </div>
-                                            {scoringHelp}
-                                        </div>
-                                    );
-                                })()}
-                            </>
-                        ) : (
-                            <div className="bg-surface rounded-2xl px-3 pt-1 pb-2.5">
-                                <div className="flex items-center justify-center gap-1">
-                                    <h3 className="text-charcoal/65 text-[10px] uppercase tracking-wide font-medium">Leaderboard</h3>
-                                    {scoringButton}
-                                </div>
-                                <div className="flex items-center justify-center gap-x-2 gap-y-1.5 flex-wrap">
-                                    {[...scoreEntries].sort((a, b) => b.totalScore - a.totalScore).map((entry) => (
-                                        <div key={entry.id} className="flex items-center gap-1">
-                                            <span
-                                                className="text-white text-xs font-medium truncate max-w-[4rem] px-1.5 py-0.5 rounded"
-                                                style={{ backgroundColor: playerColors[entry.id] || '#888' }}
-                                            >
-                                                {entry.name}
-                                            </span>
-                                            <span className="text-charcoal font-bold text-xs">
-                                                <CountUpNumber value={entry.totalScore} />
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                                {scoringHelp}
+                {/* Total scores */}
+                <div className="bg-surface rounded-2xl px-3 pt-1 pb-2.5 mb-2">
+                    {isCoop ? (
+                        <div className="flex items-center justify-center gap-1 -mb-1.5">
+                            <p className="text-center text-charcoal/65 text-xs font-medium">
+                                <span className="whitespace-nowrap">
+                                    Connection Score:{' '}
+                                    <span className="text-charcoal font-bold">
+                                        <CountUpNumber key={coopPhase} from={connectionBefore} value={connectionBefore + (allRevealed ? connectionGained : 0)} />
+                                    </span>{' '}
+                                    {allRevealed && <PointsGained points={connectionGained} />}
+                                </span>
+                                {allRevealed && (
+                                    <span className="block">{countOf(2)} exact · {countOf(1)} off by one · {countOf(0)} missed</span>
+                                )}
+                            </p>
+                            {scoringButton}
+                        </div>
+                    ) : (
+                        <>
+                            <div className="flex items-center justify-center gap-1">
+                                <h3 className="text-charcoal/65 text-[10px] uppercase tracking-wide font-medium">Leaderboard</h3>
+                                {scoringButton}
                             </div>
-                        )}
-                    </div>
-                )}
+                            <div className="flex items-center justify-center gap-x-3 gap-y-1.5 flex-wrap">
+                                {scoreEntries.map((entry) => (
+                                    <div key={entry.id} className="flex items-center gap-1">
+                                        <span
+                                            className={`text-white text-xs font-medium truncate ${nameWidth} px-1.5 py-0.5 rounded`}
+                                            style={{ backgroundColor: playerColors[entry.id] || '#888' }}
+                                        >
+                                            {entry.name}
+                                        </span>
+                                        <span className="text-charcoal font-bold text-xs">
+                                            <CountUpNumber key={hotSeat.playerId} from={entry.before} value={entry.total} />
+                                        </span>
+                                        {allRevealed && <PointsGained points={entry.gained} />}
+                                    </div>
+                                ))}
+                            </div>
+                        </>
+                    )}
+                    {scoringHelp}
+                </div>
 
                 {/* Next button — shown when all revealed */}
                 {allRevealed && (

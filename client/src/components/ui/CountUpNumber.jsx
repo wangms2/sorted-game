@@ -1,17 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
-export default function CountUpNumber({ value }) {
-    const [display, setDisplay] = useState(0);
+// Counts up to value when it changes. It starts at `from`, or pops in from 0 without one.
+export default function CountUpNumber({ value, from }) {
+    const [display, setDisplay] = useState(from ?? 0);
+    const shown = useRef(from ?? 0);
     useEffect(() => {
-        if (value === 0) { setDisplay(0); return; }
-        let start = 0;
-        const step = Math.max(1, Math.ceil(value / 20));
+        const show = (n) => { shown.current = n; setDisplay(n); };
+        if (value <= shown.current) { show(value); return; }
+        const step = Math.max(1, Math.ceil((value - shown.current) / 20));
         const interval = setInterval(() => {
-            start = Math.min(start + step, value);
-            setDisplay(start);
-            if (start >= value) clearInterval(interval);
+            show(Math.min(shown.current + step, value));
+            if (shown.current >= value) clearInterval(interval);
         }, 30);
         return () => clearInterval(interval);
     }, [value]);
-    return <span className="animate-count-pop inline-block">{display}</span>;
+    return <span className={`inline-block ${from === undefined ? 'animate-count-pop' : ''}`}>{display}</span>;
 }

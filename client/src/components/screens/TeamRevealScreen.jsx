@@ -5,19 +5,27 @@ import CardText from '../ui/CardText.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
 import GuessBadge from '../ui/GuessBadge.jsx';
 import Confetti from '../ui/Confetti.jsx';
+import CountUpNumber from '../ui/CountUpNumber.jsx';
+import PointsGained from '../ui/PointsGained.jsx';
 import { TEAMS } from '../../utils/teams.js';
 
 const CARDS = 5;
 const NEXT = { turn: 'Next Turn', duel: 'Sudden Death', end: 'See Final Results' };
 
-// Two team names with a number each. Without a number, that team hasn't had its reveal yet.
-function TeamScores({ points, prefix = '', className = '' }) {
+// Each team's total, and what it gained this turn once its reveal is done (null until then).
+// Sudden Death has no totals, only this turn's points.
+function TeamScores({ scores, gained }) {
     return (
-        <div className={`grid grid-cols-2 gap-3 ${className}`}>
+        <div className="grid grid-cols-2 gap-3">
             {TEAMS.map((team, i) => (
-                <div key={team.name} className="flex items-center justify-center gap-2 rounded-xl overflow-hidden text-white font-display text-lg px-2 py-1" style={{ backgroundColor: team.color }}>
+                <div key={team.name} className="flex items-center justify-center gap-2 rounded-xl text-white font-display text-lg px-2 py-1" style={{ backgroundColor: team.color }}>
                     {team.name}
-                    {points[i] !== null && <span key={points[i]} className="animate-roll">{prefix}{points[i]}</span>}
+                    {scores ? (
+                        <>
+                            <CountUpNumber from={scores[i] - gained[i]} value={scores[i]} />
+                            <PointsGained points={gained[i]} className="text-white" />
+                        </>
+                    ) : gained[i] !== null && <span className="animate-roll">+{gained[i]}</span>}
                 </div>
             ))}
         </div>
@@ -43,6 +51,8 @@ export default function TeamRevealScreen() {
     const isDone = revealIndex >= CARDS;
     const cards = Object.fromEntries((hotSeat.cards || []).map((c) => [c.id, c]));
     const spotlight = room.players[hotSeat.playerId];
+    const gained = teamPoints.map((p, i) => (revealing.includes(i) && (i !== team || isDone) ? p : null));
+    const scores = teamGame.scores.map((s, i) => s - teamPoints[i] + gained[i]);
     const isTurnOver = isDone && !nextId;
     const isPerfect = isDone && teamPoints[team] === CARDS * 2;
     const hasWon = isDuel && isTurnOver;
@@ -65,8 +75,6 @@ export default function TeamRevealScreen() {
                         {isHotSeat ? hotSeat.assignment?.prompt : <NamedPrompt assignment={hotSeat.assignment} playerId={hotSeat.playerId} />}
                     </h2>
                 </div>
-
-                <TeamScores points={teamPoints.map((p, i) => (revealing.includes(i) ? p : null))} prefix="+" className="mb-4 short:mb-2.5" />
 
                 <div className="space-y-3 short:space-y-2 mb-3">
                     {Array.from({ length: CARDS }, (_, spot) => {
@@ -99,7 +107,7 @@ export default function TeamRevealScreen() {
                 </div>
 
                 {!isDone && (
-                    <p className="text-center text-charcoal/65 font-medium">
+                    <p className="text-center text-charcoal/65 font-medium mb-4 short:mb-2.5">
                         {isHotSeat ? `Tap number ${CARDS - revealIndex} to reveal it` : `Waiting for ${spotlight?.name || 'someone'} to reveal...`}
                     </p>
                 )}
@@ -126,14 +134,20 @@ export default function TeamRevealScreen() {
                                 )}
                             </div>
                         )}
-                        {!isDuel && isTurnOver && (
-                            <div className="bg-surface rounded-2xl px-3 pt-1.5 pb-3">
-                                <h3 className="text-center text-charcoal/65 text-[10px] uppercase tracking-wide font-medium mb-1">
-                                    Leaderboard{turnsLeft > 0 && ` · ${turnsLeft} ${turnsLeft === 1 ? 'turn' : 'turns'} left`}
-                                </h3>
-                                <TeamScores points={teamGame.scores} />
-                            </div>
-                        )}
+                    </>
+                )}
+
+                <div className={`bg-surface rounded-2xl px-3 pb-3 ${isDuel ? 'pt-3' : 'pt-1.5'}`}>
+                    {!isDuel && (
+                        <h3 className="text-center text-charcoal/65 text-[10px] uppercase tracking-wide font-medium mb-1">
+                            Leaderboard{isTurnOver && turnsLeft > 0 && ` · ${turnsLeft} ${turnsLeft === 1 ? 'turn' : 'turns'} left`}
+                        </h3>
+                    )}
+                    <TeamScores scores={isDuel ? null : scores} gained={gained} />
+                </div>
+
+                {isDone && (
+                    <>
                         {(hasWon ? winner === myPlayer.team : isPerfect && team === myPlayer.team) && <Confetti />}
                         <div className="mt-4 short:mt-3">
                             {ready.includes(myPlayer.id) ? (

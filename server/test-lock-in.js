@@ -161,11 +161,14 @@ async function teams() {
             const guessers = all.filter((s) => !spotlights.includes(s));
             const guess = (s) => s.emit('submit_guess', { guess: s.room.hotSeat.cards.map((card) => card.id) });
             if (!checkedGuess) {
-                guess(guessers[0]);
-                await until('locked', () => me(guessers[0]).hasGuessed);
-                guessers[0].emit('unlock');
-                await until('unlocked', () => !me(guessers[0]).hasGuessed);
-                check('a teammate can take back their guess', true);
+                const alone = guessers.find((s) => guessers.filter((g) => me(g).team === me(s).team).length === 1);
+                const shared = guessers.find((s) => me(s).team !== me(alone).team);
+                [alone, shared].forEach(guess);
+                await until('locked', () => me(alone).hasGuessed && me(shared).hasGuessed);
+                [alone, shared].forEach((s) => s.emit('unlock'));
+                await until('unlocked', () => !me(alone).hasGuessed);
+                await wait(80);
+                check('a guess can be taken back by a team\'s only guesser, but not with teammates', me(shared).hasGuessed);
                 checkedGuess = true;
             }
             guessers.forEach(guess);
