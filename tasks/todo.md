@@ -171,3 +171,4 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 - [x] After locking in: the spot each locked-in teammate gave every card, and the average
 - [x] An animation before each team's first reveal was built, then removed: the live view already explains it
+- [x] No "Change my order" on a guess made with teammates, so nobody can steer the average after seeing it

@@ -5,6 +5,7 @@ import { scoreGuesserPosition, tally } from './scoring.js';
 import {
     usesTeams, checkTeams, startTeamGame, nextSpotlights, needsTeamDuel, duelSpotlights, setSpotlights, replaceSpotlights,
     guessTarget, setTeamGuesses, scoreTeamPosition, isLastReveal, showNextReveal, settleTeamDuel, turnsLeft,
+    isGuessFinal,
 } from './teams.js';
 
 export { scoreGuesserPosition };
@@ -117,8 +118,8 @@ export function unlock(room, socketId) {
         Object.assign(player, { draftRanking: player.ranking, ranking: null, hasRanked: false });
         return true;
     }
-    // Not for a team's Spotlight player: once they lock in, they can see their team's guess
-    if (room.phase === 'guessing' && player?.hasGuessed && player.currentGuess) {
+    // Not for a team's Spotlight player, or teammates guessing together: they can see their team's guess
+    if (room.phase === 'guessing' && player?.hasGuessed && player.currentGuess && !isGuessFinal(room, player)) {
         Object.assign(player, { draftGuess: player.currentGuess, currentGuess: null, hasGuessed: false });
         return true;
     }

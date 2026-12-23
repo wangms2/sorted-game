@@ -180,6 +180,10 @@ export function guessTarget(room, player) {
 
 const guessersOn = (room, team) => teamOf(room, team).filter((p) => !p.inSpotlight);
 
+// Locking in shows a team guess to whoever made it with others, so it's final: nobody can
+// change theirs to steer the average
+export const isGuessFinal = (room, player) => !!room.teamGame && guessersOn(room, player.team).some((p) => p !== player && !p.pendingMidGameChoice);
+
 // Everyone has guessed: settle each team's order
 export function setTeamGuesses(room) {
     for (const team of room.hotSeat.order) {

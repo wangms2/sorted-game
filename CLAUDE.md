@@ -57,7 +57,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 4. **Hot Seat Cycle** – For each player:
    - **Guessing Phase** – Other players see hot seat's cards + scale, guess ranking.
    - **Reveal Phase** – Hot seat reveals cards one at a time, scores awarded incrementally.
-   - **Locking in** (`LockInButton.jsx`, `UnlockButton.jsx`, `unlock` in `gameEngine.js`): if no card was moved, the button asks "Keep this order?" first. "Change my order" takes a lock-in back until everyone has locked in. Not for a team's Spotlight player on a second turn, who can see their team's guess once locked in.
+   - **Locking in** (`LockInButton.jsx`, `UnlockButton.jsx`, `unlock` in `gameEngine.js`): if no card was moved, the button asks "Keep this order?" first. "Change my order" takes a lock-in back until everyone has locked in. Not for anyone who can see their team's guess once locked in: teammates guessing together (`isGuessFinal`), and a Spotlight player on a second turn.
 5. **Between rounds** (`scores` phase, `ScoresScreen.jsx`) – Leaderboard with places moved this round, until the host starts the next round. Not after the last round, and not in team games, which have turns instead of rounds.
 6. **Game End** – After all rounds, final scoreboard, option to Play Again.
 

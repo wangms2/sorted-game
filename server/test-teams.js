@@ -250,8 +250,8 @@ async function fullGame() {
     await until('both', () => a.preview[own].guesses[b.id]);
     check('then it counts toward the average', a.preview[own].guesses[b.id].join() === other.join() && b.preview[own].guesses[a.id].join() === draft.join());
     b.emit('unlock');
-    await until('taken back', () => !a.preview[own].guesses[b.id]);
-    check('and goes away if they change it', a.preview[own].guess.join() === draft.join());
+    await wait(400);
+    check('and nobody can change theirs after seeing it', me(b).hasGuessed && a.preview[own].guesses[b.id].join() === other.join());
     const wrong = me(a).cards.map((c) => c.id); // a's own cards, from another pair
     a.emit('sync_guess', { guess: wrong });
     b.emit('submit_guess', { guess: wrong });

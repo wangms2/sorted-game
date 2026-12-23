@@ -63,6 +63,9 @@ export default function GuessingScreen() {
     // Everyone on their team who has locked in
     const preview = teamPreview?.guesses && (guesserCount > 1 || Object.keys(teamPreview.guesses).length > 1) ? teamPreview : null;
 
+    // They can see their teammates' guesses now, so changing theirs could steer the average
+    const isFinal = team && players.some((p) => p.team === myPlayer.team && p.id !== myPlayer.id && p.id !== hotSeat.playerId && !p.pendingMidGameChoice);
+
     // After locking in, show waiting state
     if (hasGuessed) {
         const unguessed = players.filter(
@@ -102,7 +105,7 @@ export default function GuessingScreen() {
                         </div>
                     )}
 
-                    {myPlayer.currentGuess && <div className="mt-6 short:mt-4"><UnlockButton /></div>}
+                    {myPlayer.currentGuess && !isFinal && <div className="mt-6 short:mt-4"><UnlockButton /></div>}
                 </Card>
             </PageLayout>
         );
