@@ -41,6 +41,7 @@ import {
 } from './gameEngine.js';
 import { MOODS } from './deckManager.js';
 import { shuffleTeams, teamPreview, lockedPreview } from './teams.js';
+import { defaultRounds } from './rounds.js';
 import { draftOrder, lockOrder, unlockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, readyAfterSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
 import { safely } from './safely.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
@@ -207,7 +208,7 @@ io.on('connection', (socket) => {
 
         // Use pendingSettings (already validated via UPDATE_SETTINGS), with fallback to event payload
         const pending = room.pendingSettings || {};
-        const finalRounds = typeof totalRounds === 'number' ? totalRounds : (pending.totalRounds || 1);
+        const finalRounds = typeof totalRounds === 'number' ? totalRounds : (pending.totalRounds ?? defaultRounds(room));
         const finalTimer = typeof timerSeconds === 'number' ? timerSeconds : (pending.timerSeconds ?? 60);
 
         // Apply timer setting if provided (0 = no timer)
@@ -218,7 +219,6 @@ io.on('connection', (socket) => {
         }
 
         room.settings.mood = pending.mood || 'mix';
-        room.settings.turnsPerTeam = pending.turnsPerTeam || 5;
 
         // With 2 players here, it's a 2-player game. Anyone who dropped out of the lobby can't be part of it.
         const away = Object.values(room.players).filter((p) => !p.connected);
@@ -251,10 +251,10 @@ io.on('connection', (socket) => {
         if (room.hostId !== socket.id) return;
         if (room.phase !== 'lobby') return;
 
-        const { totalRounds, timerSeconds, mood, teams, turnsPerTeam } = data || {};
-        if (!room.pendingSettings) room.pendingSettings = { totalRounds: 1, timerSeconds: 60, mood: 'mix' };
+        const { totalRounds, timerSeconds, mood, teams } = data || {};
+        if (!room.pendingSettings) room.pendingSettings = { totalRounds: null, timerSeconds: 60, mood: 'mix' };
 
-        if (typeof totalRounds === 'number' && totalRounds >= 1 && totalRounds <= 10) {
+        if (Number.isInteger(totalRounds) && totalRounds >= 1 && totalRounds <= 10) {
             room.pendingSettings.totalRounds = totalRounds;
         }
         const allowedTimers = [0, 30, 45, 60, 90, 120];
@@ -265,9 +265,6 @@ io.on('connection', (socket) => {
             room.pendingSettings.mood = mood;
         }
         if (typeof teams === 'boolean') room.pendingSettings.teams = teams;
-        if (Number.isInteger(turnsPerTeam) && turnsPerTeam >= 1 && turnsPerTeam <= 10) {
-            room.pendingSettings.turnsPerTeam = turnsPerTeam;
-        }
 
         emitRoomUpdate(io, room);
     });

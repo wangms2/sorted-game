@@ -19,13 +19,6 @@ const TIMER_OPTIONS = [
 
 const ROUND_OPTIONS = [1, 2, 3].map((n) => ({ val: n, label: n }));
 
-// Spotlight turns per team
-const LENGTH_OPTIONS = [
-    { val: 3, label: 'Short' },
-    { val: 5, label: 'Medium' },
-    { val: 7, label: 'Long' },
-];
-
 const MOOD_OPTIONS = [
     { val: 'new_friends', label: 'New Friends', hint: 'More casual, more lighthearted' },
     { val: 'mix', label: 'Mix', hint: 'A bit of everything' },
@@ -40,10 +33,10 @@ function estimateMinutes(playerCount, rounds, timerSeconds, mood) {
     return Math.round((perRound * rounds) / 60);
 }
 
-// Everyone ranks once, then each turn is one guess and two reveals
-function estimateTeamMinutes(turns, timerSeconds) {
+// Everyone ranks, then each turn is one guess and two reveals
+function estimateTeamMinutes(turnsPerRound, rounds, timerSeconds) {
     const timerDuration = timerSeconds || 60;
-    return Math.round((timerDuration + turns * (timerDuration + 2 * 135)) / 60);
+    return Math.round((rounds * (timerDuration + turnsPerRound * (timerDuration + 2 * 135))) / 60);
 }
 
 // A name in the lobby. Team columns have no room for a "Host" tag, so the host's name is orange there.
@@ -85,10 +78,9 @@ function PlayerTag({ player, isSmall, onMove }) {
 
 export default function LobbyScreen() {
     const { room, isHost, players, playerCount, startGame, updateSettings, leaveRoom, setTeam, shuffleTeams } = useGameState();
-    const pending = room?.pendingSettings || { totalRounds: 1, timerSeconds: 60, mood: 'mix', teams: false, turnsPerTeam: 5 };
-    const [totalRounds, setTotalRounds] = useState(pending.totalRounds);
+    const pending = room?.pendingSettings || { totalRounds: null, timerSeconds: 60, mood: 'mix', teams: false };
+    const [totalRounds, setTotalRounds] = useState(pending.totalRounds); // null until the host picks
     const [teams, setTeams] = useState(pending.teams);
-    const [turnsPerTeam, setTurnsPerTeam] = useState(pending.turnsPerTeam);
     const [timerSeconds, setTimerSeconds] = useState(pending.timerSeconds);
     const [mood, setMood] = useState(pending.mood || 'mix');
     const [rulesOpen, setRulesOpen] = useState(false);
@@ -105,20 +97,19 @@ export default function LobbyScreen() {
         if (isHost) return;
         setTotalRounds(pending.totalRounds);
         setTeams(pending.teams);
-        setTurnsPerTeam(pending.turnsPerTeam);
         setTimerSeconds(pending.timerSeconds);
         setMood(pending.mood);
-    }, [isHost, pending.totalRounds, pending.teams, pending.turnsPerTeam, pending.timerSeconds, pending.mood]);
+    }, [isHost, pending.totalRounds, pending.teams, pending.timerSeconds, pending.mood]);
 
     // Host: broadcast settings changes to server
     useEffect(() => {
         if (isHost) {
-            updateSettings({ totalRounds, timerSeconds, mood, teams, turnsPerTeam });
+            updateSettings({ totalRounds, timerSeconds, mood, teams });
         }
-    }, [isHost, totalRounds, timerSeconds, mood, teams, turnsPerTeam, updateSettings]);
+    }, [isHost, totalRounds, timerSeconds, mood, teams, updateSettings]);
 
     // The host sees their own taps right away
-    const active = isHost ? { totalRounds, timerSeconds, mood, teams, turnsPerTeam } : pending;
+    const active = isHost ? { totalRounds, timerSeconds, mood, teams } : pending;
     const activeMood = active.mood;
 
     const isCrowded = playerCount >= 7; // smaller name tags, so Start Game stays on screen
@@ -128,7 +119,10 @@ export default function LobbyScreen() {
     const usesTeams = room.usesTeams;
     const teamSizes = TEAMS.map((_, i) => players.filter((p) => p.team === i).length);
     const smallestTeam = Math.min(...teamSizes);
-    const turns = Math.max(active.turnsPerTeam, ...teamSizes); // long enough for everyone to have one
+    const rounds = active.totalRounds ?? room.defaultRounds;
+    const minutes = (count) => (usesTeams
+        ? estimateTeamMinutes(Math.max(...teamSizes), count, active.timerSeconds)
+        : estimateMinutes(playerCount, count, active.timerSeconds, activeMood));
 
     const shareURL = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
 
@@ -191,7 +185,7 @@ export default function LobbyScreen() {
                                 <p className="mt-3">
                                     Each turn, one player per team is in the Spotlight and their teammates guess their ranking. Everyone guesses on their own phone, and the team&apos;s guesses are averaged into one.{' '}
                                     <span className="font-semibold text-brand-dark">+2</span> for a card in the right spot,{' '}
-                                    <span className="font-semibold text-brand-dark">+1</span> if it&apos;s one spot off. Everyone gets at least one turn, and the highest score wins.
+                                    <span className="font-semibold text-brand-dark">+1</span> if it&apos;s one spot off. A round lasts until everyone has had a turn, and the highest score wins.
                                 </p>
                             ) : (
                                 <>
@@ -264,12 +258,8 @@ export default function LobbyScreen() {
                 <div className="space-y-4 short:space-y-2.5">
                     {/* Rounds */}
                     <div>
-                        <label className="text-charcoal/65 text-sm block mb-1 font-medium">{usesTeams ? 'Length' : 'Rounds'}</label>
-                        {usesTeams ? (
-                            <CountPicker key="turns" label="number of turns per team" options={LENGTH_OPTIONS.map((o) => ({ ...o, isOff: o.val < Math.max(...teamSizes) }))} value={turns} onChange={isHost ? setTurnsPerTeam : undefined} />
-                        ) : (
-                            <CountPicker key="rounds" label="number of rounds" options={ROUND_OPTIONS} value={active.totalRounds} onChange={isHost ? setTotalRounds : undefined} />
-                        )}
+                        <label className="text-charcoal/65 text-sm block mb-1 font-medium">Rounds</label>
+                        <CountPicker label="number of rounds" options={ROUND_OPTIONS} value={rounds} onChange={isHost ? setTotalRounds : undefined} />
                     </div>
 
                     {/* Mood */}
@@ -311,14 +301,7 @@ export default function LobbyScreen() {
                     {/* Time estimate */}
                     {playerCount >= 2 && (
                         <p className="text-charcoal/65 text-xs text-center font-medium">
-                            {usesTeams ? (
-                                `~${estimateTeamMinutes(turns, active.timerSeconds)} min · ${turns} Spotlight turns per team`
-                            ) : (
-                                <>
-                                    ~{estimateMinutes(playerCount, active.totalRounds, active.timerSeconds, activeMood)} min
-                                    {active.totalRounds > 1 ? ` · ~${estimateMinutes(playerCount, 1, active.timerSeconds, activeMood)} min/round` : ''}
-                                </>
-                            )}
+                            ~{minutes(rounds)} min{rounds > 1 ? ` · ~${minutes(1)} min/round` : ''}
                         </p>
                     )}
 

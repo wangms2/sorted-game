@@ -99,9 +99,6 @@ async function saveGame(room, isOver) {
         if (player.statsGameId !== id) Object.assign(player, { statsGameId: id, statsSeat: room.statsGame.seats++ });
     }
     const { teamGame } = room;
-    const rounds = teamGame
-        ? Math.max(room.settings.turnsPerTeam, ...teamGame.turns, ...[0, 1].map((team) => players.filter((p) => p.team === team && !p.guesserOnly).length))
-        : room.totalRounds;
     const isFinished = isOver && !room.endedEarly;
     const won = isFinished ? winners(room, players) : [];
     const seconds = isOver ? Math.round(((room.endedAt || Date.now()) - startedAt) / 1000) : null;
@@ -109,7 +106,7 @@ async function saveGame(room, isOver) {
         sql: `INSERT INTO games (id, day, started_at, players, rounds, mood, mode, timer, seconds, finished, team_scores) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (id) DO UPDATE SET players = excluded.players, seconds = excluded.seconds, finished = excluded.finished, team_scores = excluded.team_scores`,
         params: [
-            id, dayFormat.format(startedAt), new Date(startedAt).toISOString(), room.statsGame.seats, rounds, room.settings.mood,
+            id, dayFormat.format(startedAt), new Date(startedAt).toISOString(), room.statsGame.seats, room.totalRounds, room.settings.mood,
             teamGame ? 'teams' : room.mode === 'coop' ? 'coop' : 'solo', room.settings.guessingTimerSeconds,
             seconds, Number(isFinished), teamGame && isOver ? JSON.stringify(teamGame.scores) : null,
         ],
