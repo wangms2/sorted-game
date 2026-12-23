@@ -79,3 +79,4 @@ Removing the Spotlight player crashed the server for every room, because the rev
 - When a screen starts showing other people's choices, check what they can still change. Teammates' guesses appeared after locking in while "Change my order" was still there, so the average could be steered. The user spotted it.
 
 - **Cards that mean the same thing:** after writing or changing a deck, read all 25 cards together and replace any that give the same answer in other words. Checking for duplicate text doesn't find these.
+- **Silly decks:** the ghost roommate deck was cut because the question needed explaining, nobody would want any of the options, and it repeated the roommate deck. Check all three before adding one, and replace any card a player would have to ask about.

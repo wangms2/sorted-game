@@ -129,7 +129,7 @@ export default {
         'Adding a heartfelt card',
         'Skipping the card',
         'Tossing it in a gift bag',
-        'Picking an inside joke',
+        'Giving something funny',
         'Sending flowers',
         'Ordering online at 11 PM',
         'Liking it too much to give away',

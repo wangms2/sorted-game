@@ -43,6 +43,11 @@ A player should know what to rank after one read.
 8. **Second person.** "Your fears", not "My fears", except in quoted lines.
 9. **Few brands or dated references** unless the deck is about them (Nostalgia, Apps).
 10. **Distinct.** Twenty-five different ideas, not three ideas reworded. If someone could shrug and say two cards are the same answer ("Silence" and "Nobody talking to you"), replace one. The build can't catch this, so read the whole deck.
+11. **Clear on one read.** If anyone would ask "what does that mean?", replace the card ("One who slams just one door", "Being untagged"). Funny is fine, a puzzle isn't.
+
+Before adding a silly deck, check that:
+- it isn't an ordinary question another deck already asks, in a costume. "Ghost roommates" was the roommate habits deck again.
+- "most want" has options someone could actually want.
 
 ## Personal decks
 

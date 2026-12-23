@@ -210,3 +210,5 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] The host can continue without the others in solo too
 - [x] Your own cards start in a random order instead of the deck's
 - [x] Team games: the revealer picks which card to show next, as in solo. Bonus round and tie-breakers stay 5th to 1st
+- [x] Ghost roommate deck replaced with stores, and 51 unclear cards reworded across the other decks
+- [x] Sudden Death reveal: score bars that fill toward 10, with who picked each player underneath if anyone did
