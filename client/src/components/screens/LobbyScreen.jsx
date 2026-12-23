@@ -46,25 +46,28 @@ function estimateTeamMinutes(turns, timerSeconds) {
     return Math.round((timerDuration + turns * (timerDuration + 2 * 135)) / 60);
 }
 
-// A name in the lobby. The host can remove people, and with onMove, tap a name to switch its team.
+// A name in the lobby. Team columns have no room for a "Host" tag, so the host's name is orange there.
+// The host can remove people, and with onMove, tap a name to switch its team.
 function PlayerTag({ player, isSmall, onMove }) {
     const { room, isHost, kickPlayer } = useGameState();
     const canRemove = isHost && player.id !== room.hostId;
+    const isRoomHost = player.id === room.hostId;
+    const isOrange = isRoomHost && room.usesTeams;
     const Name = onMove ? 'button' : 'span';
     return (
         <li
-            className={`flex items-center gap-1.5 max-w-full bg-surface rounded-xl ${isSmall ? 'h-8 text-sm' : 'h-9'} ${canRemove ? '' : 'pr-3'} ${!player.connected ? 'opacity-40' : ''}`}
+            className={`flex items-center gap-1.5 max-w-full rounded-xl ${isOrange ? 'bg-brand' : 'bg-surface'} ${isSmall ? 'h-8 text-sm' : 'h-9'} ${canRemove ? '' : isOrange ? 'pr-2.5' : 'pr-3'} ${!player.connected ? 'opacity-40' : ''}`}
         >
             <Name
                 onClick={onMove}
                 aria-label={onMove ? `Move ${player.name} to the other team` : undefined}
                 className={`h-full flex items-center min-w-0 text-charcoal font-medium ${isSmall ? 'pl-2.5' : 'pl-3'} ${onMove ? 'cursor-pointer active:scale-95 transition-transform' : ''}`}
             >
-                <span className={`truncate ${isSmall ? 'max-w-24' : ''}`}>{player.name}</span>
+                <span className={`truncate ${isSmall ? 'max-w-28' : ''}`}>{player.name}</span>
             </Name>
             {!player.connected && <span className="text-xs text-charcoal/65 font-medium">offline</span>}
-            {player.id === room.hostId && (
-                <span className="text-xs bg-brand text-charcoal px-2 py-0.5 rounded-lg font-medium">Host</span>
+            {isRoomHost && (
+                <span className={isOrange ? 'sr-only' : 'text-xs bg-brand text-charcoal px-2 py-0.5 rounded-lg font-medium'}>Host</span>
             )}
             {canRemove && (
                 <ConfirmButton
