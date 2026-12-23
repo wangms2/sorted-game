@@ -4,7 +4,7 @@
 // Cards here are things said to or by someone, titles or songs, so "you" stays.
 const KEEP_AS_IS = new Set([
     'compliments', 'hard_to_admit', 'advice', 'icebreakers', 'excuses', 'karaoke',
-    'last_words', 'warning_label', 'catchphrase', 'life_movie', 'childhood_games',
+    'last_words', 'warning_label', 'catchphrase', 'life_movie', 'childhood_games', 'life_lessons',
 ]);
 
 // Cards that need their own wording, mostly because they already say "they" or "them".

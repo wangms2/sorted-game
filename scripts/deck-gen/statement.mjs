@@ -11,11 +11,13 @@ const TOPIC_OVERRIDES = {
     group_job: 'what the group counts on {name} for most',
     who_to_call: 'which crisis the group should call {name} for first',
     unread_message: "why {name} most likely didn't text back",
+    misunderstood: 'what people misunderstand most about {name}',
 };
 
 const FACT_OVERRIDES = {
     time_travel: 'is the time {name} would most want to visit',
     who_to_call: 'is the crisis the group should call {name} for first',
+    life_lessons: 'is the life lesson that took {name} longest to learn',
 };
 
 // "most wish to be" -> "most wishes to be"

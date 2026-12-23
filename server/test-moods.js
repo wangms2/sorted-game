@@ -60,11 +60,11 @@ function playGames(mood, count) {
     }
     return room.usedDeckIds;
 }
-const total = deckData.decks.length; // 165, so 33 games of 5 players
-const everyDeck = playGames('mix', total / 5 + 1);
+const total = deckData.decks.length;
+const everyDeck = playGames('mix', Math.ceil(total / 5) + 1);
 check('every deck is dealt once before any repeats', new Set(everyDeck.slice(0, total)).size === total);
 check('then the oldest come back first',
-    everyDeck.slice(total).sort().join() === everyDeck.slice(0, 5).sort().join());
+    everyDeck.slice(total).every((id) => everyDeck.indexOf(id) < everyDeck.length - total));
 const closeGames = playGames('close_friends', personalCount / 5);
 check('Close Friends gets through every personal deck across games',
     allUnique(closeGames) && closeGames.every((id) => isPersonal.get(id)));

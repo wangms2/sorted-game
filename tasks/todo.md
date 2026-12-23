@@ -217,3 +217,8 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 - [x] "How was your game?" on the final results opens a box to write in. It stays open if someone taps Play Again
 - [x] Saved in D1 with the nickname and game, and shown on the admin page (peanut-landing)
+
+# More insightful questions
+
+- [x] Four new deep questions, in every mood: misunderstood, life lessons, wanting more of, feeling like yourself
+- [x] Existing decks and how they're dealt stay as they were

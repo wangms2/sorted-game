@@ -57,6 +57,10 @@ export const DECK_SPECS = [
   { id: 'getting_older', label: 'Getting Older', tier: 'deep', prompt: 'What do you look forward to most about getting older?', named: 'What does {name} look forward to most about getting older?' },
   { id: 'raising_kids', label: 'Raising Kids', tier: 'deep', prompt: 'What would you most want to teach a kid?', named: 'What would {name} most want to teach a kid?' },
   { id: 'work_meaning', label: 'Meaningful Work', tier: 'deep', prompt: 'What would matter most to you in a job?', named: 'What would matter most to {name} in a job?' },
+  { id: 'misunderstood', label: 'Misunderstood', tier: 'deep', prompt: 'What do people misunderstand most about you?', named: 'What do people misunderstand most about {name}?' },
+  { id: 'life_lessons', label: 'Life Lessons', tier: 'deep', prompt: 'Which life lesson took you longest to learn?', named: 'Which life lesson took {name} longest to learn?' },
+  { id: 'more_of', label: 'More Of', tier: 'deep', prompt: 'What do you most want more of in your life?', named: 'What does {name} most want more of in life?' },
+  { id: 'most_yourself', label: 'Most Yourself', tier: 'deep', prompt: 'When do you feel most like yourself?', named: 'When does {name} feel most like themselves?' },
   // -------------------- MID
   { id: 'pet_peeves', label: 'Pet Peeves', tier: 'mid', prompt: 'What annoys you most?', named: 'What annoys {name} most?' },
   { id: 'awkward_moments', label: 'Awkward Moments', tier: 'mid', prompt: 'Which awkward moment would you dread most?', named: 'Which awkward moment would {name} dread most?' },

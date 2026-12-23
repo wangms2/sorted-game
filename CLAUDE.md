@@ -45,7 +45,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `deckManager.js` – Card dealing, round assignment
   - `stats.js` – Records daily unique players/games, and each game (`games`, `game_players`: settings, length, whether it finished, nicknames, scores), in Cloudflare D1 via its REST API. Nicknames are deleted after a year. Also saves feedback (`feedback`), sent from "How was your game?" on the final results (`FeedbackBox.jsx`). Shown on the shared admin page in the `peanut-landing` repo
 - `shared/` – Shared between client and server
-  - `deck.json` – 4,125 cards (165 decks × 25 cards). **Generated** — edit `scripts/deck-gen/` and run `npm run deck:build`.
+  - `deck.json` – 4,225 cards (169 decks × 25 cards). **Generated** — edit `scripts/deck-gen/` and run `npm run deck:build`.
   - `socketEvents.js` – Event constants (ESM)
 - `PLAN.md` – Full technical plan with detailed game flow, data model, and implementation phases
 - **ESM everywhere** – All `package.json` files have `"type": "module"`; use ES6 imports/exports.

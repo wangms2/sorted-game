@@ -77,7 +77,7 @@ Set these environment variables on the server:
 │   ├── deckManager.js # Card dealing
 │   └── stats.js       # Daily player counts, written to Cloudflare D1
 ├── shared/
-│   ├── deck.json      # 4,125 cards (165 decks x 25 cards), generated
+│   ├── deck.json      # 4,225 cards (169 decks x 25 cards), generated
 │   └── socketEvents.js
 ├── PLAN.md           # Full technical plan
 └── Procfile          # Deployment
@@ -86,7 +86,7 @@ Set these environment variables on the server:
 ## Game Features
 
 - **Different content per player** — Each player gets a unique deck each round
-- **165 decks** spanning deep (love languages, values), mid (habits, group roles, petty grudges) and light (foods, silly hypotheticals) themes
+- **169 decks** spanning deep (love languages, values), mid (habits, group roles, petty grudges) and light (foods, silly hypotheticals) themes
 - **Mood setting** in the lobby: New Friends skips personal decks, Close Friends deals them first, Mix uses everything
 - **Reconnection** — Session tokens allow rejoining after refresh or disconnect (60s grace period)
 - **Auto-reveal** — If the Spotlight player disconnects, cards auto-reveal after 10 seconds

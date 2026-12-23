@@ -4706,6 +4706,482 @@
       ]
     },
     {
+      "id": "misunderstood",
+      "label": "Misunderstood",
+      "prompt": "What do people misunderstand most about you?",
+      "named": "What do people misunderstand most about {name}?",
+      "fact": "is what people misunderstand most about {name}",
+      "list": "what people misunderstand about {name}",
+      "tier": "deep",
+      "personal": false,
+      "cards": [
+        {
+          "id": "misunderstood_01",
+          "text": "Your quiet moods",
+          "guessText": "Their quiet moods"
+        },
+        {
+          "id": "misunderstood_02",
+          "text": "Your jokes",
+          "guessText": "Their jokes"
+        },
+        {
+          "id": "misunderstood_03",
+          "text": "How much you care",
+          "guessText": "How much they care"
+        },
+        {
+          "id": "misunderstood_04",
+          "text": "Your resting face",
+          "guessText": "Their resting face"
+        },
+        {
+          "id": "misunderstood_05",
+          "text": "How confident you are",
+          "guessText": "How confident they are"
+        },
+        {
+          "id": "misunderstood_06",
+          "text": "Your short texts",
+          "guessText": "Their short texts"
+        },
+        {
+          "id": "misunderstood_07",
+          "text": "Why you cancel plans",
+          "guessText": "Why they cancel plans"
+        },
+        {
+          "id": "misunderstood_08",
+          "text": "How much alone time you need",
+          "guessText": "How much alone time they need"
+        },
+        {
+          "id": "misunderstood_09",
+          "text": "How competitive you are",
+          "guessText": "How competitive they are"
+        },
+        {
+          "id": "misunderstood_10",
+          "text": "How sensitive you are",
+          "guessText": "How sensitive they are"
+        },
+        {
+          "id": "misunderstood_11",
+          "text": "What you do all day",
+          "guessText": "What they do all day"
+        },
+        {
+          "id": "misunderstood_12",
+          "text": "Your taste in music",
+          "guessText": "Their taste in music"
+        },
+        {
+          "id": "misunderstood_13",
+          "text": "Your sense of style",
+          "guessText": "Their sense of style"
+        },
+        {
+          "id": "misunderstood_14",
+          "text": "How hard you work",
+          "guessText": "How hard they work"
+        },
+        {
+          "id": "misunderstood_15",
+          "text": "Your honesty",
+          "guessText": "Their honesty"
+        },
+        {
+          "id": "misunderstood_16",
+          "text": "Your tone of voice",
+          "guessText": "Their tone of voice"
+        },
+        {
+          "id": "misunderstood_17",
+          "text": "How organized you are",
+          "guessText": "How organized they are"
+        },
+        {
+          "id": "misunderstood_18",
+          "text": "How easygoing you are",
+          "guessText": "How easygoing they are"
+        },
+        {
+          "id": "misunderstood_19",
+          "text": "How you handle stress",
+          "guessText": "How they handle stress"
+        },
+        {
+          "id": "misunderstood_20",
+          "text": "What upsets you",
+          "guessText": "What upsets them"
+        },
+        {
+          "id": "misunderstood_21",
+          "text": "Your family",
+          "guessText": "Their family"
+        },
+        {
+          "id": "misunderstood_22",
+          "text": "Your big ideas",
+          "guessText": "Their big ideas"
+        },
+        {
+          "id": "misunderstood_23",
+          "text": "How you show affection",
+          "guessText": "How they show affection"
+        },
+        {
+          "id": "misunderstood_24",
+          "text": "How ambitious you are",
+          "guessText": "How ambitious they are"
+        },
+        {
+          "id": "misunderstood_25",
+          "text": "How adventurous you are",
+          "guessText": "How adventurous they are"
+        }
+      ]
+    },
+    {
+      "id": "life_lessons",
+      "label": "Life Lessons",
+      "prompt": "Which life lesson took you longest to learn?",
+      "named": "Which life lesson took {name} longest to learn?",
+      "fact": "is the life lesson that took {name} longest to learn",
+      "list": "the life lessons that took {name} a while",
+      "tier": "deep",
+      "personal": false,
+      "cards": [
+        {
+          "id": "life_lessons_01",
+          "text": "Rest isn't lazy"
+        },
+        {
+          "id": "life_lessons_02",
+          "text": "You can't please everyone"
+        },
+        {
+          "id": "life_lessons_03",
+          "text": "Ask for help sooner"
+        },
+        {
+          "id": "life_lessons_04",
+          "text": "Not everyone thinks like you"
+        },
+        {
+          "id": "life_lessons_05",
+          "text": "Most things can wait"
+        },
+        {
+          "id": "life_lessons_06",
+          "text": "Friendships take effort"
+        },
+        {
+          "id": "life_lessons_07",
+          "text": "You can't change people"
+        },
+        {
+          "id": "life_lessons_08",
+          "text": "Being right isn't everything"
+        },
+        {
+          "id": "life_lessons_09",
+          "text": "People aren't watching that closely"
+        },
+        {
+          "id": "life_lessons_10",
+          "text": "Money goes fast"
+        },
+        {
+          "id": "life_lessons_11",
+          "text": "Done beats perfect"
+        },
+        {
+          "id": "life_lessons_12",
+          "text": "Listen before giving advice"
+        },
+        {
+          "id": "life_lessons_13",
+          "text": "Bad moods pass"
+        },
+        {
+          "id": "life_lessons_14",
+          "text": "Some people never say sorry"
+        },
+        {
+          "id": "life_lessons_15",
+          "text": "Big changes take time"
+        },
+        {
+          "id": "life_lessons_16",
+          "text": "Expensive isn't always better"
+        },
+        {
+          "id": "life_lessons_17",
+          "text": "It's okay to quit"
+        },
+        {
+          "id": "life_lessons_18",
+          "text": "Your parents are just people"
+        },
+        {
+          "id": "life_lessons_19",
+          "text": "Plans fall apart"
+        },
+        {
+          "id": "life_lessons_20",
+          "text": "Comparing never helps"
+        },
+        {
+          "id": "life_lessons_21",
+          "text": "First impressions can be wrong"
+        },
+        {
+          "id": "life_lessons_22",
+          "text": "Don't text when you're angry"
+        },
+        {
+          "id": "life_lessons_23",
+          "text": "Sleep fixes a lot"
+        },
+        {
+          "id": "life_lessons_24",
+          "text": "People can't read your mind"
+        },
+        {
+          "id": "life_lessons_25",
+          "text": "Cheap shoes aren't worth it"
+        }
+      ]
+    },
+    {
+      "id": "more_of",
+      "label": "More Of",
+      "prompt": "What do you most want more of in your life?",
+      "named": "What does {name} most want more of in life?",
+      "fact": "is what {name} most wants more of in life",
+      "list": "what {name} wants more of in life",
+      "tier": "deep",
+      "personal": false,
+      "cards": [
+        {
+          "id": "more_of_01",
+          "text": "Quiet"
+        },
+        {
+          "id": "more_of_02",
+          "text": "Adventure"
+        },
+        {
+          "id": "more_of_03",
+          "text": "Time with family"
+        },
+        {
+          "id": "more_of_04",
+          "text": "Time with old friends"
+        },
+        {
+          "id": "more_of_05",
+          "text": "Time alone"
+        },
+        {
+          "id": "more_of_06",
+          "text": "Sleep"
+        },
+        {
+          "id": "more_of_07",
+          "text": "Money"
+        },
+        {
+          "id": "more_of_08",
+          "text": "Laughter"
+        },
+        {
+          "id": "more_of_09",
+          "text": "Time outdoors"
+        },
+        {
+          "id": "more_of_10",
+          "text": "Romance"
+        },
+        {
+          "id": "more_of_11",
+          "text": "Home-cooked meals"
+        },
+        {
+          "id": "more_of_12",
+          "text": "Energy"
+        },
+        {
+          "id": "more_of_13",
+          "text": "Confidence"
+        },
+        {
+          "id": "more_of_14",
+          "text": "Creative projects"
+        },
+        {
+          "id": "more_of_15",
+          "text": "New friends"
+        },
+        {
+          "id": "more_of_16",
+          "text": "Routine"
+        },
+        {
+          "id": "more_of_17",
+          "text": "Surprises"
+        },
+        {
+          "id": "more_of_18",
+          "text": "Exercise"
+        },
+        {
+          "id": "more_of_19",
+          "text": "Deep conversations"
+        },
+        {
+          "id": "more_of_20",
+          "text": "Free weekends"
+        },
+        {
+          "id": "more_of_21",
+          "text": "Praise"
+        },
+        {
+          "id": "more_of_22",
+          "text": "New challenges"
+        },
+        {
+          "id": "more_of_23",
+          "text": "Dancing"
+        },
+        {
+          "id": "more_of_24",
+          "text": "Space at home"
+        },
+        {
+          "id": "more_of_25",
+          "text": "Focus"
+        }
+      ]
+    },
+    {
+      "id": "most_yourself",
+      "label": "Most Yourself",
+      "prompt": "When do you feel most like yourself?",
+      "named": "When does {name} feel most like themselves?",
+      "fact": "is when {name} feels most like themselves",
+      "list": "when {name} feels like themselves",
+      "tier": "deep",
+      "personal": false,
+      "cards": [
+        {
+          "id": "most_yourself_01",
+          "text": "Cooking for people"
+        },
+        {
+          "id": "most_yourself_02",
+          "text": "On a long walk alone"
+        },
+        {
+          "id": "most_yourself_03",
+          "text": "Making a group laugh"
+        },
+        {
+          "id": "most_yourself_04",
+          "text": "Singing in the car"
+        },
+        {
+          "id": "most_yourself_05",
+          "text": "With your oldest friend",
+          "guessText": "With their oldest friend"
+        },
+        {
+          "id": "most_yourself_06",
+          "text": "At home in old clothes"
+        },
+        {
+          "id": "most_yourself_07",
+          "text": "Exploring somewhere new"
+        },
+        {
+          "id": "most_yourself_08",
+          "text": "Deep in a good book"
+        },
+        {
+          "id": "most_yourself_09",
+          "text": "Dancing with friends"
+        },
+        {
+          "id": "most_yourself_10",
+          "text": "Working on a project"
+        },
+        {
+          "id": "most_yourself_11",
+          "text": "Talking late into the night"
+        },
+        {
+          "id": "most_yourself_12",
+          "text": "With your family",
+          "guessText": "With their family"
+        },
+        {
+          "id": "most_yourself_13",
+          "text": "Out in nature"
+        },
+        {
+          "id": "most_yourself_14",
+          "text": "Playing a game to win"
+        },
+        {
+          "id": "most_yourself_15",
+          "text": "Helping someone out"
+        },
+        {
+          "id": "most_yourself_16",
+          "text": "In charge of a plan"
+        },
+        {
+          "id": "most_yourself_17",
+          "text": "Rewatching a favorite show"
+        },
+        {
+          "id": "most_yourself_18",
+          "text": "Working up a sweat"
+        },
+        {
+          "id": "most_yourself_19",
+          "text": "Alone with music on"
+        },
+        {
+          "id": "most_yourself_20",
+          "text": "Dressed up for a night out"
+        },
+        {
+          "id": "most_yourself_21",
+          "text": "With a pet on your lap",
+          "guessText": "With a pet on their lap"
+        },
+        {
+          "id": "most_yourself_22",
+          "text": "In the middle of a crowd"
+        },
+        {
+          "id": "most_yourself_23",
+          "text": "Fixing something broken"
+        },
+        {
+          "id": "most_yourself_24",
+          "text": "Up before everyone else"
+        },
+        {
+          "id": "most_yourself_25",
+          "text": "Meeting new people"
+        }
+      ]
+    },
+    {
       "id": "pet_peeves",
       "label": "Pet Peeves",
       "prompt": "What annoys you most?",
