@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Button from '../ui/Button.jsx';
@@ -8,7 +7,6 @@ import GuessBadge from '../ui/GuessBadge.jsx';
 import Confetti from '../ui/Confetti.jsx';
 import CountUpNumber from '../ui/CountUpNumber.jsx';
 import PointsGained from '../ui/PointsGained.jsx';
-import TeamAverage from '../ui/TeamAverage.jsx';
 import { TEAMS } from '../../utils/teams.js';
 
 const CARDS = 5;
@@ -43,44 +41,14 @@ function Points({ value }) {
     );
 }
 
-// Before a team's first reveal: everyone's guesses, then the averages, then the cards sort themselves
-const STEPS_MS = [1500, 1200, 2800];
-
-function AverageIntro({ average, team, cards, myId, onDone }) {
-    const [step, setStep] = useState(0);
-    useEffect(() => {
-        const id = setTimeout(() => (step < STEPS_MS.length - 1 ? setStep(step + 1) : onDone()), STEPS_MS[step]);
-        return () => clearTimeout(id);
-    }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
-    return (
-        <div className="mb-3">
-            <h3 className="font-display text-lg text-white text-center rounded-t-xl py-0.5" style={{ backgroundColor: TEAMS[team].color }}>
-                {TEAMS[team].name}&apos;s guesses, averaged
-            </h3>
-            <TeamAverage
-                order={step < 2 ? average.start : average.guess}
-                guesses={average.guesses}
-                cards={cards}
-                color={TEAMS[team].color}
-                myId={myId}
-                showAverage={step > 0}
-                showRank={step > 1}
-                className="rounded-b-xl"
-            />
-        </div>
-    );
-}
-
 // Each team's Spotlight player reveals 5th to 1st, next to where their team put the cards
 export default function TeamRevealScreen() {
     const { room, myPlayer, isHost, isHotSeat, players, revealNext, advanceRound, continueWithoutWaiting } = useGameState();
     const { hotSeat, teamGame } = room || {};
-    const [average, setAverage] = useState(hotSeat?.average);
     if (!hotSeat || !teamGame || !myPlayer) return null;
 
     const { isDuel, team, teamPoints, teamSpots, revealing, nextId, revealIndex, winner, decidedBy } = hotSeat;
     const isDone = revealIndex >= CARDS;
-    const isIntro = !!average && revealIndex === 0;
     const cards = Object.fromEntries((hotSeat.cards || []).map((c) => [c.id, c]));
     const spotlight = room.players[hotSeat.playerId];
     const gained = teamPoints.map((p, i) => (revealing.includes(i) && (i !== team || isDone) ? p : null));
@@ -108,10 +76,7 @@ export default function TeamRevealScreen() {
                     </h2>
                 </div>
 
-                {isIntro ? (
-                    <AverageIntro average={average} team={team} cards={cards} myId={myPlayer.id} onDone={() => setAverage(null)} />
-                ) : (
-                <div className="space-y-3 short:space-y-2 mb-3 animate-fade-in">
+                <div className="space-y-3 short:space-y-2 mb-3">
                     {Array.from({ length: CARDS }, (_, spot) => {
                         const cardId = hotSeat.revealedRanking?.[spot];
                         const isNext = isHotSeat && !isDone && spot === CARDS - 1 - revealIndex;
@@ -140,9 +105,8 @@ export default function TeamRevealScreen() {
                         );
                     })}
                 </div>
-                )}
 
-                {!isDone && !isIntro && (
+                {!isDone && (
                     <p className="text-center text-charcoal/65 font-medium mb-4 short:mb-2.5">
                         {isHotSeat ? `Tap number ${CARDS - revealIndex} to reveal it` : `Waiting for ${spotlight?.name || 'someone'} to reveal...`}
                     </p>

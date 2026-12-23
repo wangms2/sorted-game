@@ -203,15 +203,6 @@ export function teamPreview(room, team) {
 // { playerId: order } for everyone who has one
 const guessesOf = (guessers, orderOf) => Object.fromEntries(guessers.map((p) => [p.id, orderOf(p)]).filter(([, order]) => order));
 
-// Before a team's first reveal: how its guesses were averaged, so everyone sees it once.
-// Null on later turns, and if only one person guessed.
-export function firstAverage(room, team) {
-    const { shuffledCards, guess } = room.hotSeat.teams[team] || {};
-    if (!guess || room.hotSeat.isDuel || room.teamGame.turns[team] > 1 || room.hotSeat.revealIndex > 0) return null;
-    const guesses = guessesOf(guessersOn(room, team), (p) => p.currentGuess);
-    return Object.keys(guesses).length > 1 ? { guess, guesses, start: shuffledCards.map((c) => c.id) } : null;
-}
-
 export function scoreTeamPosition(room, points) {
     const team = room.players[room.hotSeat.playerId].team;
     const entry = room.hotSeat.teams[team];

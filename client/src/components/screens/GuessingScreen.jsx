@@ -82,7 +82,7 @@ export default function GuessingScreen() {
                             <h3 className="font-display text-lg text-white rounded-t-xl py-0.5" style={{ backgroundColor: team.color }}>
                                 {team.name}&apos;s order so far
                             </h3>
-                            <TeamAverage order={preview.guess} guesses={preview.guesses} cards={cardMap} color={team.color} myId={myPlayer.id} className="rounded-b-xl" />
+                            <TeamAverage order={preview.guess} guesses={preview.guesses} cards={cardMap} color={team.color} myId={myPlayer.id} />
                         </div>
                     )}
 

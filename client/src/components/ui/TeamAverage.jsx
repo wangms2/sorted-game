@@ -23,12 +23,12 @@ function useSlide(order) {
 
 // How a team's guesses become one order: where each person put every card, and the average.
 // The lowest average goes first.
-export default function TeamAverage({ order, guesses, cards, color, myId, showAverage = true, showRank = true, className = '' }) {
+export default function TeamAverage({ order, guesses, cards, color, myId }) {
     const rowRef = useSlide(order);
     const people = Object.keys(guesses).sort((a, b) => (b === myId) - (a === myId));
     const hasMine = myId in guesses;
     return (
-        <div className={`bg-surface px-3 py-2 text-left ${className}`}>
+        <div className="bg-surface rounded-b-xl px-3 py-2 text-left">
             <div className="flex justify-between text-xs text-charcoal/65 font-medium pb-1">
                 <span className="flex items-center gap-1.5">
                     {hasMine && <><Dot isMine />You</>}
@@ -41,14 +41,14 @@ export default function TeamAverage({ order, guesses, cards, color, myId, showAv
                     const spots = people.map((p) => guesses[p].indexOf(id) + 1);
                     return (
                         <li key={id} ref={rowRef(id)} className="flex items-center gap-2.5 py-1">
-                            <span className={`w-4 flex-shrink-0 font-display text-lg text-brand-dark transition-opacity duration-300 ${showRank ? '' : 'opacity-0'}`}>{i + 1}</span>
+                            <span className="w-4 flex-shrink-0 font-display text-lg text-brand-dark">{i + 1}</span>
                             <span className="flex-1 min-w-0">
                                 <span className="block text-charcoal font-medium text-base leading-tight">{cards[id]?.guessText || cards[id]?.text}</span>
                                 <span className="flex flex-wrap gap-1 mt-1">
                                     {spots.map((spot, k) => <Dot key={people[k]} color={color} isMine={people[k] === myId}>{spot}</Dot>)}
                                 </span>
                             </span>
-                            <span className={`text-charcoal font-bold tabular-nums transition-opacity duration-300 ${showAverage ? '' : 'opacity-0'}`}>
+                            <span className="text-charcoal font-bold tabular-nums">
                                 {(spots.reduce((sum, n) => sum + n, 0) / spots.length).toFixed(1)}
                             </span>
                         </li>

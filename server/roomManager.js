@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { shuffle } from './deckManager.js';
 import { hasBonusRound } from './bonusRound.js';
 import { clearRoomTimer, isSuddenDeathNext, carryOnWithout, teamNextUp } from './gameEngine.js';
-import { usesTeams, smallerTeam, guessTarget, firstAverage } from './teams.js';
+import { usesTeams, smallerTeam, guessTarget } from './teams.js';
 import { recordIfOver } from './stats.js';
 import { settleSuddenDeath, filterSuddenDeath } from './suddenDeath.js';
 
@@ -577,7 +577,6 @@ export function filterRoomForPlayer(room, socketId) {
                     revealing: room.phase === 'reveal' ? order.slice(0, step + 1) : [],
                     nextId: Object.values(room.players).find((p) => p.inSpotlight && p.team === order[step + 1])?.id || null,
                     teamPoints: teams.map((t) => t?.points || 0),
-                    average: room.phase === 'reveal' ? firstAverage(room, hotSeatPlayer.team) : null,
                     // Where the team put the cards revealed so far
                     teamSpots: Object.fromEntries(shown.map((id) => [id, guess.indexOf(id) + 1])),
                 });
