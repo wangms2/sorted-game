@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
-import Button from '../ui/Button.jsx';
+import NextButton from '../ui/NextButton.jsx';
 import LockInButton from '../ui/LockInButton.jsx';
 import UnlockButton from '../ui/UnlockButton.jsx';
 import RankList from '../ui/RankList.jsx';
@@ -98,7 +98,7 @@ function Sides({ canBack }) {
 }
 
 export default function SuddenDeathScreen() {
-    const { room, myPlayer, players, isHost, revealNext, advanceRound } = useGameState();
+    const { room, myPlayer, isHost, revealNext } = useGameState();
     const duel = room?.suddenDeath;
     if (!duel || !myPlayer) return null;
 
@@ -163,7 +163,6 @@ export default function SuddenDeathScreen() {
     }
 
     const backers = finalists.find((f) => f.id === winnerId)?.backers || [];
-    const connected = players.filter((p) => p.connected).length;
     return (
         <PageLayout>
             <div className="w-full max-w-md animate-fade-in">
@@ -229,13 +228,7 @@ export default function SuddenDeathScreen() {
                                 </p>
                             )}
                         </div>
-                        {duel.isReady ? (
-                            <p className="text-center text-charcoal/65 text-sm font-medium">
-                                Waiting for others... ({duel.readyCount}/{connected})
-                            </p>
-                        ) : (
-                            <Button onClick={advanceRound}>See Final Results</Button>
-                        )}
+                        <NextButton>See Final Results</NextButton>
                     </>
                 )}
             </div>

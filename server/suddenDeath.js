@@ -137,16 +137,6 @@ function standings(room) {
         .sort((a, b) => b.points - a.points || b.exact - a.exact || a.lockedAt - b.lockedAt);
 }
 
-// Once everyone still here has tapped the button. Returns true when the game is over.
-export function readyAfterSuddenDeath(room, player) {
-    if (room.duel.revealed < CARDS) return false;
-    player.duel ??= { key: null, isSubject: false };
-    player.duel.ready = true;
-    if (!Object.values(room.players).filter(isPlaying).every((p) => p.duel?.ready)) return false;
-    finishSuddenDeath(room);
-    return true;
-}
-
 export function finishSuddenDeath(room) {
     const finalists = finalistsOf(room);
     const winner = room.duel.revealed >= CARDS ? standings(room)[0]?.player : finalists.length === 1 ? finalists[0] : null;
@@ -197,7 +187,5 @@ export function filterSuddenDeath(room, playerId) {
         // How the winner won, when points alone didn't settle it
         decidedBy: !isDone || ranked[0].points !== ranked[1].points ? 'points'
             : ranked[0].exact !== ranked[1].exact ? 'exact' : 'speed',
-        readyCount: Object.values(room.players).filter((p) => isPlaying(p) && p.duel?.ready).length,
-        isReady: !!me?.duel?.ready,
     };
 }

@@ -1,6 +1,6 @@
 import { dealRound, shuffle } from './deckManager.js';
 import { hasBonusRound, dealBonusRound, startBonusReveal } from './bonusRound.js';
-import { needsSuddenDeath, startSuddenDeath, settleSuddenDeath, clearDuel } from './suddenDeath.js';
+import { needsSuddenDeath, startSuddenDeath, settleSuddenDeath, finishSuddenDeath, clearDuel } from './suddenDeath.js';
 import { scoreGuesserPosition, tally } from './scoring.js';
 import {
     usesTeams, checkTeams, startTeamGame, nextSpotlights, needsTeamDuel, duelSpotlights, setSpotlights, replaceSpotlights,
@@ -642,7 +642,7 @@ export function revealNext(room, socketId, io, emitRoomUpdate, positionIndex) {
 
     // Validate positionIndex — fall back to next unrevealed position in order
     let pos;
-    if (room.hotSeat.isBonus || room.teamGame) {
+    if (room.hotSeat.isBonus || room.hotSeat.isDuel) {
         pos = 4 - room.hotSeat.revealIndex; // always 5th place up to 1st
     } else if (typeof positionIndex === 'number') {
         pos = positionIndex;
@@ -650,7 +650,7 @@ export function revealNext(room, socketId, io, emitRoomUpdate, positionIndex) {
         pos = [0, 1, 2, 3, 4].find(i => !room.hotSeat.revealedPositions.includes(i));
         if (pos === undefined) return { error: 'All cards already revealed' };
     }
-    if (pos < 0 || pos > 4) return { error: 'Invalid position' };
+    if (![0, 1, 2, 3, 4].includes(pos)) return { error: 'Invalid position' };
     // The second half of a double tap, for a card that's already showing
     if (room.hotSeat.revealedPositions.includes(positionIndex)) return {};
 
@@ -702,12 +702,27 @@ function scheduleAutoReveal(room, io, emitRoomUpdate) {
     });
 }
 
-// force: the host moves everyone on (team games, where one of 20 people can hold things up)
+const NEXT_SECONDS = 15; // for the last few people, once most have tapped Next
+
+const isHere = (player) => player.connected && !player.pendingMidGameChoice;
+
+// Everyone who still has to tap Next, or null if there's nothing to tap yet
+export function waitingFor(room) {
+    const { phase, hotSeat, duel } = room;
+    if (phase === 'sudden_death' ? duel.revealed < 5 : phase !== 'reveal' || !hotSeat || hotSeat.revealIndex < 5) return null;
+    return Object.entries(room.players)
+        .filter(([id, p]) => isHere(p) && !(phase === 'sudden_death' ? p.duel?.ready : hotSeat.readyPlayers.includes(id)))
+        .map(([id]) => id);
+}
+
+// force: the host moves everyone on
 export function playerReady(room, socketId, io, emitRoomUpdate, force = false) {
-    if (room.phase !== 'reveal' || !room.hotSeat || room.hotSeat.revealIndex < 5) {
-        return { error: 'Cannot proceed yet' };
-    }
-    if (!room.hotSeat.readyPlayers.includes(socketId)) {
+    if (!waitingFor(room)) return { error: 'Cannot proceed yet' };
+    if (room.phase === 'sudden_death') {
+        const player = room.players[socketId];
+        player.duel ??= { key: null, isSubject: false };
+        player.duel.ready = true;
+    } else if (!room.hotSeat.readyPlayers.includes(socketId)) {
         room.hotSeat.readyPlayers.push(socketId);
     }
 
@@ -717,18 +732,31 @@ export function playerReady(room, socketId, io, emitRoomUpdate, force = false) {
     return {};
 }
 
-// Moves on from a finished reveal once everyone has tapped Next. Also checked when someone
-// drops out or is removed, in case they were the last one. Returns true if it moved on.
+// Moves on from a finished reveal once everyone has tapped Next. When more than half have, the
+// rest get a countdown, so one person can't hold up the game. Also checked when someone drops
+// out or is removed, in case they were the last one. Returns true if it moved on or started the countdown.
 export function continueIfReady(room, io, emitRoomUpdate, force = false) {
-    if (room.phase !== 'reveal' || !room.hotSeat || room.hotSeat.revealIndex < 5) return false;
+    const waiting = waitingFor(room);
+    if (!waiting) return false;
+    const count = Object.values(room.players).filter(isHere).length;
 
-    // Check if all connected players are ready (exclude pending mid-game joiners)
-    const connectedIds = Object.entries(room.players)
-        .filter(([, p]) => p.connected && !p.pendingMidGameChoice)
-        .map(([id]) => id);
-    const allReady = force || (connectedIds.length > 0 && connectedIds.every(id => room.hotSeat.readyPlayers.includes(id)));
+    if (!force && waiting.length > 0 && waiting.length < count / 2 && !timers.has(room.code)) {
+        setRoomTimer(room, NEXT_SECONDS, () => {
+            // If everyone has lost their connection, wait for them to come back
+            if (hasTooFew(room) || !continueIfReady(room, io, emitRoomUpdate, true)) emitRoomUpdate(io, room);
+        });
+        emitRoomUpdate(io, room);
+        return true;
+    }
 
-    if (allReady) {
+    if (force || (count > 0 && waiting.length === 0)) {
+        if (room.phase === 'sudden_death') {
+            clearRoomTimer(room.code);
+            finishSuddenDeath(room);
+            emitRoomUpdate(io, room);
+            return true;
+        }
+
         // Coop: transition from reveal_first → reveal_second
         if (room.mode === 'coop' && room.hotSeat.coopPhase === 'reveal_first') {
             room.hotSeat.coopPhase = 'reveal_second';
@@ -763,7 +791,7 @@ function startNextReveal(room, io, emitRoomUpdate) {
 }
 
 export function cancelAutoReveal(room) {
-    if (room.phase === 'reveal') {
+    if (room.phase === 'reveal' && room.hotSeat.revealIndex < 5) {
         clearRoomTimer(room.code);
         room.timerEndAt = null;
     }

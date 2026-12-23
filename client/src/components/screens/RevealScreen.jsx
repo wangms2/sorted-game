@@ -2,7 +2,7 @@ import { useState } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import CardText from '../ui/CardText.jsx';
-import Button from '../ui/Button.jsx';
+import NextButton from '../ui/NextButton.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
 import GuessBadge from '../ui/GuessBadge.jsx';
 import Confetti from '../ui/Confetti.jsx';
@@ -11,7 +11,7 @@ import PointsGained from '../ui/PointsGained.jsx';
 import { playerColor } from '../../utils/playerColors.js';
 
 export default function RevealScreen() {
-    const { room, isHost, isHotSeat, revealNext, advanceRound, players, myPlayer } = useGameState();
+    const { room, isHost, isHotSeat, revealNext, players, myPlayer } = useGameState();
     const hotSeat = room?.hotSeat;
     const [scoringOpen, setScoringOpen] = useState(false);
 
@@ -44,8 +44,6 @@ export default function RevealScreen() {
     const myGuess = hotSeat.myGuess || null;
     const guesserId = hotSeat.guesserId || null;
     const perfectIds = (allRevealed && hotSeat.perfectGuessers) || [];
-    const readyPlayers = new Set(hotSeat.readyPlayers || []);
-    const iAmReady = myId ? readyPlayers.has(myId) : false;
 
     // Build a card lookup from shuffled cards
     const cardMap = {};
@@ -189,8 +187,6 @@ export default function RevealScreen() {
     }
 
     const countOf = (points) => slots.filter((slot) => slot.pointsEarned === points).length;
-    const connectedCount = players.filter(p => p.connected).length;
-    const readyCount = readyPlayers.size;
 
     // "?" inside the score card, and the explanation it opens
     const scoringButton = (
@@ -384,17 +380,7 @@ export default function RevealScreen() {
                 {/* Next button — shown when all revealed */}
                 {allRevealed && (
                     <div className="mt-5 short:mt-3">
-                        {iAmReady ? (
-                            <div className="text-center">
-                                <p className="text-charcoal/65 text-sm font-medium">
-                                    Waiting for others... ({readyCount}/{connectedCount})
-                                </p>
-                            </div>
-                        ) : (
-                            <Button onClick={advanceRound}>
-                                {getNextButtonText()}
-                            </Button>
-                        )}
+                        <NextButton>{getNextButtonText()}</NextButton>
                     </div>
                 )}
             </div>

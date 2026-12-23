@@ -5,7 +5,9 @@ import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
 import { createRoom, joinRoom, removePlayer } from './roomManager.js';
-import { startGame, playAgain } from './gameEngine.js';
+import { startGame, playAgain, playerReady } from './gameEngine.js';
+import { startSuddenDeath, settleSuddenDeath, revealSuddenDeath } from './suddenDeath.js';
+import { deckData } from './deckManager.js';
 
 const PORT = 3185;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -235,8 +237,168 @@ async function removedTwice() {
     check('removing someone already gone does not change whose turn it is', room.hotSeatIndex === 0, room.hotSeatIndex);
 }
 
+// One person who never taps Next
+const COUNTDOWN = 15000;
+const next = (s) => s.emit('advance_round');
+async function atNext(count, options) {
+    const all = await newGame(count, options);
+    rankAll(all);
+    await inPhase(all, 'guessing');
+    all.filter((s) => s.id !== s.room.hotSeat.playerId || count === 2).forEach(guess);
+    await inPhase(all, 'reveal');
+    await revealAll(all);
+    return all;
+}
+async function revealAll(all) {
+    const revealer = all.find((s) => s.id === s.room.hotSeat.playerId) || all[0]; // the host in the bonus round
+    for (let i = 4; i >= 0; i--) revealer.emit('reveal_next', { positionIndex: i });
+    await until('revealed', () => all.every((s) => s.room.hotSeat?.revealIndex === 5));
+}
+const spotlightOf = (all) => all.find((s) => s.id === s.room.hotSeat.playerId);
+
+async function holdUp() {
+    const all = await atNext(5, { mood: 'new_friends' });
+    const first = all[0].room.hotSeat.playerId;
+    const spotlight = spotlightOf(all);
+    const [a, b, c] = all.filter((s) => s !== spotlight);
+    a.emit('advance_round', { force: a === all[0] ? undefined : true });
+    next(b);
+    await wait(300);
+    check('no countdown until more than half have tapped Next', !a.room.timerEndAt && a.room.waitingFor.length === 3, a.room.waitingFor);
+    next(c);
+    await until('countdown', () => all.every((s) => s.room.timerEndAt));
+    const { timerEndAt } = a.room;
+    check('then the rest get 15 seconds', Math.abs(timerEndAt - Date.now() - COUNTDOWN) < 1000);
+
+    // The person who revealed refreshes their phone
+    const { sessionToken } = me(spotlight);
+    spotlight.close();
+    const back = await connect();
+    back.emit('reconnect', { sessionToken, roomCode: a.room.code });
+    await until('back', () => back.room);
+    await wait(100);
+    check('someone reconnecting does not stop or restart it', a.room.timerEndAt === timerEndAt && back.room.timerEndAt === timerEndAt);
+    await wait(COUNTDOWN - 3000);
+    check('it waits the full time', a.room.phase === 'reveal');
+    await until('moved on', () => a.room.phase === 'guessing' && a.room.hotSeat.playerId !== first);
+    check('the game moves on by itself', a.room.waitingFor === null);
+}
+
+async function everyoneTaps() {
+    const all = await atNext(4);
+    all.slice(0, 3).forEach(next);
+    await until('countdown', () => all[0].room.timerEndAt);
+    next(all[3]);
+    await inPhase(all, 'guessing');
+    check('everyone tapping skips the countdown', !all[0].room.timerEndAt);
+    const spot = all[0].room.hotSeat.playerId;
+    await wait(COUNTDOWN + 1000);
+    check('and it is not left running', all[0].room.phase === 'guessing' && all[0].room.hotSeat.playerId === spot);
+}
+
+async function hostContinues() {
+    const all = await atNext(4);
+    all[1].emit('advance_round', { force: true });
+    await wait(200);
+    check('solo: only the host can go on without the others', all[0].room.phase === 'reveal');
+    all[0].emit('advance_round', { force: true });
+    await inPhase(all, 'guessing');
+    check('solo: the host can', true);
+}
+
+async function twoPlayersWait() {
+    const all = await atNext(2);
+    all[0].emit('advance_round', { force: true });
+    await wait(COUNTDOWN + 1500);
+    check('2 players: both have to tap Next', all[0].room.hotSeat.coopPhase === 'reveal_first' && !all[0].room.timerEndAt, all[0].room.hotSeat);
+}
+
+async function teamsHoldUp() {
+    const all = await atNext(4, { teams: true });
+    const first = all[0].room.hotSeat.playerId;
+    all.slice(0, 3).forEach(next);
+    await until('countdown', () => all[0].room.timerEndAt);
+    await wait(COUNTDOWN - 500);
+    await until('second reveal', () => all[0].room.hotSeat.playerId !== first);
+    check("teams: the countdown leads to the other team's reveal", all[0].room.phase === 'reveal' && all[0].room.hotSeat.revealIndex === 0 && !all[0].room.timerEndAt);
+}
+
+async function bonusHoldUp() {
+    const all = await atNext(5);
+    while (!all[0].room.hotSeat?.isBonus) {
+        all.forEach(next);
+        await until('next', () => all.every((s) => s.room.phase !== 'reveal'));
+        if (all[0].room.phase === 'ranking') {
+            rankAll(all);
+        } else {
+            all.filter((s) => s.id !== s.room.hotSeat.playerId).forEach(guess);
+        }
+        await inPhase(all, 'reveal');
+        await revealAll(all);
+    }
+    all.slice(0, 4).forEach(next);
+    await wait(COUNTDOWN - 500);
+    await until('over', () => all[0].room.phase !== 'reveal');
+    check('bonus round: the countdown moves on', ['game_end', 'sudden_death'].includes(all[0].room.phase), all[0].room.phase);
+}
+
+// The connection drops for everyone during the countdown
+async function dropsDuringCountdown() {
+    const all = await atNext(4);
+    const first = all[0].room.hotSeat.playerId;
+    const last = spotlightOf(all);
+    const tapped = all.filter((s) => s !== last);
+    const seats = all.map((s) => ({ sessionToken: me(s).sessionToken, roomCode: s.room.code, isLast: s === last }));
+    const { playerOrder } = all[0].room;
+    tapped.forEach(next);
+    await until('countdown', () => last.room.timerEndAt);
+    tapped.forEach((s) => s.close());
+    await wait(COUNTDOWN + 1000);
+    check('it waits if there is nobody left to go on with', last.room.phase === 'reveal' && last.room.hotSeat.playerId === first && !last.room.timerEndAt);
+    const back = [];
+    for (const seat of seats.filter((s) => !s.isLast)) {
+        const s = await connect();
+        s.emit('reconnect', seat);
+        await until('back', () => s.room);
+        back.push(s);
+    }
+    await wait(AWAY + COUNTDOWN);
+    await until('moved on', () => last.room.phase === 'guessing');
+    check('and carries on once people are back', last.room.hotSeat.playerId !== first && playerOrder.length === 4);
+}
+
+async function suddenDeathHoldUp() {
+    const room = createRoom('A', 'a');
+    ['b', 'c', 'd'].forEach((id) => joinRoom(room.code, id, id));
+    Object.assign(room, { mode: 'competitive', totalRounds: 1, currentRoundNumber: 1 });
+    room.settings.mood = 'mix';
+    Object.values(room.players).forEach((p) => { p.score = ['a', 'b'].includes(p.id) ? 10 : 1; });
+    startSuddenDeath(room);
+    const send = () => {};
+    settleSuddenDeath(room, true);
+    const subject = Object.values(room.players).find((p) => p.duel.isSubject);
+    check('Sudden Death: nothing to tap before the reveal is over', !!playerReady(room, 'a', null, send).error);
+    for (let i = 4; i >= 0; i--) revealSuddenDeath(room, subject.id, i);
+    ['a', 'b'].forEach((id) => playerReady(room, id, null, send));
+    check('Sudden Death: no countdown at half', !room.timerEndAt);
+    playerReady(room, 'c', null, send);
+    check('Sudden Death: it starts after that', !!room.timerEndAt && room.phase === 'sudden_death');
+    await wait(COUNTDOWN + 500);
+    check('Sudden Death: then the winner is shown', room.phase === 'game_end' && Object.values(room.players).filter((p) => p.wonTiebreak).length === 1);
+}
+
+async function startingOrder() {
+    const games = await Promise.all(Array.from({ length: 4 }, () => newGame(5)));
+    const inDeckOrder = games.flat().map((s) => {
+        const deck = deckData.decks.find((d) => d.id === me(s).assignment.id).cards.map((c) => c.id);
+        const spots = cardIds(s).map((id) => deck.indexOf(id));
+        return spots.every((spot, i) => !i || spot > spots[i - 1]);
+    });
+    check('your own cards start in a random order', inDeckOrder.filter(Boolean).length < 5, inDeckOrder);
+}
+
 await wait(1000);
-await Promise.all([everyoneDropsSolo, everyoneDropsTeams, lastOneNeverReturns, removedTwice, lastToRank, lastToGuess, awayRevealer, partnerDrops, onlookers, dropsFromLobby, endedWithTimer, oddMessages]
+await Promise.all([holdUp, everyoneTaps, hostContinues, twoPlayersWait, teamsHoldUp, bonusHoldUp, dropsDuringCountdown, suddenDeathHoldUp, startingOrder, everyoneDropsSolo, everyoneDropsTeams, lastOneNeverReturns, removedTwice, lastToRank, lastToGuess, awayRevealer, partnerDrops, onlookers, dropsFromLobby, endedWithTimer, oddMessages]
     .map((test) => test().catch((err) => { failed++; console.error(test.name, err); })));
 sockets.forEach((s) => s.close());
 server.kill();

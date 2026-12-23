@@ -203,3 +203,10 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 - [x] Read all 165 decks and replaced 85 cards that repeated another one ("Silence" and "Nobody talking to you")
 - [x] Style guide says to check for this
+
+# One person can't hold up the game
+
+- [x] A 15-second countdown once more than half have tapped Next: solo, bonus round, teams and Sudden Death
+- [x] The host can continue without the others in solo too
+- [x] Your own cards start in a random order instead of the deck's
+- [x] Team games: the revealer picks which card to show next, as in solo. Bonus round and tie-breakers stay 5th to 1st
