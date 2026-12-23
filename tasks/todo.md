@@ -212,3 +212,8 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] Team games: the revealer picks which card to show next, as in solo. Bonus round and tie-breakers stay 5th to 1st
 - [x] Ghost roommate deck replaced with stores, and 51 unclear cards reworded across the other decks
 - [x] Sudden Death reveal: score bars that fill toward 10, with who picked each player underneath if anyone did
+
+# Feedback
+
+- [x] "How was your game?" on the final results opens a box to write in. It stays open if someone taps Play Again
+- [x] Saved in D1 with the nickname and game, and shown on the admin page (peanut-landing)

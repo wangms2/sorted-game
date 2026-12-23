@@ -4,7 +4,7 @@ import { Server } from 'socket.io';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { EVENTS, MAX_NAME } from '../shared/socketEvents.js';
+import { EVENTS, MAX_NAME, MAX_FEEDBACK } from '../shared/socketEvents.js';
 import {
     createRoom,
     joinRoom,
@@ -45,7 +45,7 @@ import { shuffleTeams, teamPreview, lockedPreview } from './teams.js';
 import { defaultRounds } from './rounds.js';
 import { draftOrder, lockOrder, unlockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
 import { safely } from './safely.js';
-import { recordGameStart, recordMidGameJoin } from './stats.js';
+import { recordGameStart, recordMidGameJoin, saveFeedback } from './stats.js';
 
 const app = express();
 app.use(cors());
@@ -426,6 +426,16 @@ io.on('connection', (socket) => {
         room.phase = 'game_end';
         room.endedEarly = true;
         emitRoomUpdate(io, room);
+    });
+
+    let feedbackSent = 0;
+    on(EVENTS.SEND_FEEDBACK, async (data, reply) => {
+        if (typeof reply !== 'function') return;
+        const player = getRoomBySocketId(socket.id)?.players[socket.id];
+        const message = typeof data?.message === 'string' ? data.message.trim() : '';
+        // The limit is only there to stop someone flooding the database
+        if (!player || !message || message.length > MAX_FEEDBACK || ++feedbackSent > 20) { reply({ ok: false }); return; }
+        reply({ ok: await saveFeedback(getRoomBySocketId(socket.id), player.name, message) });
     });
 
     on(EVENTS.REJOIN_AS, (data) => {

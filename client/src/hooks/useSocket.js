@@ -57,6 +57,14 @@ export default function useSocket(onRoomUpdate, onError, onGuessPreview) {
         s.emit(event, data);
     }, [ensureListeners]);
 
+    // For events the server replies to. null if there's no reply in time.
+    const request = useCallback((event, data) => {
+        const s = getSocket();
+        ensureListeners(s);
+        if (!s.connected) s.connect();
+        return s.timeout(12000).emitWithAck(event, data).catch(() => null);
+    }, [ensureListeners]);
+
     const tryReconnect = useCallback(() => {
         const seat = savedSeat();
         if (seat) emit(EVENTS.RECONNECT, seat);
@@ -70,5 +78,5 @@ export default function useSocket(onRoomUpdate, onError, onGuessPreview) {
         listenersAttached = false;
     }, []);
 
-    return { emit, tryReconnect, disconnect };
+    return { emit, request, tryReconnect, disconnect };
 }
