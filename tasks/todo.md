@@ -166,3 +166,9 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 # One score box on the reveal
 
 - [x] Totals in one box at the bottom, with "+X" once all five cards are up. Same for teams and 2 players
+
+# How a team's guess is made
+
+- [x] After locking in: each teammate's spot for every card and the average, moving live
+- [x] Before each team's first reveal: guesses, averages, then the cards sort themselves (5.5 seconds, once per team)
+- [x] Skipped when only one person guessed

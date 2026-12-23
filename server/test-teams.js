@@ -218,6 +218,31 @@ async function lobby() {
     check('the number of turns can be set', true);
 }
 
+// The first reveal starts by showing how the team's guesses were averaged
+async function averageShown() {
+    const all = await newRoom(6, { turnsPerTeam: 3 });
+    start(all);
+    await until('ranking', () => all.every((s) => s.room.phase === 'ranking'));
+    rankAll(all);
+    await until('guessing', () => all.every((s) => s.room.phase === 'guessing'));
+    check('teammates\' guesses are not sent while people are guessing', all.every((s) => !s.room.hotSeat.average));
+    const guesses = {};
+    for (const s of all.filter((x) => !isSpot(x))) {
+        guesses[s.id] = shuffled(s.room.hotSeat.cards.map((c) => c.id));
+        s.emit('submit_guess', { guess: guesses[s.id] });
+    }
+    await until('reveal', () => all.every((s) => s.room.phase === 'reveal'));
+    const { average, team } = all[0].room.hotSeat;
+    const team1 = all.filter((s) => guesses[s.id] && me(s).team === team);
+    check('everyone sees each guess and the order they average to', all.every((s) => s.room.hotSeat.average)
+        && Object.keys(average.guesses).length === 2 && team1.every((s) => average.guesses[s.id].join() === guesses[s.id].join()));
+    const mean = (id) => team1.reduce((sum, s) => sum + guesses[s.id].indexOf(id), 0);
+    check('lowest average first', average.guess.every((id, i) => i === 0 || mean(average.guess[i - 1]) <= mean(id)));
+    all.find((s) => s.id === s.room.hotSeat.playerId).emit('reveal_next', {});
+    await until('one card', () => all[0].room.hotSeat.revealIndex === 1);
+    check('it is gone once cards are revealed', !all[0].room.hotSeat.average);
+}
+
 async function fullGame() {
     console.log('game');
     const all = await newRoom(7, { turnsPerTeam: 2 }); // 4 vs 3, so 4 turns each
@@ -485,7 +510,7 @@ async function kicks() {
 
 const only = process.argv[2];
 await wait(1000);
-await Promise.all([lobby, fullGame, suddenDeath, dropouts, stalls, timeouts, kicks].filter((t) => !only || t.name === only).map((test) => test().catch((err) => {
+await Promise.all([lobby, averageShown, fullGame, suddenDeath, dropouts, stalls, timeouts, kicks].filter((t) => !only || t.name === only).map((test) => test().catch((err) => {
     failed++;
     console.error(test.name, err);
 })));
