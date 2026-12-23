@@ -5,8 +5,9 @@ import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
 import {
-    needsSuddenDeath, startSuddenDeath, lockOrder, unlockOrder, settleSuddenDeath, backFinalist, revealSuddenDeath, readyAfterSuddenDeath, filterSuddenDeath,
+    needsSuddenDeath, startSuddenDeath, lockOrder, unlockOrder, settleSuddenDeath, backFinalist, revealSuddenDeath, filterSuddenDeath,
 } from './suddenDeath.js';
+import { playerReady } from './gameEngine.js';
 
 const PORT = 3188;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -60,7 +61,7 @@ check('and someone wins', /^[abc] /.test(winnerOf(everyone)));
 
 const done = play(three, { a: '01234', b: '43210' });
 winnerOf(done);
-Object.values(done.room.players).forEach((p) => readyAfterSuddenDeath(done.room, p));
+Object.values(done.room.players).forEach((p) => playerReady(done.room, p.id, null, () => {}));
 check('scores do not change', Object.values(done.room.players).map((p) => p.score).join() === '9,9,3');
 check('the game ends with one winner', done.room.phase === 'game_end' && done.room.players.a.wonTiebreak && !done.room.players.b.wonTiebreak);
 

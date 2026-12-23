@@ -1,6 +1,6 @@
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
-import Button from '../ui/Button.jsx';
+import NextButton from '../ui/NextButton.jsx';
 import CardText from '../ui/CardText.jsx';
 import NamedPrompt from '../ui/NamedPrompt.jsx';
 import GuessBadge from '../ui/GuessBadge.jsx';
@@ -41,9 +41,10 @@ function Points({ value }) {
     );
 }
 
-// Each team's Spotlight player reveals 5th to 1st, next to where their team put the cards
+// Each team's Spotlight player reveals their cards in any order (5th to 1st in Sudden Death),
+// next to where their team put them
 export default function TeamRevealScreen() {
-    const { room, myPlayer, isHost, isHotSeat, players, revealNext, advanceRound, continueWithoutWaiting } = useGameState();
+    const { room, myPlayer, isHost, isHotSeat, revealNext } = useGameState();
     const { hotSeat, teamGame } = room || {};
     if (!hotSeat || !teamGame || !myPlayer) return null;
 
@@ -58,8 +59,6 @@ export default function TeamRevealScreen() {
     const hasWon = isDuel && isTurnOver;
     const turnsLeft = room.teamNextUp?.turnsLeft || 0;
     const nextButton = nextId ? `Next: ${room.players[nextId]?.name}\u2019s Reveal` : NEXT[room.teamNextUp?.step] || `Round ${room.currentRoundNumber} Results`;
-    const ready = hotSeat.readyPlayers || [];
-    const waitingFor = players.filter((p) => p.connected && !p.pendingMidGameChoice && !ready.includes(p.id)).map((p) => p.name);
 
     const mine = hotSeat.myGuess && isDone
         ? Object.entries(hotSeat.revealedRanking).reduce((sum, [spot, id]) => sum + Math.max(0, 2 - Math.abs(hotSeat.myGuess.indexOf(id) - spot)), 0)
@@ -79,14 +78,14 @@ export default function TeamRevealScreen() {
                 <div className="space-y-3 short:space-y-2 mb-3">
                     {Array.from({ length: CARDS }, (_, spot) => {
                         const cardId = hotSeat.revealedRanking?.[spot];
-                        const isNext = isHotSeat && !isDone && spot === CARDS - 1 - revealIndex;
+                        const canTap = isHotSeat && !cardId && (!isDuel || spot === CARDS - 1 - revealIndex);
                         return (
                             <div
                                 key={spot}
-                                onClick={isNext ? () => revealNext(spot) : undefined}
+                                onClick={canTap ? () => revealNext(spot) : undefined}
                                 className={`flex items-center gap-3 px-4 py-2.5 short:py-1.5 rounded-2xl border-3
                                     ${cardId ? 'bg-card border-charcoal shadow-chunky animate-card-flip'
-                                        : `bg-surface ${isNext ? 'border-brand cursor-pointer active:scale-[0.98]' : 'border-surface'}`}`}
+                                        : `bg-surface ${isDuel && canTap ? 'border-brand' : 'border-surface'} ${canTap ? 'cursor-pointer hover:border-brand/30 active:scale-[0.98]' : ''}`}`}
                             >
                                 <span className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full font-display text-lg
                                     ${cardId ? 'bg-brand text-charcoal' : 'bg-charcoal/10 text-charcoal/65'}`}>
@@ -108,7 +107,7 @@ export default function TeamRevealScreen() {
 
                 {!isDone && (
                     <p className="text-center text-charcoal/65 font-medium mb-4 short:mb-2.5">
-                        {isHotSeat ? `Tap number ${CARDS - revealIndex} to reveal it` : `Waiting for ${spotlight?.name || 'someone'} to reveal...`}
+                        {isHotSeat ? (isDuel ? `Tap number ${CARDS - revealIndex} to reveal it` : 'Tap a card to reveal it') : `Waiting for ${spotlight?.name || 'someone'} to reveal...`}
                     </p>
                 )}
 
@@ -150,18 +149,7 @@ export default function TeamRevealScreen() {
                     <>
                         {(hasWon ? winner === myPlayer.team : isPerfect && team === myPlayer.team) && <Confetti />}
                         <div className="mt-4 short:mt-3">
-                            {ready.includes(myPlayer.id) ? (
-                                <div className="text-center text-charcoal/65 text-sm font-medium">
-                                    <p>Waiting for {waitingFor.length > 3 ? `${waitingFor.length} others` : waitingFor.join(', ')}</p>
-                                    {isHost && (
-                                        <button onClick={continueWithoutWaiting} className="text-brand-dark underline cursor-pointer py-1.5 px-3">
-                                            Continue without them
-                                        </button>
-                                    )}
-                                </div>
-                            ) : (
-                                <Button onClick={advanceRound}>{nextButton}</Button>
-                            )}
+                            <NextButton>{nextButton}</NextButton>
                         </div>
                     </>
                 )}

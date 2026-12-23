@@ -145,7 +145,7 @@ export default {
         'In front of a group',
         'After saying "trust me"',
         'About someone you judged',
-        'With the proof on screen',
+        'When someone looks it up',
         'About whose turn it is',
         'About a plan you picked',
         'To a stranger',

@@ -40,7 +40,7 @@ export function drawDecks(room, count) {
 }
 
 export function drawCards(deck) {
-    return shuffle(deck.cards).slice(0, 5).sort((a, b) => a.id.localeCompare(b.id));
+    return shuffle(deck.cards).slice(0, 5);
 }
 
 // Gives a player a question to rank

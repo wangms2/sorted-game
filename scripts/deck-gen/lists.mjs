@@ -126,7 +126,7 @@ export const LISTS = {
     laws_you_pass: 'the laws {name} would pass',
     as_a_ghost: 'what {name} would do as a ghost',
     time_loop: 'what {name} would do in a time loop',
-    ghost_roommates: 'the ghosts {name} could live with',
+    stores: 'the stores {name} could spend hours in',
     going_viral: 'what {name} would like to go viral for',
     animal_coworkers: "{name}'s ideal animal coworkers",
     shady_club: 'the perks that would tempt {name} to join a shady club',

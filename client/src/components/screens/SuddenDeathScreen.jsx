@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import Timer from '../ui/Timer.jsx';
 import PageLayout from '../ui/PageLayout.jsx';
-import Button from '../ui/Button.jsx';
+import NextButton from '../ui/NextButton.jsx';
 import LockInButton from '../ui/LockInButton.jsx';
 import UnlockButton from '../ui/UnlockButton.jsx';
 import RankList from '../ui/RankList.jsx';
@@ -12,6 +12,7 @@ import Confetti from '../ui/Confetti.jsx';
 import { playerColor } from '../../utils/playerColors.js';
 
 const CARDS = 5;
+const MAX_POINTS = CARDS * 2;
 
 // "Maya", "Maya and Theo", "Maya, Theo and Sam"
 function listNames(names) {
@@ -49,7 +50,7 @@ function OrderCards({ cards, myOrder, forGuesser }) {
 // Each finalist with the people backing them. Side by side for two, stacked for more.
 function Sides({ canBack }) {
     const { room, myPlayer, backFinalist } = useGameState();
-    const { finalists, stage, revealed } = room.suddenDeath;
+    const { finalists, stage } = room.suddenDeath;
     const color = (id) => playerColor(Math.max(0, room.playerOrder.indexOf(id)));
     const sideBySide = finalists.length === 2;
 
@@ -72,9 +73,8 @@ function Sides({ canBack }) {
                             style={{ backgroundColor: color(finalist.id) }}
                         >
                             <span className="truncate">{room.players[finalist.id]?.name}</span>
-                            {stage === 'reveal' && <span key={`${revealed}:${finalist.points}`} className="animate-roll">{finalist.points}</span>}
                         </span>
-                        <span className={`flex flex-wrap justify-center gap-1.5 p-2 ${sideBySide ? `content-start ${revealed ? 'min-h-10' : 'min-h-20'}` : 'flex-1 min-w-0 content-center min-h-11'}`}>
+                        <span className={`flex flex-wrap justify-center gap-1.5 p-2 ${sideBySide ? 'content-start min-h-20' : 'flex-1 min-w-0 content-center min-h-11'}`}>
                             {finalist.backers.map((id) => (
                                 <span
                                     key={id}
@@ -97,8 +97,41 @@ function Sides({ canBack }) {
     );
 }
 
+// The score during the reveal: each finalist's bar fills up toward a perfect 10
+function ScoreBars() {
+    const { room, myPlayer } = useGameState();
+    const color = (id) => playerColor(Math.max(0, room.playerOrder.indexOf(id)));
+
+    return (
+        <div className="grid grid-cols-[fit-content(6.5rem)_1fr_1.5rem] items-center gap-x-2.5 gap-y-2 short:gap-y-1 mb-4 short:mb-2.5">
+            {room.suddenDeath.finalists.map(({ id, points, backers }) => (
+                <div key={id} className="contents">
+                    <span className="truncate font-medium" style={{ color: color(id) }}>{room.players[id]?.name}</span>
+                    <span className="h-5 rounded-full bg-surface overflow-hidden">
+                        <span
+                            className="block h-full rounded-full transition-[width] duration-500"
+                            style={{ width: `${(points / MAX_POINTS) * 100}%`, backgroundColor: color(id) }}
+                        />
+                    </span>
+                    <span key={points} className="font-display text-lg leading-none text-charcoal text-right animate-roll">{points}</span>
+                    {backers.length > 0 && (
+                        <span className="col-start-2 col-span-2 -mt-1.5 short:-mt-1 text-xs font-medium text-charcoal/65">
+                            Picked by {backers.map((b, i) => (
+                                <span key={b}>
+                                    {i > 0 && ', '}
+                                    <span style={{ color: color(b) }}>{b === myPlayer.id ? 'you' : room.players[b]?.name}</span>
+                                </span>
+                            ))}
+                        </span>
+                    )}
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export default function SuddenDeathScreen() {
-    const { room, myPlayer, players, isHost, revealNext, advanceRound } = useGameState();
+    const { room, myPlayer, isHost, revealNext } = useGameState();
     const duel = room?.suddenDeath;
     if (!duel || !myPlayer) return null;
 
@@ -163,12 +196,12 @@ export default function SuddenDeathScreen() {
     }
 
     const backers = finalists.find((f) => f.id === winnerId)?.backers || [];
-    const connected = players.filter((p) => p.connected).length;
     return (
         <PageLayout>
             <div className="w-full max-w-md animate-fade-in">
                 {header}
-                <Sides canBack={canBack} />
+                {canBack && <p className="font-display text-lg text-charcoal text-center mb-2">Who will win? Tap to pick</p>}
+                {canBack ? <Sides canBack /> : <ScoreBars />}
 
                 <div className="space-y-3 short:space-y-2 mb-3">
                     {Array.from({ length: CARDS }, (_, spot) => {
@@ -229,13 +262,7 @@ export default function SuddenDeathScreen() {
                                 </p>
                             )}
                         </div>
-                        {duel.isReady ? (
-                            <p className="text-center text-charcoal/65 text-sm font-medium">
-                                Waiting for others... ({duel.readyCount}/{connected})
-                            </p>
-                        ) : (
-                            <Button onClick={advanceRound}>See Final Results</Button>
-                        )}
+                        <NextButton>See Final Results</NextButton>
                     </>
                 )}
             </div>

@@ -377,8 +377,9 @@ async function suddenDeath() {
     spots.forEach((s) => s.emit('submit_ranking', { ranking: cards }));
     await until('reveal', () => all.every((s) => s.room.phase === 'reveal'));
     for (let n = 0; n < 2; n++) {
-        for (let i = 0; i < 5; i++) spotFor(all, all[0]).emit('reveal_next', {});
+        for (let i = 0; i < 5; i++) spotFor(all, all[0]).emit('reveal_next', i ? {} : { positionIndex: 0 });
         await until('done', () => all.every((s) => s.room.hotSeat.revealIndex === 5));
+        if (!n) check('Sudden Death is always revealed 5th to 1st', all[0].room.hotSeat.revealedPositions.join() === '4,3,2,1,0', all[0].room.hotSeat.revealedPositions);
         if (!n) await next(all);
     }
     check('the closer team wins', all[0].room.hotSeat.winner === winners && all[0].room.hotSeat.decidedBy === 'points');
@@ -486,12 +487,13 @@ async function reconnects() {
     await until('reveal', () => rest.every((s) => s.room.phase === 'reveal'));
 
     const revealer = spotFor(rest, rest[0]);
-    revealer.emit('reveal_next', { positionIndex: 4 });
-    revealer.emit('reveal_next', { positionIndex: 4 });
+    revealer.emit('reveal_next', { positionIndex: 2 });
+    revealer.emit('reveal_next', { positionIndex: 2 });
     await wait(150);
     check('a double tap reveals one card', rest[0].room.hotSeat.revealIndex === 1 && !revealer.error, [rest[0].room.hotSeat.revealIndex, revealer.error]);
-    for (let i = 3; i >= 0; i--) revealer.emit('reveal_next', { positionIndex: i });
+    [0, 4, 1, 3].forEach((i) => revealer.emit('reveal_next', { positionIndex: i }));
     await until('revealed', () => rest.every((s) => s.room.hotSeat.revealIndex === 5));
+    check('cards can be revealed in any order', rest[0].room.hotSeat.revealedPositions.join() === '2,0,4,1,3', rest[0].room.hotSeat.revealedPositions);
     const tapped = rest.find((s) => s !== revealer);
     tapped.emit('advance_round');
     await until('ready', () => tapped.room.hotSeat.readyPlayers.includes(tapped.id));

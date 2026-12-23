@@ -260,7 +260,7 @@ export default {
         'Making mixtapes',
         'Yearbook signing day',
         'Arcade birthday parties',
-        'Blowing on a cartridge',
+        'Blowing on video game cartridges',
         'Trading Pokemon cards',
         'Ice cream truck music',
         'School book fairs',

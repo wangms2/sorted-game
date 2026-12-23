@@ -145,7 +145,7 @@ export const DECK_SPECS = [
   { id: 'laws_you_pass', label: "Laws You'd Pass", tier: 'light', prompt: 'Which law would you most want to pass?', named: 'Which law would {name} most want to pass?' },
   { id: 'as_a_ghost', label: 'If You Were a Ghost', tier: 'light', prompt: 'What would you most enjoy doing as a ghost?', named: 'What would {name} most enjoy doing as a ghost?' },
   { id: 'time_loop', label: 'Time Loop', tier: 'light', prompt: 'What would you do first if today kept repeating?', named: 'What would {name} do first if today kept repeating?' },
-  { id: 'ghost_roommates', label: 'Ghost Roommates', tier: 'light', prompt: 'Which ghost could you live with most easily?', named: 'Which ghost could {name} live with most easily?' },
+  { id: 'stores', label: 'Stores', tier: 'light', prompt: 'Which store could you spend the longest in?', named: 'Which store could {name} spend the longest in?' },
   { id: 'going_viral', label: 'Going Viral', tier: 'light', prompt: 'What would you most like to go viral for?', named: 'What would {name} most like to go viral for?' },
   { id: 'animal_coworkers', label: 'Animal Coworkers', tier: 'light', prompt: 'Which animal would you most want as a coworker?', named: 'Which animal would {name} most want as a coworker?' },
   { id: 'shady_club', label: 'Suspicious Club', tier: 'light', prompt: 'Which perk would most tempt you to join a shady club?', named: 'Which perk would most tempt {name} to join a shady club?' },

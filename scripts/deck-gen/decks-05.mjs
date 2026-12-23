@@ -65,7 +65,7 @@ export default {
         'Guard the snack table',
         'Quietly judge the playlist',
         'Do the dishes',
-        'Get trapped by one talker',
+        'Get stuck talking to one person',
         'Stare at your phone',
         'Start a singalong',
         'Film everything',

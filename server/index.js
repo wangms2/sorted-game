@@ -38,11 +38,12 @@ import {
     hasTooFew,
     carryOnWithout,
     continueIfReady,
+    waitingFor,
 } from './gameEngine.js';
 import { MOODS } from './deckManager.js';
 import { shuffleTeams, teamPreview, lockedPreview } from './teams.js';
 import { defaultRounds } from './rounds.js';
-import { draftOrder, lockOrder, unlockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, readyAfterSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
+import { draftOrder, lockOrder, unlockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
 import { safely } from './safely.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
 
@@ -354,19 +355,10 @@ io.on('connection', (socket) => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
 
-        if (room.phase === 'sudden_death') {
-            readyAfterSuddenDeath(room, room.players[socket.id]);
-            emitRoomUpdate(io, room);
-            return;
-        }
-
-        // During reveal phase (all revealed), use playerReady
-        if (room.phase === 'reveal' && room.hotSeat) {
-            // A second tap that lands after the next reveal has started
-            if (room.hotSeat.revealIndex < 5) return;
-            const force = data?.force === true && !!room.teamGame && room.hostId === socket.id;
-            const result = playerReady(room, socket.id, io, emitRoomUpdate, force);
-            if (result && result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
+        if (room.phase === 'sudden_death' || (room.phase === 'reveal' && room.hotSeat)) {
+            if (!waitingFor(room)) return; // a second tap that lands after the next reveal has started
+            const force = data?.force === true && room.hostId === socket.id && room.mode !== 'coop';
+            playerReady(room, socket.id, io, emitRoomUpdate, force);
             return;
         }
 

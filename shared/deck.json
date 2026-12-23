@@ -141,7 +141,7 @@
         },
         {
           "id": "apologies_03",
-          "text": "Owning the specific hurt"
+          "text": "Saying exactly what they did wrong"
         },
         {
           "id": "apologies_04",
@@ -177,7 +177,7 @@
         },
         {
           "id": "apologies_12",
-          "text": "Naming what will change"
+          "text": "Promising to change"
         },
         {
           "id": "apologies_13",
@@ -190,12 +190,11 @@
         },
         {
           "id": "apologies_15",
-          "text": "Sitting with your anger",
-          "guessText": "Sitting with their anger"
+          "text": "Making a joke about it"
         },
         {
           "id": "apologies_16",
-          "text": "A dramatic reenactment"
+          "text": "A handmade card"
         },
         {
           "id": "apologies_17",
@@ -1393,7 +1392,7 @@
         },
         {
           "id": "hard_talks_20",
-          "text": "Talking past relationships"
+          "text": "Talking about past relationships"
         },
         {
           "id": "hard_talks_21",
@@ -1462,7 +1461,7 @@
         },
         {
           "id": "in_a_friend_08",
-          "text": "Easy silence"
+          "text": "Being quiet together"
         },
         {
           "id": "in_a_friend_09",
@@ -1858,7 +1857,7 @@
         },
         {
           "id": "green_flags_20",
-          "text": "Always returning the cart"
+          "text": "Returning the shopping cart"
         },
         {
           "id": "green_flags_21",
@@ -2087,7 +2086,7 @@
         },
         {
           "id": "insecurities_18",
-          "text": "Coming off fake"
+          "text": "Seeming fake"
         },
         {
           "id": "insecurities_19",
@@ -3813,7 +3812,7 @@
         },
         {
           "id": "being_wrong_11",
-          "text": "With the proof on screen"
+          "text": "When someone looks it up"
         },
         {
           "id": "being_wrong_12",
@@ -5122,7 +5121,7 @@
         },
         {
           "id": "group_chats_17",
-          "text": "Long life updates only here"
+          "text": "Very long life updates"
         },
         {
           "id": "group_chats_18",
@@ -5207,7 +5206,7 @@
         },
         {
           "id": "roommates_10",
-          "text": "Thermostat wars"
+          "text": "Changing the thermostat"
         },
         {
           "id": "roommates_11",
@@ -5496,7 +5495,7 @@
         },
         {
           "id": "procrastination_25",
-          "text": "Waiting for an even hour"
+          "text": "Waiting until the next hour to start"
         }
       ]
     },
@@ -6122,7 +6121,7 @@
         },
         {
           "id": "at_a_party_12",
-          "text": "Get trapped by one talker"
+          "text": "Get stuck talking to one person"
         },
         {
           "id": "at_a_party_13",
@@ -6948,7 +6947,7 @@
         },
         {
           "id": "talents_20",
-          "text": "Name any wine blind"
+          "text": "Name any wine by taste"
         },
         {
           "id": "talents_21",
@@ -7497,7 +7496,7 @@
         },
         {
           "id": "humor_17",
-          "text": "Pop culture riffs"
+          "text": "Pop culture jokes"
         },
         {
           "id": "humor_18",
@@ -8771,7 +8770,7 @@
         },
         {
           "id": "giving_gifts_22",
-          "text": "Picking an inside joke"
+          "text": "Giving something funny"
         },
         {
           "id": "giving_gifts_23",
@@ -11791,7 +11790,7 @@
         },
         {
           "id": "nostalgia_18",
-          "text": "Blowing on a cartridge"
+          "text": "Blowing on video game cartridges"
         },
         {
           "id": "nostalgia_19",
@@ -12260,7 +12259,7 @@
         },
         {
           "id": "style_23",
-          "text": "Crisp white sneakers fit"
+          "text": "Crisp white sneakers"
         },
         {
           "id": "style_24",
@@ -12456,11 +12455,11 @@
         },
         {
           "id": "theme_parks_16",
-          "text": "A rapids raft ride"
+          "text": "A river rapids ride"
         },
         {
           "id": "theme_parks_17",
-          "text": "A sky ride gondola"
+          "text": "A cable car ride"
         },
         {
           "id": "theme_parks_18",
@@ -12472,7 +12471,7 @@
         },
         {
           "id": "theme_parks_20",
-          "text": "A zero-gravity spinner"
+          "text": "A ride that goes upside down"
         },
         {
           "id": "theme_parks_21",
@@ -12480,7 +12479,7 @@
         },
         {
           "id": "theme_parks_22",
-          "text": "A boat dark ride"
+          "text": "A slow boat ride"
         },
         {
           "id": "theme_parks_23",
@@ -12488,7 +12487,7 @@
         },
         {
           "id": "theme_parks_24",
-          "text": "Antique cars ride"
+          "text": "The old-time cars"
         },
         {
           "id": "theme_parks_25",
@@ -12550,7 +12549,7 @@
         },
         {
           "id": "dinner_guests_11",
-          "text": "A cookbook legend"
+          "text": "A famous baker"
         },
         {
           "id": "dinner_guests_12",
@@ -12689,7 +12688,7 @@
         },
         {
           "id": "time_travel_17",
-          "text": "The Belle Epoque"
+          "text": "1890s Paris"
         },
         {
           "id": "time_travel_18",
@@ -12787,7 +12786,8 @@
         },
         {
           "id": "windfall_13",
-          "text": "A splurge on friends"
+          "text": "Treating your friends",
+          "guessText": "Treating their friends"
         },
         {
           "id": "windfall_14",
@@ -12815,7 +12815,7 @@
         },
         {
           "id": "windfall_20",
-          "text": "Startup seed money"
+          "text": "Starting a business"
         },
         {
           "id": "windfall_21",
@@ -13264,7 +13264,7 @@
         },
         {
           "id": "survive_longest_19",
-          "text": "A haunted house rental"
+          "text": "Living in a haunted house"
         },
         {
           "id": "survive_longest_20",
@@ -13313,7 +13313,7 @@
         },
         {
           "id": "minor_curses_03",
-          "text": "Music plays one second behind"
+          "text": "Every video buffers once a minute"
         },
         {
           "id": "minor_curses_04",
@@ -13629,7 +13629,7 @@
         },
         {
           "id": "zombie_jobs_21",
-          "text": "Wall painter"
+          "text": "Wall builder"
         },
         {
           "id": "zombie_jobs_22",
@@ -13690,7 +13690,7 @@
         },
         {
           "id": "villain_origin_08",
-          "text": "An endless hold song"
+          "text": "Being on hold for an hour"
         },
         {
           "id": "villain_origin_09",
@@ -13864,7 +13864,8 @@
         },
         {
           "id": "reality_shows_22",
-          "text": "A cameras-everywhere family show"
+          "text": "A show about your family",
+          "guessText": "A show about their family"
         },
         {
           "id": "reality_shows_23",
@@ -14190,7 +14191,7 @@
         },
         {
           "id": "as_a_ghost_13",
-          "text": "Judge the new owners' decor"
+          "text": "Judge how people decorate"
         },
         {
           "id": "as_a_ghost_14",
@@ -14215,8 +14216,7 @@
         },
         {
           "id": "as_a_ghost_19",
-          "text": "Pet every cat that can see you",
-          "guessText": "Pet every cat that can see them"
+          "text": "Pet every cat"
         },
         {
           "id": "as_a_ghost_20",
@@ -14363,123 +14363,114 @@
       ]
     },
     {
-      "id": "ghost_roommates",
-      "label": "Ghost Roommates",
-      "prompt": "Which ghost could you live with most easily?",
-      "named": "Which ghost could {name} live with most easily?",
-      "fact": "is the ghost {name} could live with most easily",
-      "list": "the ghosts {name} could live with",
+      "id": "stores",
+      "label": "Stores",
+      "prompt": "Which store could you spend the longest in?",
+      "named": "Which store could {name} spend the longest in?",
+      "fact": "is the store {name} could spend the longest in",
+      "list": "the stores {name} could spend hours in",
       "tier": "light",
       "personal": false,
       "cards": [
         {
-          "id": "ghost_roommates_01",
-          "text": "One who hums at 3am"
+          "id": "stores_01",
+          "text": "A bookstore"
         },
         {
-          "id": "ghost_roommates_02",
-          "text": "One who rearranges the spoons"
+          "id": "stores_02",
+          "text": "A hardware store"
         },
         {
-          "id": "ghost_roommates_03",
-          "text": "One who only cries on Sundays"
+          "id": "stores_03",
+          "text": "A thrift store"
         },
         {
-          "id": "ghost_roommates_04",
-          "text": "One who watches over your shoulder",
-          "guessText": "One who watches over their shoulder"
+          "id": "stores_04",
+          "text": "A grocery store"
         },
         {
-          "id": "ghost_roommates_05",
-          "text": "One who gives fashion advice"
+          "id": "stores_05",
+          "text": "A record store"
         },
         {
-          "id": "ghost_roommates_06",
-          "text": "One who opens every cabinet"
+          "id": "stores_06",
+          "text": "An electronics store"
         },
         {
-          "id": "ghost_roommates_07",
-          "text": "One who tells long war stories"
+          "id": "stores_07",
+          "text": "An antique store"
         },
         {
-          "id": "ghost_roommates_08",
-          "text": "One who hates your music",
-          "guessText": "One who hates their music"
+          "id": "stores_08",
+          "text": "A cheese shop"
         },
         {
-          "id": "ghost_roommates_09",
-          "text": "One who leaves cold spots"
+          "id": "stores_09",
+          "text": "A warehouse store"
         },
         {
-          "id": "ghost_roommates_10",
-          "text": "One who slams just one door"
+          "id": "stores_10",
+          "text": "A toy store"
         },
         {
-          "id": "ghost_roommates_11",
-          "text": "One who sighs at your cooking",
-          "guessText": "One who sighs at their cooking"
+          "id": "stores_11",
+          "text": "A candy store"
         },
         {
-          "id": "ghost_roommates_12",
-          "text": "One who plays the same piano song"
+          "id": "stores_12",
+          "text": "A craft store"
         },
         {
-          "id": "ghost_roommates_13",
-          "text": "One who hides one sock a week"
+          "id": "stores_13",
+          "text": "A pet store"
         },
         {
-          "id": "ghost_roommates_14",
-          "text": "One who thinks it's 1890"
+          "id": "stores_14",
+          "text": "A shoe store"
         },
         {
-          "id": "ghost_roommates_15",
-          "text": "One who wants to be your friend",
-          "guessText": "One who wants to be their friend"
+          "id": "stores_15",
+          "text": "A clothing store"
         },
         {
-          "id": "ghost_roommates_16",
-          "text": "One who writes on foggy mirrors"
+          "id": "stores_16",
+          "text": "A furniture store"
         },
         {
-          "id": "ghost_roommates_17",
-          "text": "One who's scared of you",
-          "guessText": "One who's scared of them"
+          "id": "stores_17",
+          "text": "A bakery"
         },
         {
-          "id": "ghost_roommates_18",
-          "text": "One who warms up your bed",
-          "guessText": "One who warms up their bed"
+          "id": "stores_18",
+          "text": "A garden center"
         },
         {
-          "id": "ghost_roommates_19",
-          "text": "One who flickers lights for yes or no"
+          "id": "stores_19",
+          "text": "A kitchen supply store"
         },
         {
-          "id": "ghost_roommates_20",
-          "text": "One who announces your guests",
-          "guessText": "One who announces their guests"
+          "id": "stores_20",
+          "text": "A makeup store"
         },
         {
-          "id": "ghost_roommates_21",
-          "text": "One who's extremely into chess"
+          "id": "stores_21",
+          "text": "A stationery store"
         },
         {
-          "id": "ghost_roommates_22",
-          "text": "One who whispers your name nightly",
-          "guessText": "One who whispers their name nightly"
+          "id": "stores_22",
+          "text": "A sporting goods store"
         },
         {
-          "id": "ghost_roommates_23",
-          "text": "One who judges your bedtime",
-          "guessText": "One who judges their bedtime"
+          "id": "stores_23",
+          "text": "A camping store"
         },
         {
-          "id": "ghost_roommates_24",
-          "text": "One who only haunts the fridge"
+          "id": "stores_24",
+          "text": "A costume shop"
         },
         {
-          "id": "ghost_roommates_25",
-          "text": "One who practices tap dancing"
+          "id": "stores_25",
+          "text": "A souvenir shop"
         }
       ]
     },
@@ -14759,7 +14750,7 @@
         },
         {
           "id": "shady_club_09",
-          "text": "Their own private island"
+          "text": "A private island"
         },
         {
           "id": "shady_club_10",
@@ -14775,11 +14766,11 @@
         },
         {
           "id": "shady_club_13",
-          "text": "Goats everywhere"
+          "text": "A herd of friendly goats"
         },
         {
           "id": "shady_club_14",
-          "text": "Nap time is sacred"
+          "text": "Daily nap time"
         },
         {
           "id": "shady_club_15",
@@ -14810,7 +14801,7 @@
         },
         {
           "id": "shady_club_21",
-          "text": "Answers to big questions"
+          "text": "Answers to life's big questions"
         },
         {
           "id": "shady_club_22",
@@ -14929,7 +14920,7 @@
         },
         {
           "id": "alien_tour_22",
-          "text": "The night sky from here"
+          "text": "The night sky"
         },
         {
           "id": "alien_tour_23",
@@ -15000,7 +14991,7 @@
         },
         {
           "id": "lottery_secret_11",
-          "text": "Suddenly having a \"guy\" for things"
+          "text": "Wearing sunglasses indoors"
         },
         {
           "id": "lottery_secret_12",
@@ -15008,7 +14999,7 @@
         },
         {
           "id": "lottery_secret_13",
-          "text": "Never checking the time again"
+          "text": "Showing up late to work"
         },
         {
           "id": "lottery_secret_14",
@@ -16448,8 +16439,8 @@
         },
         {
           "id": "grudges_06",
-          "text": "Beating you with a lucky roll",
-          "guessText": "Beating them with a lucky roll"
+          "text": "Beating you by pure luck",
+          "guessText": "Beating them by pure luck"
         },
         {
           "id": "grudges_07",
@@ -16519,8 +16510,8 @@
         },
         {
           "id": "grudges_21",
-          "text": "Giving away your nickname",
-          "guessText": "Giving away their nickname"
+          "text": "Telling people your old nickname",
+          "guessText": "Telling people their old nickname"
         },
         {
           "id": "grudges_22",
@@ -16529,8 +16520,8 @@
         },
         {
           "id": "grudges_23",
-          "text": "Talking through your song",
-          "guessText": "Talking through their song"
+          "text": "Talking over your favorite song",
+          "guessText": "Talking over their favorite song"
         },
         {
           "id": "grudges_24",
@@ -16652,7 +16643,7 @@
         },
         {
           "id": "hills_to_die_on_25",
-          "text": "Replying versus reacting"
+          "text": "Whether a thumbs-up text is rude"
         }
       ]
     },
@@ -16698,7 +16689,7 @@
         },
         {
           "id": "tiny_betrayals_07",
-          "text": "Being untagged"
+          "text": "Being cropped out of a photo"
         },
         {
           "id": "tiny_betrayals_08",
@@ -16722,13 +16713,13 @@
         },
         {
           "id": "tiny_betrayals_12",
-          "text": "Not warning you about spinach teeth",
-          "guessText": "Not warning them about spinach teeth"
+          "text": "Not saying there's food in your teeth",
+          "guessText": "Not saying there's food in their teeth"
         },
         {
           "id": "tiny_betrayals_13",
-          "text": "Someone else getting your nickname",
-          "guessText": "Someone else getting their nickname"
+          "text": "Regifting your gift",
+          "guessText": "Regifting their gift"
         },
         {
           "id": "tiny_betrayals_14",
@@ -16759,8 +16750,8 @@
         },
         {
           "id": "tiny_betrayals_20",
-          "text": "Laughing at a joke against you",
-          "guessText": "Laughing at a joke against them"
+          "text": "Laughing at a joke about you",
+          "guessText": "Laughing at a joke about them"
         },
         {
           "id": "tiny_betrayals_21",
@@ -16779,7 +16770,8 @@
         },
         {
           "id": "tiny_betrayals_24",
-          "text": "Joining a new group chat"
+          "text": "Starting a group chat without you",
+          "guessText": "Starting a group chat without them"
         },
         {
           "id": "tiny_betrayals_25",
@@ -17104,7 +17096,7 @@
         },
         {
           "id": "petty_revenge_21",
-          "text": "Winning everyone over"
+          "text": "Charming all their friends"
         },
         {
           "id": "petty_revenge_22",

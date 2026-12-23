@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { shuffle } from './deckManager.js';
 import { hasBonusRound } from './bonusRound.js';
-import { clearRoomTimer, isSuddenDeathNext, carryOnWithout, teamNextUp, hasTooFew } from './gameEngine.js';
+import { clearRoomTimer, isSuddenDeathNext, carryOnWithout, teamNextUp, hasTooFew, waitingFor } from './gameEngine.js';
 import { usesTeams, smallerTeam, guessTarget } from './teams.js';
 import { defaultRounds } from './rounds.js';
 import { recordIfOver } from './stats.js';
@@ -405,6 +405,7 @@ export function filterRoomForPlayer(room, socketId) {
         // Whether a bonus round comes after this round's last spotlight
         bonusNext: room.phase === 'reveal' && hasBonusRound(room),
         suddenDeathNext: isSuddenDeathNext(room),
+        waitingFor: waitingFor(room), // who still has to tap Next
         suddenDeath: room.phase === 'sudden_death' ? filterSuddenDeath(room, socketId) : null,
         tiebreakWinnerId: Object.values(room.players).find((p) => p.wonTiebreak)?.id || null,
         usesTeams: room.phase === 'lobby' ? usesTeams(room) : !!room.teamGame,
