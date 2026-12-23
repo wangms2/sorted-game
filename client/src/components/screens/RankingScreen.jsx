@@ -10,10 +10,12 @@ import RankList from '../ui/RankList.jsx';
 
 export default function RankingScreen() {
     const { room, myPlayer, submitRanking, syncRanking, players } = useGameState();
-    const [items, setItems] = useState(() => (myPlayer?.hasRanked && myPlayer.ranking) || myPlayer?.cards?.map((c) => c.id) || []);
+    const dealt = myPlayer?.cards?.map((c) => c.id) || [];
+    // Their own order so far, if the page reloaded
+    const [items, setItems] = useState(() => (myPlayer?.hasRanked && myPlayer.ranking) || myPlayer?.draftRanking || dealt);
     const isTeamTurn = room?.phase === 'guessing' && !!room.teamGame; // new cards, ranked while their team guesses
     const isRankingTime = room?.phase === 'ranking' || isTeamTurn;
-    const [hasMoved, setHasMoved] = useState(false);
+    const [hasMoved, setHasMoved] = useState(() => items.join() !== dealt.join());
     const itemsRef = useRef(items);
     itemsRef.current = items;
 

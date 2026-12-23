@@ -1,10 +1,11 @@
 import { v4 as uuidv4 } from 'uuid';
 import { shuffle } from './deckManager.js';
 import { hasBonusRound } from './bonusRound.js';
-import { clearRoomTimer, isSuddenDeathNext, carryOnWithout, teamNextUp } from './gameEngine.js';
+import { clearRoomTimer, isSuddenDeathNext, carryOnWithout, teamNextUp, hasTooFew } from './gameEngine.js';
 import { usesTeams, smallerTeam, guessTarget } from './teams.js';
 import { recordIfOver } from './stats.js';
 import { settleSuddenDeath, filterSuddenDeath } from './suddenDeath.js';
+import { safely } from './safely.js';
 
 const rooms = new Map();
 const socketToRoom = new Map();
@@ -283,6 +284,11 @@ export function reconnectPlayer(sessionToken, roomCode, newSocketId) {
         delete room.hotSeat.roundScores[oldSocketId];
     }
 
+    // Someone who tapped Next doesn't have to again
+    for (const list of [room.hotSeat?.readyPlayers, room.hotSeat?.perfectGuessers]) {
+        if (list?.includes(oldSocketId)) list[list.indexOf(oldSocketId)] = newSocketId;
+    }
+
     // Update playerShuffles keys
     if (room.hotSeat && room.hotSeat.playerShuffles && room.hotSeat.playerShuffles[oldSocketId]) {
         room.hotSeat.playerShuffles[newSocketId] = room.hotSeat.playerShuffles[oldSocketId];
@@ -301,7 +307,7 @@ export function reconnectPlayer(sessionToken, roomCode, newSocketId) {
 
 export function removePlayer(socketId, io) {
     const room = getRoomBySocketId(socketId);
-    if (!room) {
+    if (!room?.players[socketId]) { // Play Again may have removed them already
         socketToRoom.delete(socketId);
         return null;
     }
@@ -332,11 +338,6 @@ export function removePlayer(socketId, io) {
     return room;
 }
 
-// Too few people to go on. Someone still choosing how to join doesn't count.
-export function hasTooFew(room) {
-    return room.phase !== 'lobby' && Object.values(room.players).filter((p) => p.connected && !p.pendingMidGameChoice).length < 2;
-}
-
 export function handleDisconnect(socketId, io, emitRoomUpdate) {
     const room = getRoomBySocketId(socketId);
     if (!room) {
@@ -364,7 +365,7 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
     const timeout = room.phase === 'lobby' ? 15000 : 600000;
     const leftAt = Date.now();
 
-    const timerId = setTimeout(() => {
+    const timerId = setTimeout(safely('removing a player', () => {
         disconnectTimers.delete(socketId);
         const updatedRoom = removePlayer(socketId, io);
         if (!updatedRoom) return;
@@ -381,7 +382,7 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
         }
 
         emitRoomUpdate(io, updatedRoom);
-    }, timeout);
+    }), timeout);
 
     disconnectTimers.set(socketId, timerId);
 }
@@ -429,6 +430,9 @@ export function filterRoomForPlayer(room, socketId) {
                 ranking: player.ranking,
                 hasRanked: player.hasRanked,
                 currentGuess: player.currentGuess,
+                // What they had on screen, in case the page reloads
+                draftRanking: player.draftRanking || null,
+                draftGuess: player.draftGuess || null,
                 hasGuessed: player.hasGuessed,
                 connected: player.connected,
                 team: player.team,

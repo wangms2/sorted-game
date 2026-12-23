@@ -11,7 +11,6 @@ import {
     getRoomBySocketId,
     reconnectPlayer,
     removePlayer,
-    hasTooFew,
     handleDisconnect,
     emitRoomUpdate,
     rejoinAsPlayer,
@@ -34,12 +33,16 @@ import {
     cancelAutoReveal,
     clearRoomTimer,
     isRankingTime,
+    isOrderOf,
+    draftGuess,
+    hasTooFew,
     carryOnWithout,
     continueIfReady,
 } from './gameEngine.js';
 import { MOODS } from './deckManager.js';
-import { shuffleTeams, teamPreview, lockedPreview, guessTarget } from './teams.js';
+import { shuffleTeams, teamPreview, lockedPreview } from './teams.js';
 import { draftOrder, lockOrder, unlockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, readyAfterSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
+import { safely } from './safely.js';
 import { recordGameStart, recordMidGameJoin } from './stats.js';
 
 const app = express();
@@ -76,10 +79,10 @@ function emitGuessPreview(io, room, bypassThrottle) {
     const waitMs = bypassThrottle ? 0 : (room._lastPreviewEmit || 0) + 150 - now;
     if (waitMs > 0) {
         // Too soon after the last update. Send one when the wait is over, so no move is lost.
-        room._previewTimer ??= setTimeout(() => {
+        room._previewTimer ??= setTimeout(safely('a guess preview', () => {
             room._previewTimer = null;
             emitGuessPreview(io, room, true);
-        }, waitMs);
+        }), waitMs);
         return;
     }
     room._lastPreviewEmit = now;
@@ -90,8 +93,8 @@ function emitGuessPreview(io, room, bypassThrottle) {
         const locked = [0, 1].map((team) => lockedPreview(room, team));
         for (const player of Object.values(room.players)) {
             const preview = (player.inSpotlight ? live : locked)[player.team];
-            if (player.pendingMidGameChoice || !player.hasGuessed || !preview) continue;
-            io.sockets.sockets.get(player.id)?.emit(EVENTS.GUESS_PREVIEW, { drafts: { [`team_${player.team}`]: preview } });
+            if (player.pendingMidGameChoice || !player.hasGuessed) continue;
+            io.sockets.sockets.get(player.id)?.emit(EVENTS.GUESS_PREVIEW, { drafts: preview ? { [`team_${player.team}`]: preview } : {} });
         }
         return;
     }
@@ -108,6 +111,12 @@ function emitGuessPreview(io, room, bypassThrottle) {
         drafts[id] = { guess, locked: player.hasGuessed };
     }
     hotSeatSocket.emit(EVENTS.GUESS_PREVIEW, { drafts });
+}
+
+// For when someone returns, drops out or is removed: who counts, and their ids, may have changed
+function emitRoomAndPreview(io, room) {
+    emitRoomUpdate(io, room);
+    emitGuessPreview(io, room, true);
 }
 
 // Anonymous per-browser ID, used only to count unique daily players
@@ -134,7 +143,16 @@ io.on('connection', (socket) => {
         socket.join(room.code);
         // Cancel auto-reveal if hot seat player reconnected during reveal
         if (room.phase === 'reveal' && revealerId(room) === socket.id) cancelAutoReveal(room);
-        emitRoomUpdate(io, room);
+        emitRoomAndPreview(io, room);
+        // The game was waiting for people to come back. Give the others a moment too, then go on.
+        const others = Object.values(room.players).filter((p) => p.connected && p.id !== socket.id);
+        if (room.phase !== 'lobby' && others.length < 2) checkLater(room);
+    }
+
+    function checkLater(room, isStillTrue = () => true) {
+        setTimeout(safely('moving on', () => {
+            if (isStillTrue()) stopWaitingFor(room, io, emitRoomUpdate);
+        }), AWAY_MS);
     }
 
     on(EVENTS.CREATE_ROOM, (data) => {
@@ -304,7 +322,7 @@ io.on('connection', (socket) => {
         if (!room || !isRankingTime(room, socket.id)) return;
         const player = room.players[socket.id];
         if (!player || player.hasRanked) return;
-        if (!Array.isArray(ranking)) return;
+        if (!isOrderOf(player.cards, ranking)) return;
         player.draftRanking = ranking;
     });
 
@@ -314,26 +332,23 @@ io.on('connection', (socket) => {
         if (!room || room.phase !== 'guessing') return;
         const player = room.players[socket.id];
         if (!player || player.hasGuessed) return;
-        if (!Array.isArray(guess)) return;
-        // Sent just before the Spotlight player was replaced
-        if (room.teamGame && !guessTarget(room, player)?.cards.every((c) => guess.includes(c.id))) return;
-        player.draftGuess = guess;
-        emitGuessPreview(io, room, false);
+        if (draftGuess(room, player, guess)) emitGuessPreview(io, room, false);
     });
 
     on(EVENTS.REVEAL_NEXT, (data) => {
         const { positionIndex } = data || {};
+        const spot = typeof positionIndex === 'number' ? positionIndex : undefined;
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
 
         if (room.phase === 'sudden_death') {
-            const revealed = revealSuddenDeath(room, socket.id);
+            const revealed = revealSuddenDeath(room, socket.id, spot);
             if (revealed.error) { socket.emit(EVENTS.ERROR, { message: revealed.error }); return; }
             emitRoomUpdate(io, room);
             return;
         }
 
-        const result = revealNext(room, socket.id, io, emitRoomUpdate, typeof positionIndex === 'number' ? positionIndex : undefined);
+        const result = revealNext(room, socket.id, io, emitRoomUpdate, spot);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
         // emitRoomUpdate already called inside revealNext
     });
@@ -407,7 +422,7 @@ io.on('connection', (socket) => {
         settleSuddenDeath(updatedRoom);
 
         carryOnWithout(updatedRoom, io, emitRoomUpdate);
-        emitRoomUpdate(io, updatedRoom);
+        emitRoomAndPreview(io, updatedRoom);
     });
 
     on(EVENTS.END_GAME, () => {
@@ -442,7 +457,7 @@ io.on('connection', (socket) => {
         let transitioned = false;
         if (room.phase === 'ranking') transitioned = checkAllRanked(room, io, emitRoomUpdate);
         else if (room.phase === 'guessing') transitioned = checkAllGuessed(room, io, emitRoomUpdate);
-        if (!transitioned) emitRoomUpdate(io, room);
+        if (!transitioned) emitRoomAndPreview(io, room);
     });
 
     on(EVENTS.JOIN_AS_GUESSER, () => {
@@ -461,14 +476,12 @@ io.on('connection', (socket) => {
     on('disconnect', () => {
         console.log(`Disconnected: ${socket.id}`);
         const room = getRoomBySocketId(socket.id);
-        handleDisconnect(socket.id, io, emitRoomUpdate);
+        handleDisconnect(socket.id, io, emitRoomAndPreview);
         if (!room) return;
         if (room.mode !== 'coop') continueIfReady(room, io, emitRoomUpdate); // they may have been the last one
         revealIfAway(room, io, emitRoomUpdate);
         // Long enough to refresh the page or switch apps
-        setTimeout(() => {
-            if (room.players[socket.id]?.connected === false) stopWaitingFor(room, io, emitRoomUpdate);
-        }, AWAY_MS);
+        checkLater(room, () => room.players[socket.id]?.connected === false);
     });
 });
 

@@ -53,7 +53,7 @@ export default function EndScreen() {
         ...TEAMS[i],
         id: i,
         score: teamGame.scores[i],
-        members: players.filter((p) => p.team === i).map((p) => p.name),
+        members: players.filter((p) => p.team === i && !p.pendingMidGameChoice).map((p) => p.name),
     })).sort((a, b) => (b.id === topTeam) - (a.id === topTeam));
     const teamRank = (row) => row.score + (row.id === teamGame.winner ? 0.5 : 0);
 
