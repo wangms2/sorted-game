@@ -231,7 +231,9 @@ async function fullGame() {
         && me(spots[0]).cards.map((c) => c.id).join() === me(spots[1]).cards.map((c) => c.id).join() && spots.every((s) => me(s).hasRanked && !('hand' in me(s))));
     check('each team guesses its own player at the same time', spots.length === 2 && me(spots[0]).team !== me(spots[1]).team
         && all.every((s) => me(s).team === me(spotFor(all, s)).team));
-    check('the answers are not sent early', all.filter((s) => !isSpot(s)).every((s) => !('revealedRanking' in s.room.hotSeat) && !Object.keys(s.room.hotSeat.teamSpots).length && s.room.hotSeat.cards.map((c) => c.id).join() !== hands[s.room.hotSeat.playerId].join() && !s.room.players[s.room.hotSeat.playerId].ranking));
+    check('the answers are not sent early', all.filter((s) => !isSpot(s)).every((s) => !('revealedRanking' in s.room.hotSeat) && !Object.keys(s.room.hotSeat.teamSpots).length && !s.room.players[s.room.hotSeat.playerId].ranking)
+        // Cards are shuffled for each guesser, so one of them can match the answer by chance, but not all
+        && all.filter((s) => !isSpot(s)).some((s) => s.room.hotSeat.cards.map((c) => c.id).join() !== hands[s.room.hotSeat.playerId].join()));
     const [spot] = spots;
     const [a, b] = all.filter((s) => s !== spot && me(s).team === me(spot).team);
     const draft = shuffled(hands[spot.id]);

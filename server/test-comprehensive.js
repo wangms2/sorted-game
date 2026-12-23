@@ -48,28 +48,34 @@ async function testInputValidation() {
     console.log('1. Empty name on create_room...');
     s.emit('create_room', { playerName: '' });
     const err1 = await waitFor(s, 'error');
-    assert(err1.message === 'Name must be 1-20 characters', 'empty name error');
+    assert(err1.message === 'Name must be 1-12 characters', 'empty name error');
     console.log(`   ${err1.message}`);
 
     // Whitespace-only name
     console.log('2. Whitespace-only name...');
     s.emit('create_room', { playerName: '   ' });
     const err2 = await waitFor(s, 'error');
-    assert(err2.message === 'Name must be 1-20 characters', 'whitespace name error');
+    assert(err2.message === 'Name must be 1-12 characters', 'whitespace name error');
     console.log(`   ${err2.message}`);
 
     // Name too long
-    console.log('3. Name >20 chars...');
-    s.emit('create_room', { playerName: 'A'.repeat(21) });
+    console.log('3. Name >12 chars...');
+    s.emit('create_room', { playerName: 'A'.repeat(13) });
     const err3 = await waitFor(s, 'error');
-    assert(err3.message === 'Name must be 1-20 characters', 'long name error');
+    assert(err3.message === 'Name must be 1-12 characters', 'long name error');
     console.log(`   ${err3.message}`);
+
+    const longest = await connect();
+    longest.emit('create_room', { playerName: 'A'.repeat(12) });
+    const made = await waitFor(longest, 'room_updated');
+    assert(made.room.players[longest.id].name.length === 12, '12 characters is accepted');
+    longest.disconnect();
 
     // Null payload
     console.log('4. Null/undefined playerName...');
     s.emit('create_room', { playerName: null });
     const err4 = await waitFor(s, 'error');
-    assert(err4.message === 'Name must be 1-20 characters', 'null name error');
+    assert(err4.message === 'Name must be 1-12 characters', 'null name error');
     console.log(`   ${err4.message}`);
 
     // Missing roomCode on join
@@ -797,7 +803,7 @@ async function testServerCrashResilience() {
     console.log('1. Null data on create_room...');
     s.emit('create_room', null);
     const err1 = await waitFor(s, 'error');
-    assert(err1.message === 'Name must be 1-20 characters', 'Null data handled');
+    assert(err1.message === 'Name must be 1-12 characters', 'Null data handled');
     console.log(`   ${err1.message}`);
 
     // Sending undefined (no data)
@@ -805,7 +811,7 @@ async function testServerCrashResilience() {
     s.emit('join_room');
     const err2 = await waitFor(s, 'error');
     console.log(`   ${err2.message}`);
-    assert(err2.message === 'Name must be 1-20 characters', 'No data handled');
+    assert(err2.message === 'Name must be 1-12 characters', 'No data handled');
 
     // Sending non-object
     console.log('3. String payload on start_game...');

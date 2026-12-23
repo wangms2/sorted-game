@@ -4,7 +4,7 @@ import { Server } from 'socket.io';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { EVENTS } from '../shared/socketEvents.js';
+import { EVENTS, MAX_NAME } from '../shared/socketEvents.js';
 import {
     createRoom,
     joinRoom,
@@ -157,8 +157,8 @@ io.on('connection', (socket) => {
 
     on(EVENTS.CREATE_ROOM, (data) => {
         const { playerName, deviceId } = data || {};
-        if (!playerName || typeof playerName !== 'string' || playerName.trim().length === 0 || playerName.trim().length > 20) {
-            socket.emit(EVENTS.ERROR, { message: 'Name must be 1-20 characters' });
+        if (!playerName || typeof playerName !== 'string' || playerName.trim().length === 0 || playerName.trim().length > MAX_NAME) {
+            socket.emit(EVENTS.ERROR, { message: `Name must be 1-${MAX_NAME} characters` });
             return;
         }
         const room = createRoom(playerName.trim(), socket.id, parseDeviceId(deviceId));
@@ -168,8 +168,8 @@ io.on('connection', (socket) => {
 
     on(EVENTS.JOIN_ROOM, (data) => {
         const { roomCode, playerName, deviceId } = data || {};
-        if (!playerName || typeof playerName !== 'string' || playerName.trim().length === 0 || playerName.trim().length > 20) {
-            socket.emit(EVENTS.ERROR, { message: 'Name must be 1-20 characters' });
+        if (!playerName || typeof playerName !== 'string' || playerName.trim().length === 0 || playerName.trim().length > MAX_NAME) {
+            socket.emit(EVENTS.ERROR, { message: `Name must be 1-${MAX_NAME} characters` });
             return;
         }
         if (!roomCode || typeof roomCode !== 'string') {

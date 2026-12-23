@@ -186,3 +186,7 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] A leftover timer can't change whose turn it is after Play Again
 - [x] Errors in timers are logged
 - [x] Tests, 150 full games and 76 with random drop-outs at 2-20 players, and team Sudden Death in browsers
+
+# Name limit
+
+- [x] 12 characters instead of 20, so names fit in the lobby, leaderboard and questions

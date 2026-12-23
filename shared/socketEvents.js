@@ -27,3 +27,6 @@ export const EVENTS = {
     TIMER_SYNC: 'timer_sync',
     ERROR: 'error',
 };
+
+// Longest name a player can have. Longer ones get cut off in the lobby and leaderboard.
+export const MAX_NAME = 12;

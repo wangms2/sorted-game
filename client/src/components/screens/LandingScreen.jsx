@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { MAX_NAME } from '@shared/socketEvents.js';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
@@ -25,7 +26,7 @@ export default function LandingScreen() {
 
     const handleCreate = () => {
         const trimmed = name.trim();
-        if (trimmed.length < 1 || trimmed.length > 20) return;
+        if (trimmed.length < 1 || trimmed.length > MAX_NAME) return;
         setLoading(true);
         createRoom(trimmed);
     };
@@ -34,7 +35,7 @@ export default function LandingScreen() {
         e.preventDefault();
         const trimmed = name.trim();
         const code = roomCode.trim().toUpperCase();
-        if (trimmed.length < 1 || trimmed.length > 20) return;
+        if (trimmed.length < 1 || trimmed.length > MAX_NAME) return;
         if (code.length !== 4) return;
         clearError(); // so the same error twice in a row still ends the loading state
         setLoading(true);
@@ -56,7 +57,7 @@ export default function LandingScreen() {
                             placeholder="Your name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            maxLength={20}
+                            maxLength={MAX_NAME}
                             className="w-full px-4 py-3 rounded-xl bg-surface text-charcoal placeholder-charcoal/50 outline-none focus:ring-2 focus:ring-brand text-lg"
                         />
                         <Button
@@ -86,7 +87,7 @@ export default function LandingScreen() {
                             placeholder="Your name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            maxLength={20}
+                            maxLength={MAX_NAME}
                             className="w-full px-4 py-3 rounded-xl bg-surface text-charcoal placeholder-charcoal/50 outline-none focus:ring-2 focus:ring-brand text-lg"
                         />
                         <input
