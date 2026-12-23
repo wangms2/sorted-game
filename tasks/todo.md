@@ -172,3 +172,21 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] After locking in: the spot each locked-in teammate gave every card, and the average
 - [x] An animation before each team's first reveal was built, then removed: the live view already explains it
 - [x] No "Change my order" on a guess made with teammates, so nobody can steer the average after seeing it
+
+# Team game bugs
+
+- [x] "Guess Locked In!" shows the question and who it's about
+- [x] An unfinished order survives a refresh, and the Spotlight player reconnecting
+- [x] Removing the second Sudden Death player after the first reveal: a winner instead of a crash
+- [x] A double tap reveals one card
+- [x] The game waits if everyone loses their connection
+- [x] The team average is resent when someone returns, drops out or is removed
+- [x] A tap on Next survives a reconnect
+- [x] People still choosing how to join aren't counted as teammates
+- [x] A leftover timer can't change whose turn it is after Play Again
+- [x] Errors in timers are logged
+- [x] Tests, 150 full games and 76 with random drop-outs at 2-20 players, and team Sudden Death in browsers
+
+# Name limit
+
+- [x] 12 characters instead of 20, so names fit in the lobby, leaderboard and questions

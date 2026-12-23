@@ -4,6 +4,8 @@
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { io } from 'socket.io-client';
+import { createRoom, joinRoom, removePlayer } from './roomManager.js';
+import { startGame, playAgain } from './gameEngine.js';
 
 const PORT = 3185;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -178,8 +180,63 @@ async function oddMessages() {
     check('a malformed message does not take the server down', true);
 }
 
+// The Wi-Fi goes down for everyone
+async function everyoneDrops(teams) {
+    const label = teams ? 'teams' : 'solo';
+    const all = await newGame(4, { teams });
+    rankAll(all.slice(0, 2));
+    await until('ranked', () => me(all[0]).hasRanked && me(all[1]).hasRanked);
+    const seats = all.map((s) => ({ sessionToken: me(s).sessionToken, roomCode: s.room.code }));
+    all.forEach((s) => s.close());
+    await wait(AWAY);
+    const back = [];
+    for (const seat of seats.slice(0, 3)) {
+        const s = await connect();
+        s.emit('reconnect', seat);
+        await until('back', () => s.room || s.error);
+        back.push(s);
+    }
+    check(`${label}: the game waits when everyone loses their connection`, back[0].room?.phase === 'ranking', back[0].room?.phase);
+    back.filter((s) => !me(s).hasRanked).forEach((s) => s.emit('submit_ranking', { ranking: cardIds(s) }));
+    await wait(AWAY);
+    check(`${label}: and carries on once people are back`, back[0].room.phase === 'guessing', back[0].room.phase);
+}
+const everyoneDropsSolo = () => everyoneDrops(false);
+const everyoneDropsTeams = () => everyoneDrops(true);
+
+// Everyone drops, and the only person still ranking never comes back
+async function lastOneNeverReturns() {
+    const all = await newGame(4);
+    rankAll(all.slice(0, 3));
+    await until('ranked', () => all.slice(0, 3).every((s) => me(s).hasRanked));
+    const seats = all.map((s) => ({ sessionToken: me(s).sessionToken, roomCode: s.room.code }));
+    all.forEach((s) => s.close());
+    await wait(500);
+    const back = [];
+    for (const seat of seats.slice(0, 3)) {
+        const s = await connect();
+        s.emit('reconnect', seat);
+        await until('back', () => s.room);
+        back.push(s);
+    }
+    await wait(AWAY);
+    check('everyone drops and one stays away: the rest go on without them', back[0].room.phase === 'guessing', back[0].room.phase);
+}
+
+// Ten minutes after someone drops out, their seat is removed. Play Again may have done it already.
+async function removedTwice() {
+    const room = createRoom('A', 'a');
+    ['b', 'c', 'd'].forEach((id) => joinRoom(room.code, id, id));
+    room.players.d.connected = false;
+    room.phase = 'game_end';
+    playAgain(room);
+    startGame(room, 1);
+    removePlayer('d');
+    check('removing someone already gone does not change whose turn it is', room.hotSeatIndex === 0, room.hotSeatIndex);
+}
+
 await wait(1000);
-await Promise.all([lastToRank, lastToGuess, awayRevealer, partnerDrops, onlookers, dropsFromLobby, endedWithTimer, oddMessages]
+await Promise.all([everyoneDropsSolo, everyoneDropsTeams, lastOneNeverReturns, removedTwice, lastToRank, lastToGuess, awayRevealer, partnerDrops, onlookers, dropsFromLobby, endedWithTimer, oddMessages]
     .map((test) => test().catch((err) => { failed++; console.error(test.name, err); })));
 sockets.forEach((s) => s.close());
 server.kill();

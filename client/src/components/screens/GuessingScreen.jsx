@@ -13,9 +13,10 @@ import { TEAMS } from '../../utils/teams.js';
 export default function GuessingScreen() {
     const { room, myPlayer, submitGuess, syncGuess, players, guessPreview } = useGameState();
     const hotSeat = room?.hotSeat;
-    const [hasMoved, setHasMoved] = useState(false);
-
-    const [items, setItems] = useState(() => (myPlayer?.hasGuessed && myPlayer.currentGuess) || hotSeat?.cards?.map((c) => c.id) || []);
+    const dealt = hotSeat?.cards?.map((c) => c.id) || [];
+    // Their own order so far, if the page reloaded
+    const [items, setItems] = useState(() => (myPlayer?.hasGuessed && myPlayer.currentGuess) || myPlayer?.draftGuess || dealt);
+    const [hasMoved, setHasMoved] = useState(() => items.join() !== dealt.join());
     const itemsRef = useRef(items);
     itemsRef.current = items;
 
@@ -58,7 +59,7 @@ export default function GuessingScreen() {
     // Their team is short of people this turn, so only the other one is guessing
     const sitsOut = !!room.teamGame && hotSeat.team !== myPlayer.team;
     const team = room.teamGame ? TEAMS[myPlayer.team] : null;
-    const guesserCount = players.filter((p) => p.connected && p.team === myPlayer.team && p.id !== hotSeat.playerId).length;
+    const guesserCount = players.filter((p) => p.connected && !p.pendingMidGameChoice && p.team === myPlayer.team && p.id !== hotSeat.playerId).length;
     const teamPreview = team && !sitsOut && guessPreview?.[`team_${myPlayer.team}`];
     // Everyone on their team who has locked in
     const preview = teamPreview?.guesses && (guesserCount > 1 || Object.keys(teamPreview.guesses).length > 1) ? teamPreview : null;
@@ -75,7 +76,10 @@ export default function GuessingScreen() {
             <PageLayout>
                 <Card className="w-full max-w-md text-center animate-fade-in">
                     {!sitsOut && <div className={`text-4xl mb-3 ${preview ? 'short:hidden' : ''}`}>&#x1F512;</div>}
-                    <h2 className="font-display text-2xl font-normal text-charcoal mb-5">{sitsOut ? `${TEAMS[hotSeat.team].name} is guessing` : 'Guess Locked In!'}</h2>
+                    <h2 className="font-display text-2xl font-normal text-charcoal mb-2 short:mb-1">{sitsOut ? `${TEAMS[hotSeat.team].name} is guessing` : 'Guess Locked In!'}</h2>
+                    <p className="text-charcoal font-medium leading-snug mb-5 short:mb-3">
+                        <NamedPrompt assignment={assignment} playerId={targetPlayerId} />
+                    </p>
 
                     <div className="mb-6">
                         <Timer timerEndAt={room.timerEndAt} totalSeconds={room.settings?.guessingTimerSeconds} />

@@ -83,7 +83,7 @@ export default function TeamRevealScreen() {
                         return (
                             <div
                                 key={spot}
-                                onClick={isNext ? () => revealNext() : undefined}
+                                onClick={isNext ? () => revealNext(spot) : undefined}
                                 className={`flex items-center gap-3 px-4 py-2.5 short:py-1.5 rounded-2xl border-3
                                     ${cardId ? 'bg-card border-charcoal shadow-chunky animate-card-flip'
                                         : `bg-surface ${isNext ? 'border-brand cursor-pointer active:scale-[0.98]' : 'border-surface'}`}`}

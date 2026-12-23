@@ -27,7 +27,7 @@ export default function HotSeatWaitingScreen() {
     // Guessers: all connected non-hot-seat players, in playerOrder
     const people = (room.playerOrder || [])
         .map((id) => room.players[id])
-        .filter((p) => p && p.id !== myId && p.connected);
+        .filter((p) => p && p.id !== myId && p.connected && !p.pendingMidGameChoice);
 
     // In a team game, the player's own team is one guesser: its average order so far
     const team = room.teamGame ? TEAMS[myPlayer.team] : null;

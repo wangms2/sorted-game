@@ -203,7 +203,8 @@ const orderFrom = (entry, guesses) => groupOrder(entry.shuffledCards, Object.val
 // For the Spotlight player while their team is guessing: { guess, locked }, following every move
 export function teamPreview(room, team) {
     const entry = room.hotSeat.teams[team];
-    const guessers = guessersOn(room, team).filter(isHere);
+    // A locked-in guess counts even if that person has dropped out since
+    const guessers = guessersOn(room, team).filter((p) => isHere(p) || (p.hasGuessed && p.currentGuess));
     const guesses = guessesOf(guessers, (p) => (p.hasGuessed ? p.currentGuess : p.draftGuess));
     if (!entry || !Object.keys(guesses).length) return null;
     return { guess: orderFrom(entry, guesses), locked: guessers.every((p) => p.hasGuessed) };

@@ -8,6 +8,8 @@ import {
     isGuessFinal,
 } from './teams.js';
 
+import { safely } from './safely.js';
+
 export { scoreGuesserPosition };
 
 const timers = new Map(); // roomCode -> timeoutId
@@ -23,11 +25,11 @@ export function clearRoomTimer(roomCode) {
 function setRoomTimer(room, durationSeconds, callback) {
     clearRoomTimer(room.code);
     room.timerEndAt = Date.now() + durationSeconds * 1000;
-    const timerId = setTimeout(() => {
+    const timerId = setTimeout(safely('a room timer', () => {
         timers.delete(room.code);
         room.timerEndAt = null;
         callback();
-    }, durationSeconds * 1000);
+    }), durationSeconds * 1000);
     timers.set(room.code, timerId);
 }
 
@@ -131,7 +133,13 @@ function isNeeded(room, player) {
     return !player.pendingMidGameChoice && (player.connected || room.mode === 'coop');
 }
 
+// Too few people to go on. Someone still choosing how to join doesn't count.
+export function hasTooFew(room) {
+    return room.phase !== 'lobby' && Object.values(room.players).filter((p) => p.connected && !p.pendingMidGameChoice).length < 2;
+}
+
 export function checkAllRanked(room, io, emitRoomUpdate) {
+    if (hasTooFew(room)) return false; // everyone may have lost their connection, so wait for them
     const allRanked = Object.values(room.players)
         .filter((p) => isNeeded(room, p))
         .every((p) => p.hasRanked);
@@ -311,6 +319,19 @@ function startCoopGuessingPhase(room, io, emitRoomUpdate) {
     emitRoomUpdate(io, room);
 }
 
+// Whether ids is an order of exactly these cards
+export const isOrderOf = (cards, ids) => Array.isArray(ids) && ids.length === cards.length && cards.every((c) => ids.includes(c.id));
+
+// Keeps the order on someone's screen in case time runs out or they reconnect. False if it
+// isn't for the cards they're guessing, like one sent just before the Spotlight player was replaced.
+export function draftGuess(room, player, order) {
+    const target = room.mode !== 'coop' ? guessTarget(room, player)
+        : room.players[[room.hotSeat.playerId, room.hotSeat.coopSecondId].find((id) => id !== player.id)];
+    if (!target || !isOrderOf(target.cards, order)) return false;
+    player.draftGuess = order;
+    return true;
+}
+
 export function submitGuess(room, socketId, guess) {
     if (room.phase !== 'guessing') return { error: 'Not in guessing phase' };
     if (!Array.isArray(guess)) return { error: 'Invalid guess format' };
@@ -360,6 +381,7 @@ export function submitGuess(room, socketId, guess) {
 }
 
 export function checkAllGuessed(room, io, emitRoomUpdate) {
+    if (hasTooFew(room)) return false;
     const allGuessed = Object.values(room.players)
         .filter((p) => isNeeded(room, p))
         .every((p) => p.hasGuessed);
@@ -625,7 +647,8 @@ export function revealNext(room, socketId, io, emitRoomUpdate, positionIndex) {
         if (pos === undefined) return { error: 'All cards already revealed' };
     }
     if (pos < 0 || pos > 4) return { error: 'Invalid position' };
-    if (room.hotSeat.revealedPositions.includes(pos)) return { error: 'Position already revealed' };
+    // The second half of a double tap, for a card that's already showing
+    if (room.hotSeat.revealedPositions.includes(positionIndex)) return {};
 
     if (room.hotSeat.isBonus) revealBonusPosition(room, pos);
     else revealPosition(room, pos);
@@ -798,6 +821,9 @@ export function carryOnWithout(room, io, emitRoomUpdate) {
             return;
         }
     }
+    // Sudden Death was waiting for their reveal, so it's over
+    const isDuelOver = room.phase === 'reveal' && room.hotSeat.isDuel && room.hotSeat.revealIndex >= 5 && isLastReveal(room);
+    if (isDuelOver && room.teamGame.winner === null) settleTeamDuel(room);
 
     const wasSpotlight = ['guessing', 'reveal'].includes(room.phase) && room.hotSeat
         && !room.hotSeat.isBonus && !room.players[room.hotSeat.playerId];

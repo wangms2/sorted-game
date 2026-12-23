@@ -121,9 +121,10 @@ function revealerId(room) {
     return subject?.connected ? subject.id : room.hostId;
 }
 
-export function revealSuddenDeath(room, playerId) {
+export function revealSuddenDeath(room, playerId, spot) {
     if (room.duel.stage !== 'reveal' || room.duel.revealed >= CARDS) return { error: 'Nothing to reveal' };
     if (playerId !== revealerId(room)) return { error: 'Only the person revealing can do that' };
+    if (spot >= CARDS - room.duel.revealed) return {}; // the second half of a double tap: that card is already showing
     room.duel.revealed++;
     return {};
 }
