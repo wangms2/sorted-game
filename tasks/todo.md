@@ -198,3 +198,8 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 - [x] In uneven teams, the person going twice changes each round
 - [x] Suggested rounds by player count. Teams: 3 for 4, 2 for 5-8, 1 for 9+. Solo: 3 for 2-3, 2 for 4-6, 1 for 7+
 - [x] Tests, 114 full games and 24 with random drop-outs, and the lobby and round results in browsers
+
+# Cards that mean the same thing
+
+- [x] Read all 165 decks and replaced 85 cards that repeated another one ("Silence" and "Nobody talking to you")
+- [x] Style guide says to check for this

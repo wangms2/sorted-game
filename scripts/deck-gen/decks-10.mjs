@@ -28,7 +28,7 @@ export default {
     ],
     style: [
         'A tailored suit',
-        'All black outfit',
+        'Classic trench coat',
         'Bright bold colors',
         'Vintage thrifted look',
         'Athleisure fit',
