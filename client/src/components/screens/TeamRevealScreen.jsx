@@ -1,4 +1,5 @@
 import useGameState from '../../hooks/useGameState.js';
+import usePointsAdded from '../../hooks/usePointsAdded.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import NextButton from '../ui/NextButton.jsx';
 import CardText from '../ui/CardText.jsx';
@@ -12,8 +13,8 @@ import { TEAMS } from '../../utils/teams.js';
 const CARDS = 5;
 const NEXT = { turn: 'Next Turn', duel: 'Sudden Death', end: 'See Final Results' };
 
-// Each team's total, and what it gained this turn once its reveal is done (null until then).
-// Sudden Death has no totals, only this turn's points.
+// Each team's total, with this reveal's points building up beside it until they're added.
+// Sudden Death has no totals, only each team's points once its reveal is done (null until then).
 function TeamScores({ scores, gained }) {
     return (
         <div className="grid grid-cols-2 gap-3">
@@ -22,7 +23,7 @@ function TeamScores({ scores, gained }) {
                     {team.name}
                     {scores ? (
                         <>
-                            <CountUpNumber from={scores[i] - gained[i]} value={scores[i]} />
+                            <CountUpNumber from={scores[i]} value={scores[i]} />
                             <PointsGained points={gained[i]} className="text-white" />
                         </>
                     ) : gained[i] !== null && <span className="animate-roll">+{gained[i]}</span>}
@@ -46,14 +47,17 @@ function Points({ value }) {
 export default function TeamRevealScreen() {
     const { room, myPlayer, isHost, isHotSeat, revealNext } = useGameState();
     const { hotSeat, teamGame } = room || {};
+    const pointsAdded = usePointsAdded((hotSeat?.revealIndex ?? 0) >= CARDS);
     if (!hotSeat || !teamGame || !myPlayer) return null;
 
     const { isDuel, team, teamPoints, teamSpots, revealing, nextId, revealIndex, winner, decidedBy } = hotSeat;
     const isDone = revealIndex >= CARDS;
     const cards = Object.fromEntries((hotSeat.cards || []).map((c) => [c.id, c]));
     const spotlight = room.players[hotSeat.playerId];
-    const gained = teamPoints.map((p, i) => (revealing.includes(i) && (i !== team || isDone) ? p : null));
-    const scores = teamGame.scores.map((s, i) => s - teamPoints[i] + gained[i]);
+    const gained = isDuel
+        ? teamPoints.map((p, i) => (revealing.includes(i) && (i !== team || isDone) ? p : null))
+        : teamPoints.map((p, i) => (i === team && !pointsAdded ? p : 0));
+    const scores = teamGame.scores.map((s, i) => s - gained[i]);
     const isTurnOver = isDone && !nextId;
     const isPerfect = isDone && teamPoints[team] === CARDS * 2;
     const hasWon = isDuel && isTurnOver;

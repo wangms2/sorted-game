@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import useGameState from '../../hooks/useGameState.js';
+import usePointsAdded from '../../hooks/usePointsAdded.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import CardText from '../ui/CardText.jsx';
 import NextButton from '../ui/NextButton.jsx';
@@ -14,6 +15,7 @@ export default function RevealScreen() {
     const { room, isHost, isHotSeat, revealNext, players, myPlayer } = useGameState();
     const hotSeat = room?.hotSeat;
     const [scoringOpen, setScoringOpen] = useState(false);
+    const pointsAdded = usePointsAdded((hotSeat?.revealIndex ?? 0) >= 5);
 
     if (!room || !hotSeat) return null;
 
@@ -119,22 +121,21 @@ export default function RevealScreen() {
         });
     }
 
-    // Everyone's total, best first. This reveal's points are added once every card is up.
+    // Everyone's total, best first. This reveal's points build up beside it and are added at the end.
     const roundScores = hotSeat.roundScores || {};
     const scoreEntries = (room.playerOrder || [])
         .map((id) => {
             const p = room.players[id];
             if (!p) return null;
             const gained = roundScores[id] ?? 0;
-            const before = p.score - gained;
-            return { id, name: p.name, gained, before, total: allRevealed ? p.score : before };
+            return { id, name: p.name, gained: pointsAdded ? 0 : gained, total: pointsAdded ? p.score : p.score - gained };
         })
         .filter(Boolean)
         .sort((a, b) => b.total - a.total);
 
     // 2 players share one score. Only the guesser earns points in each reveal.
-    const connectionGained = roundScores[guesserId] ?? 0;
-    const connectionBefore = players.reduce((sum, p) => sum + p.score, 0) - connectionGained;
+    const connectionGained = pointsAdded ? 0 : roundScores[guesserId] ?? 0;
+    const connectionTotal = players.reduce((sum, p) => sum + p.score, 0) - connectionGained;
 
     // What's next — find next eligible spotlight (skip guesserOnly/disconnected)
     const hotSeatIndex = room.hotSeatIndex;
@@ -340,9 +341,9 @@ export default function RevealScreen() {
                                 <span className="whitespace-nowrap">
                                     Connection Score:{' '}
                                     <span className="text-charcoal font-bold">
-                                        <CountUpNumber key={coopPhase} from={connectionBefore} value={connectionBefore + (allRevealed ? connectionGained : 0)} />
+                                        <CountUpNumber key={coopPhase} from={connectionTotal} value={connectionTotal} />
                                     </span>{' '}
-                                    {allRevealed && <PointsGained points={connectionGained} />}
+                                    <PointsGained points={connectionGained} />
                                 </span>
                                 {allRevealed && (
                                     <span className="block">{countOf(2)} exact · {countOf(1)} off by one · {countOf(0)} missed</span>
@@ -356,7 +357,7 @@ export default function RevealScreen() {
                                 <h3 className="text-charcoal/65 text-[10px] uppercase tracking-wide font-medium">Leaderboard</h3>
                                 {scoringButton}
                             </div>
-                            <div className="flex items-center justify-center gap-x-3 gap-y-1.5 flex-wrap">
+                            <div className={`flex items-center justify-center gap-y-1.5 flex-wrap ${players.length <= 7 ? 'gap-x-3' : 'gap-x-1'}`}>
                                 {scoreEntries.map((entry) => (
                                     <div key={entry.id} className="flex items-center gap-1">
                                         <span
@@ -366,9 +367,9 @@ export default function RevealScreen() {
                                             {entry.name}
                                         </span>
                                         <span className="text-charcoal font-bold text-xs">
-                                            <CountUpNumber key={hotSeat.playerId} from={entry.before} value={entry.total} />
+                                            <CountUpNumber key={hotSeat.playerId} from={entry.total} value={entry.total} />
                                         </span>
-                                        {allRevealed && <PointsGained points={entry.gained} />}
+                                        <PointsGained points={entry.gained} />
                                     </div>
                                 ))}
                             </div>
