@@ -217,3 +217,8 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 - [x] "How was your game?" on the final results opens a box to write in. It stays open if someone taps Play Again
 - [x] Saved in D1 with the nickname and game, and shown on the admin page (peanut-landing)
+
+# Points build up during the reveal
+
+- [x] "+N" beside each total grows with every card, then is added to the total about a second after the last one
+- [x] Solo, bonus round, 2 players and teams. Sudden Death already moved with each card
