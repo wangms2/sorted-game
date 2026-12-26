@@ -12,25 +12,37 @@ import { safely } from './safely.js';
 
 export { scoreGuesserPosition };
 
-const timers = new Map(); // roomCode -> timeoutId
+const timers = new Map(); // roomCode -> { id, callback, msLeft }. msLeft is only set while the game is paused.
 
 export function clearRoomTimer(roomCode) {
-    const timerId = timers.get(roomCode);
-    if (timerId) {
-        clearTimeout(timerId);
-        timers.delete(roomCode);
-    }
+    clearTimeout(timers.get(roomCode)?.id);
+    timers.delete(roomCode);
 }
 
 function setRoomTimer(room, durationSeconds, callback) {
     clearRoomTimer(room.code);
     room.timerEndAt = Date.now() + durationSeconds * 1000;
-    const timerId = setTimeout(safely('a room timer', () => {
+    const id = setTimeout(safely('a room timer', () => {
         timers.delete(room.code);
         room.timerEndAt = null;
         callback();
     }), durationSeconds * 1000);
-    timers.set(room.code, timerId);
+    timers.set(room.code, { id, callback });
+}
+
+const MIN_SECONDS_LEFT = 5; // so nobody comes back to a timer that's about to run out
+
+export function pauseRoomTimer(room) {
+    const timer = timers.get(room.code);
+    if (!timer) return;
+    clearTimeout(timer.id);
+    timer.msLeft = room.timerEndAt - Date.now();
+    room.timerEndAt = null;
+}
+
+export function resumeRoomTimer(room) {
+    const timer = timers.get(room.code);
+    if (timer) setRoomTimer(room, Math.max(MIN_SECONDS_LEFT, timer.msLeft / 1000), timer.callback);
 }
 
 export function startGame(room, totalRounds, io, emitRoomUpdate) {
@@ -139,7 +151,7 @@ export function hasTooFew(room) {
 }
 
 export function checkAllRanked(room, io, emitRoomUpdate) {
-    if (hasTooFew(room)) return false; // everyone may have lost their connection, so wait for them
+    if (room.pausedAt || hasTooFew(room)) return false; // everyone may have lost their connection, so wait for them
     const allRanked = Object.values(room.players)
         .filter((p) => isNeeded(room, p))
         .every((p) => p.hasRanked);
@@ -385,7 +397,7 @@ export function submitGuess(room, socketId, guess) {
 }
 
 export function checkAllGuessed(room, io, emitRoomUpdate) {
-    if (hasTooFew(room)) return false;
+    if (room.pausedAt || hasTooFew(room)) return false;
     const allGuessed = Object.values(room.players)
         .filter((p) => isNeeded(room, p))
         .every((p) => p.hasGuessed);
@@ -691,7 +703,7 @@ export function revealerId(room) {
 
 // If the person revealing has dropped out, their cards are revealed for them
 export function revealIfAway(room, io, emitRoomUpdate) {
-    if (timers.has(room.code)) return; // already counting down
+    if (room.pausedAt || timers.has(room.code)) return; // already counting down
     const revealer = room.phase === 'reveal' && room.hotSeat.revealIndex < 5 && room.players[revealerId(room)];
     if (revealer && !revealer.connected) scheduleAutoReveal(room, io, emitRoomUpdate);
 }
@@ -737,7 +749,7 @@ export function playerReady(room, socketId, io, emitRoomUpdate, force = false) {
 // out or is removed, in case they were the last one. Returns true if it moved on or started the countdown.
 export function continueIfReady(room, io, emitRoomUpdate, force = false) {
     const waiting = waitingFor(room);
-    if (!waiting) return false;
+    if (room.pausedAt || !waiting) return false;
     const count = Object.values(room.players).filter(isHere).length;
 
     if (!force && waiting.length > 0 && waiting.length < count / 2 && !timers.has(room.code)) {

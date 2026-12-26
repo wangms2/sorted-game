@@ -44,6 +44,7 @@ import { MOODS } from './deckManager.js';
 import { shuffleTeams, teamPreview, lockedPreview } from './teams.js';
 import { defaultRounds } from './rounds.js';
 import { draftOrder, lockOrder, unlockOrder, backFinalist, settleSuddenDeath, revealSuddenDeath, finishSuddenDeath } from './suddenDeath.js';
+import { pauseGame, resumeGame, AWAY_MS } from './pause.js';
 import { safely } from './safely.js';
 import { recordGameStart, recordMidGameJoin, saveFeedback } from './stats.js';
 
@@ -126,8 +127,6 @@ function parseDeviceId(value) {
     return typeof value === 'string' && /^[\w-]{8,64}$/.test(value) ? value : null;
 }
 
-const AWAY_MS = 10000; // how long to wait for someone who dropped out
-
 io.on('connection', (socket) => {
     console.log(`Connected: ${socket.id}`);
 
@@ -138,6 +137,11 @@ io.on('connection', (socket) => {
         } catch (err) {
             console.error(`Error handling ${event}:`, err);
         }
+    });
+
+    // For anything that would move the game on. Ignored while it's paused.
+    const onUnlessPaused = (event, handler) => on(event, (...args) => {
+        if (!getRoomBySocketId(socket.id)?.pausedAt) handler(...args);
     });
 
     // For anyone joining, including players returning to their seat
@@ -270,7 +274,7 @@ io.on('connection', (socket) => {
         emitRoomUpdate(io, room);
     });
 
-    on(EVENTS.SUBMIT_RANKING, (data) => {
+    onUnlessPaused(EVENTS.SUBMIT_RANKING, (data) => {
         const { ranking } = data || {};
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
@@ -291,7 +295,7 @@ io.on('connection', (socket) => {
         if (!transitioned) emitRoomUpdate(io, room);
     });
 
-    on(EVENTS.SUBMIT_GUESS, (data) => {
+    onUnlessPaused(EVENTS.SUBMIT_GUESS, (data) => {
         const { guess } = data || {};
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
@@ -304,7 +308,7 @@ io.on('connection', (socket) => {
     });
 
     // Silent when it's too late: everyone has locked in and the game has moved on
-    on(EVENTS.UNLOCK, () => {
+    onUnlessPaused(EVENTS.UNLOCK, () => {
         const room = getRoomBySocketId(socket.id);
         if (!room) return;
         const unlocked = room.phase === 'sudden_death' ? unlockOrder(room, room.players[socket.id]) : unlock(room, socket.id);
@@ -333,7 +337,7 @@ io.on('connection', (socket) => {
         if (draftGuess(room, player, guess)) emitGuessPreview(io, room, false);
     });
 
-    on(EVENTS.REVEAL_NEXT, (data) => {
+    onUnlessPaused(EVENTS.REVEAL_NEXT, (data) => {
         const { positionIndex } = data || {};
         const spot = typeof positionIndex === 'number' ? positionIndex : undefined;
         const room = getRoomBySocketId(socket.id);
@@ -351,7 +355,7 @@ io.on('connection', (socket) => {
         // emitRoomUpdate already called inside revealNext
     });
 
-    on(EVENTS.ADVANCE_ROUND, (data) => {
+    onUnlessPaused(EVENTS.ADVANCE_ROUND, (data) => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
 
@@ -371,7 +375,7 @@ io.on('connection', (socket) => {
         startNextRound(room, io, emitRoomUpdate);
     });
 
-    on(EVENTS.BACK_FINALIST, (data) => {
+    onUnlessPaused(EVENTS.BACK_FINALIST, (data) => {
         const room = getRoomBySocketId(socket.id);
         if (room?.phase !== 'sudden_death') return;
         const result = backFinalist(room, room.players[socket.id], data?.finalistId);
@@ -388,7 +392,7 @@ io.on('connection', (socket) => {
         emitRoomUpdate(io, room);
     });
 
-    on(EVENTS.KICK_PLAYER, (data) => {
+    onUnlessPaused(EVENTS.KICK_PLAYER, (data) => {
         const { targetId } = data || {};
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
@@ -414,7 +418,17 @@ io.on('connection', (socket) => {
         emitRoomAndPreview(io, updatedRoom);
     });
 
-    on(EVENTS.END_GAME, () => {
+    on(EVENTS.PAUSE_GAME, () => {
+        const room = getRoomBySocketId(socket.id);
+        if (room?.hostId === socket.id) pauseGame(room, io, emitRoomAndPreview);
+    });
+
+    on(EVENTS.RESUME_GAME, () => {
+        const room = getRoomBySocketId(socket.id);
+        if (room?.hostId === socket.id) resumeGame(room, io, emitRoomAndPreview);
+    });
+
+    onUnlessPaused(EVENTS.END_GAME, () => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
         if (room.hostId !== socket.id) { socket.emit(EVENTS.ERROR, { message: 'Only host can end game' }); return; }

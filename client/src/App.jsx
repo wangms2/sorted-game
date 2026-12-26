@@ -13,6 +13,7 @@ import EndScreen from './components/screens/EndScreen.jsx';
 import MidGameJoinScreen from './components/screens/MidGameJoinScreen.jsx';
 import FeedbackBox from './components/ui/FeedbackBox.jsx';
 import HostSidebar from './components/ui/HostSidebar.jsx';
+import PauseScreen from './components/ui/PauseScreen.jsx';
 
 export default function App() {
     const { room, currentPhase, isHotSeat, myPlayer, error, clearError } = useGameState();
@@ -56,6 +57,7 @@ export default function App() {
         <>
             {screen}
             <HostSidebar />
+            {room && !myPlayer?.pendingMidGameChoice && <PauseScreen />}
             {room && <FeedbackBox isOpen={isFeedbackOpen} onClose={closeFeedback} />}
             {error && (
                 <div

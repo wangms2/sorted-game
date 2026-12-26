@@ -222,3 +222,14 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 
 - [x] "+N" beside each total grows with every card, then is added to the total about a second after the last one
 - [x] Solo, bonus round, 2 players and teams. Sudden Death already moved with each card
+
+# Pause the game (host only)
+
+- [x] Server: pause and resume timers, ignore moves while paused, hold seats, end after an hour
+- [x] The first person back becomes host if everyone dropped out
+- [x] Pause screen covering the cards, "Pause Game" in the host menu
+- [x] `server/test-pause.js`, all other suites, and real browser games (solo, 2 players, teams)
+
+## Review
+
+The game screen stays loaded under the pause screen, so card orders survive. Render's free plan can still stop the server if everyone's phone is asleep for about 15 minutes.

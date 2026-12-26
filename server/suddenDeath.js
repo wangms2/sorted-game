@@ -91,7 +91,7 @@ export function backFinalist(room, player, finalistId) {
 // Moves on if nothing more is needed: everyone locked in, or too few people left.
 // Call after a lock-in, and whenever someone leaves. Returns true if something changed.
 export function settleSuddenDeath(room, timeUp = false) {
-    if (room.phase !== 'sudden_death') return false;
+    if (room.pausedAt || room.phase !== 'sudden_death') return false;
     const finalists = finalistsOf(room);
     const subject = subjectOf(room);
     const { duel } = room;

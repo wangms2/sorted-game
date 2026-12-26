@@ -97,7 +97,7 @@ function winners(room, players) {
 // Saves everything known about the game so far, so the end still counts if saving the start failed
 async function saveGame(room, isOver) {
     if (!isEnabled) return;
-    const { id, startedAt } = room.statsGame;
+    const { id, startedAt, pausedMs } = room.statsGame;
     const players = Object.values(room.players).filter((p) => !p.pendingMidGameChoice && (p.statsGameId === id || p.connected));
     for (const player of players) {
         if (player.statsGameId !== id) Object.assign(player, { statsGameId: id, statsSeat: room.statsGame.seats++ });
@@ -105,7 +105,7 @@ async function saveGame(room, isOver) {
     const { teamGame } = room;
     const isFinished = isOver && !room.endedEarly;
     const won = isFinished ? winners(room, players) : [];
-    const seconds = isOver ? Math.round(((room.endedAt || Date.now()) - startedAt) / 1000) : null;
+    const seconds = isOver ? Math.round(((room.endedAt || Date.now()) - startedAt - pausedMs) / 1000) : null;
     const batch = [{
         sql: `INSERT INTO games (id, day, started_at, players, rounds, mood, mode, timer, seconds, finished, team_scores) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (id) DO UPDATE SET players = excluded.players, seconds = excluded.seconds, finished = excluded.finished, team_scores = excluded.team_scores`,
@@ -145,7 +145,7 @@ if (isEnabled) {
 export function recordGameStart(room) {
     room.endedEarly = false;
     room.endedAt = null;
-    room.statsGame = { id: randomUUID(), startedAt: Date.now(), seats: 0, isOver: false };
+    room.statsGame = { id: randomUUID(), startedAt: Date.now(), pausedMs: 0, seats: 0, isOver: false };
     room.statsGame.saving = saveGame(room, false).catch(logFailure);
     record(Object.values(room.players).filter((p) => p.connected), true).catch(logFailure);
 }
