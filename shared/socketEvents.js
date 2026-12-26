@@ -19,6 +19,8 @@ export const EVENTS = {
     PLAY_AGAIN: 'play_again',
     BACK_FINALIST: 'back_finalist',
     KICK_PLAYER: 'kick_player',
+    PAUSE_GAME: 'pause_game',
+    RESUME_GAME: 'resume_game',
     END_GAME: 'end_game',
     SEND_FEEDBACK: 'send_feedback', // replies with { ok }
 

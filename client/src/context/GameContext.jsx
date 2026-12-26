@@ -131,6 +131,10 @@ export function GameProvider({ children }) {
     // Host only: go on without waiting for everyone to tap Next
     const continueWithoutWaiting = useCallback(() => emit(EVENTS.ADVANCE_ROUND, { force: true }), [emit]);
 
+    // Host only
+    const pauseGame = useCallback(() => emit(EVENTS.PAUSE_GAME), [emit]);
+    const resumeGame = useCallback(() => emit(EVENTS.RESUME_GAME), [emit]);
+
     const playAgain = useCallback(() => emit(EVENTS.PLAY_AGAIN), [emit]);
 
     const kickPlayer = useCallback(
@@ -199,6 +203,8 @@ export function GameProvider({ children }) {
                 rejoinAs,
                 joinAsGuesser,
                 endGame,
+                pauseGame,
+                resumeGame,
                 leaveRoom,
                 clearError,
             }}

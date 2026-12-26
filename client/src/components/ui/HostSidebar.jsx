@@ -3,7 +3,7 @@ import useGameState from '../../hooks/useGameState.js';
 import ConfirmButton from './ConfirmButton.jsx';
 
 export default function HostSidebar() {
-    const { room, players, isHost, kickPlayer, endGame } = useGameState();
+    const { room, players, isHost, kickPlayer, pauseGame, endGame } = useGameState();
     const [open, setOpen] = useState(false);
 
     if (!isHost || !room || room.phase === 'lobby' || room.phase === 'game_end') return null;
@@ -80,12 +80,18 @@ export default function HostSidebar() {
                             {/* Game Controls */}
                             <h3 className="text-charcoal/65 text-xs uppercase tracking-wide font-medium mb-3">Game Controls</h3>
                             <div className="space-y-2">
+                                <button
+                                    onClick={() => { pauseGame(); setOpen(false); }}
+                                    className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-surface transition cursor-pointer"
+                                >
+                                    Pause Game
+                                </button>
                                 <ConfirmButton
                                     onConfirm={() => { endGame(); setOpen(false); }}
                                     question="End the game for everyone?"
                                     className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-surface transition cursor-pointer"
                                 >
-                                    🏁 End Game
+                                    End Game
                                 </ConfirmButton>
                             </div>
                         </div>

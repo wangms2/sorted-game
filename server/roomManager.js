@@ -85,6 +85,7 @@ export function createRoom(playerName, socketId, deviceId = null) {
             teams: false,
         },
         timerEndAt: null,
+        pausedAt: null,
     };
     rooms.set(code, room);
     socketToRoom.set(socketId, code);
@@ -169,6 +170,7 @@ export function rejoinAsPlayer(room, socketId, targetPlayerId) {
 
     // Update hostId if needed
     if (room.hostId === targetPlayerId) room.hostId = socketId;
+    hostIfNone(room, socketId);
 
     // Update hotSeat references
     if (room.hotSeat) {
@@ -205,6 +207,7 @@ export function joinAsGuesser(room, socketId) {
     player.guesserOnly = true;
     player.pendingMidGameChoice = false;
     player.hasRanked = true; // never ranks
+    hostIfNone(room, socketId);
 
     // If joining during guessing phase, allow them to guess this turn
     if (room.phase === 'guessing' && room.hotSeat) {
@@ -268,6 +271,7 @@ export function reconnectPlayer(sessionToken, roomCode, newSocketId) {
         room.originalHostId = newSocketId;
         room.hostId = newSocketId;
     }
+    hostIfNone(room, newSocketId);
 
     // Update hotSeat playerId if needed
     if (room.hotSeat && room.hotSeat.playerId === oldSocketId) {
@@ -360,6 +364,11 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
 
     emitRoomUpdate(io, room);
 
+    if (!room.pausedAt) removeLater(room, socketId, io, emitRoomUpdate); // a pause holds everyone's seat
+}
+
+// Removes someone who dropped out, unless they return in time
+function removeLater(room, socketId, io, emitRoomUpdate) {
     // Lobby: short grace period for refreshes; Mid-game: longer window
     const timeout = room.phase === 'lobby' ? 15000 : 600000;
     const leftAt = Date.now();
@@ -386,6 +395,24 @@ export function handleDisconnect(socketId, io, emitRoomUpdate) {
     disconnectTimers.set(socketId, timerId);
 }
 
+export function holdSeats(room) {
+    for (const id of Object.keys(room.players)) {
+        clearTimeout(disconnectTimers.get(id));
+        disconnectTimers.delete(id);
+    }
+}
+
+export function stopHoldingSeats(room, io, emitRoomUpdate) {
+    for (const player of Object.values(room.players)) {
+        if (!player.connected) removeLater(room, player.id, io, emitRoomUpdate);
+    }
+}
+
+// If everyone dropped out, the first one back is the host
+function hostIfNone(room, socketId) {
+    if (!room.players[room.hostId]?.connected) room.hostId = socketId;
+}
+
 export function filterRoomForPlayer(room, socketId) {
     const filtered = {
         code: room.code,
@@ -400,6 +427,7 @@ export function filterRoomForPlayer(room, socketId) {
         settings: room.settings,
         pendingSettings: room.pendingSettings || null,
         timerEndAt: room.timerEndAt,
+        isPaused: !!room.pausedAt,
         serverNow: Date.now(), // lets each device correct for its own clock being off
         gameHistory: room.gameHistory || [],
         // Whether a bonus round comes after this round's last spotlight

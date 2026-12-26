@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   node test-phase6.js
   node test-phase7-autoreveal.js
   ```
-- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js`, `node test-rounds.js`, `node test-lock-in.js`, `node test-dropouts.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
+- `node test-stats.js`, `node test-moods.js`, `node test-names.js`, `node test-bonus.js`, `node test-sudden-death.js`, `node test-teams.js`, `node test-rounds.js`, `node test-lock-in.js`, `node test-dropouts.js`, `node test-pause.js` and `node test-live-guesses.js` are self-contained and start their own servers. `node test-awards.js` needs no server.
 - Over 299 tests covering room management, game flow, scoring, edge cases, and disconnection handling.
 
 ## Architecture Overview
@@ -70,12 +70,13 @@ Phases: `"lobby"` | `"ranking"` | `"guessing"` | `"reveal"` | `"scores"` | `"sud
 - **Names** are unique within a room and 12 characters at most (`MAX_NAME` in `shared/socketEvents.js`). A dropped player rejoining with the same name on the same device gets their seat back.
 - **Disconnection handling** – After 10 seconds away (`AWAY_MS`), ranking and guessing go on without a player, and a revealer's cards are revealed for them. 2-player games wait for the other player. With fewer than 2 people connected, ranking and guessing wait for someone to return (`hasTooFew`). The game ends if fewer than 2 people are left. Removed players are told and sent to the title screen.
 - **Next after a reveal** (`NextButton.jsx`, `continueIfReady` in `gameEngine.js`): once more than half of the connected players have tapped, the rest get 15 seconds and then the game moves on. The host can also continue without them. 2-player games wait for both.
+- **Pausing** (`server/pause.js`, `PauseScreen.jsx`): host only, from the crown menu (`room.pausedAt`, sent as `isPaused`). Timers stop and continue with at least 5 seconds left, the cards are covered, and nothing moves the game on: such events go through `onUnlessPaused` in `server/index.js`, and the checks in `gameEngine.js` and `suddenDeath.js` do nothing. Seats are held. It ends by itself after an hour.
 - **Unfinished orders** (`draftRanking`, `draftGuess`) are sent back to their owner only, so a refresh or a remounted screen doesn't lose them.
 - **Socket handlers** go through `on` in `server/index.js`, which logs errors instead of letting one crash every room. Timers go through `safely` for the same reason.
 
 ### Socket Events
 Defined in `shared/socketEvents.js`. Key events:
-- **Client → Server**: `CREATE_ROOM`, `JOIN_ROOM`, `RECONNECT`, `START_GAME`, `SUBMIT_RANKING`, `SUBMIT_GUESS`, `UNLOCK`, `REVEAL_NEXT`, `ADVANCE_ROUND`, `PLAY_AGAIN`
+- **Client → Server**: `CREATE_ROOM`, `JOIN_ROOM`, `RECONNECT`, `START_GAME`, `SUBMIT_RANKING`, `SUBMIT_GUESS`, `UNLOCK`, `PAUSE_GAME`, `RESUME_GAME`, `REVEAL_NEXT`, `ADVANCE_ROUND`, `PLAY_AGAIN`
 - **Server → Client**: `ROOM_UPDATED` (filtered room), `TIMER_SYNC`, `ERROR`
 
 ### Deck Structure
