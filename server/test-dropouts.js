@@ -387,6 +387,29 @@ async function suddenDeathHoldUp() {
     check('Sudden Death: then the winner is shown', room.phase === 'game_end' && Object.values(room.players).filter((p) => p.wonTiebreak).length === 1);
 }
 
+async function onlyHostPlaysAgain() {
+    const all = await newGame(4, { teams: true });
+    all[0].emit('end_game');
+    await inPhase(all, 'game_end');
+    all[1].emit('play_again');
+    await wait(200);
+    check('only the host can leave the final results', all.every((s) => s.room.phase === 'game_end') && /host/.test(all[1].error));
+    all[0].emit('play_again');
+    await inPhase(all, 'lobby');
+    check('the host takes everyone to the lobby', true);
+
+    const other = await newGame(3);
+    other[0].emit('end_game');
+    await inPhase(other, 'game_end');
+    const oldHost = other[0].id;
+    other[0].close();
+    const rest = other.slice(1);
+    await until('new host', () => rest[0].room.hostId !== oldHost);
+    rest.find((s) => s.id === s.room.hostId).emit('play_again');
+    await inPhase(rest, 'lobby');
+    check('if the host leaves, the new host can', rest[0].room.playerOrder.length === 2);
+}
+
 async function startingOrder() {
     const games = await Promise.all(Array.from({ length: 4 }, () => newGame(5)));
     const inDeckOrder = games.flat().map((s) => {
@@ -398,7 +421,7 @@ async function startingOrder() {
 }
 
 await wait(1000);
-await Promise.all([holdUp, everyoneTaps, hostContinues, twoPlayersWait, teamsHoldUp, bonusHoldUp, dropsDuringCountdown, suddenDeathHoldUp, startingOrder, everyoneDropsSolo, everyoneDropsTeams, lastOneNeverReturns, removedTwice, lastToRank, lastToGuess, awayRevealer, partnerDrops, onlookers, dropsFromLobby, endedWithTimer, oddMessages]
+await Promise.all([holdUp, everyoneTaps, hostContinues, twoPlayersWait, teamsHoldUp, bonusHoldUp, dropsDuringCountdown, suddenDeathHoldUp, onlyHostPlaysAgain, startingOrder, everyoneDropsSolo, everyoneDropsTeams, lastOneNeverReturns, removedTwice, lastToRank, lastToGuess, awayRevealer, partnerDrops, onlookers, dropsFromLobby, endedWithTimer, oddMessages]
     .map((test) => test().catch((err) => { failed++; console.error(test.name, err); })));
 sockets.forEach((s) => s.close());
 server.kill();
