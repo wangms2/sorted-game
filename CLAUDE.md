@@ -59,7 +59,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
    - **Reveal Phase** – Hot seat reveals cards one at a time, scores awarded incrementally. The leaderboard shows the totals from before this reveal with a growing "+N" (`PointsGained.jsx`), added in about a second after the last card (`usePointsAdded`).
    - **Locking in** (`LockInButton.jsx`, `UnlockButton.jsx`, `unlock` in `gameEngine.js`): if no card was moved, the button asks "Keep this order?" first. "Change my order" takes a lock-in back until everyone has locked in. Not for anyone who can see their team's guess once locked in: teammates guessing together (`isGuessFinal`), and a Spotlight player on a second turn.
 5. **Between rounds** (`scores` phase, `ScoresScreen.jsx`) – Leaderboard with places moved this round, until the host starts the next round. Not after the last round. Team games show each team's total and what it gained.
-6. **Game End** – After all rounds, final scoreboard, option to Play Again.
+6. **Game End** – After all rounds, final scoreboard. Only the host can Play Again, which takes everyone to the lobby.
 
 Phases: `"lobby"` | `"ranking"` | `"guessing"` | `"reveal"` | `"scores"` | `"sudden_death"` | `"game_end"`
 

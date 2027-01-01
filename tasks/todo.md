@@ -233,3 +233,13 @@ Update: Play Again now keeps `usedDeckIds`, so a room sees every deck before any
 ## Review
 
 The game screen stays loaded under the pause screen, so card orders survive. Render's free plan can still stop the server if everyone's phone is asleep for about 15 minutes.
+
+# Only the host leaves the final results
+
+- [x] Server refuses Play Again from anyone but the host
+- [x] Others see who can start the next game; early taps are ignored
+- [x] Checks in `test-dropouts.js`, all suites, and browser games (solo, 2 players, teams)
+
+## Review
+
+Nothing was on a timer: any player's tap on Play Again moved everyone, and a double tap on "See Final Results" could land on it.

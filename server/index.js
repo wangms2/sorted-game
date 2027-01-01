@@ -387,6 +387,8 @@ io.on('connection', (socket) => {
         const room = getRoomBySocketId(socket.id);
         if (!room) { socket.emit(EVENTS.ERROR, { message: 'Not in a room' }); return; }
 
+        if (room.hostId !== socket.id) { socket.emit(EVENTS.ERROR, { message: 'Only the host can start another game' }); return; }
+
         const result = playAgain(room, io, emitRoomUpdate);
         if (result.error) { socket.emit(EVENTS.ERROR, { message: result.error }); return; }
         emitRoomUpdate(io, room);

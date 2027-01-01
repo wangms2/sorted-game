@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import useGameState from '../../hooks/useGameState.js';
 import PageLayout from '../ui/PageLayout.jsx';
 import Card from '../ui/Card.jsx';
@@ -11,8 +11,13 @@ import { shareDetails } from '../../utils/shareImage.js';
 import { TEAMS, winningTeam } from '../../utils/teams.js';
 import { pickAwards } from '../../utils/awards.js';
 
+const SETTLE_MS = 1000; // a tap this soon was meant for the button on the last screen
+
 export default function EndScreen({ onFeedback }) {
-    const { room, players, playAgain, leaveRoom } = useGameState();
+    const { room, players, isHost, playAgain, leaveRoom } = useGameState();
+    const openedAt = useRef(0);
+    useEffect(() => { openedAt.current = Date.now(); }, []);
+    const ignoreEarlyTaps = (e) => { if (Date.now() - openedAt.current < SETTLE_MS) e.stopPropagation(); };
 
     if (!room) return null;
 
@@ -188,18 +193,27 @@ export default function EndScreen({ onFeedback }) {
                 )}
 
                 {/* Action buttons */}
-                <div className="space-y-3 short:space-y-1">
-                    <div className="grid grid-cols-2 gap-3">
-                        <Button onClick={playAgain}>Play Again</Button>
-                        <ShareButton details={shareDetails({ headline, leaderboard: teamRows || leaderboard, rankScore: teamGame ? teamRank : rankScore, awards, showPlaces: !isCoop })} />
+                <div onClickCapture={ignoreEarlyTaps}>
+                    <div className="space-y-3 short:space-y-1">
+                        {!isHost && (
+                            <p className="text-center text-charcoal/65 font-medium">
+                                {room.players[room.hostId]?.name || 'The host'} can start the next game
+                            </p>
+                        )}
+                        <div className={`grid gap-3 ${isHost ? 'grid-cols-2' : ''}`}>
+                            {isHost && (
+                                <Button onClick={playAgain}>Play Again</Button>
+                            )}
+                            <ShareButton details={shareDetails({ headline, leaderboard: teamRows || leaderboard, rankScore: teamGame ? teamRank : rankScore, awards, showPlaces: !isCoop })} />
+                        </div>
+                        <Button variant="ghost" onClick={leaveRoom}>
+                            Leave Room
+                        </Button>
                     </div>
-                    <Button variant="ghost" onClick={leaveRoom}>
-                        Leave Room
-                    </Button>
+                    <button onClick={onFeedback} className="block mx-auto mt-1 px-3 py-2 text-sm font-medium text-brand-dark underline cursor-pointer">
+                        How was your game?
+                    </button>
                 </div>
-                <button onClick={onFeedback} className="block mx-auto mt-1 px-3 py-2 text-sm font-medium text-brand-dark underline cursor-pointer">
-                    How was your game?
-                </button>
             </div>
         </PageLayout>
     );
